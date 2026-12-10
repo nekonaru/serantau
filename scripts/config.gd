@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "1.0.1"
+const GAME_VERSION := "1.0.2"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -132,6 +132,18 @@ static func shop_item(item_id: String) -> Dictionary:
 		if String(entry.get("id", "")) == item_id:
 			return entry.duplicate(true)
 	return {}
+
+static func compute_safe_insets(safe_position: Vector2i, safe_size: Vector2i, window_size: Vector2i, logical_size: Vector2) -> Vector4:
+	if window_size.x <= 0 or window_size.y <= 0 or logical_size.x <= 0.0 or logical_size.y <= 0.0:
+		return Vector4.ZERO
+	var scale_x: float = logical_size.x / float(window_size.x)
+	var scale_y: float = logical_size.y / float(window_size.y)
+	var left: float = maxf(float(safe_position.x) * scale_x, 0.0)
+	var top: float = maxf(float(safe_position.y) * scale_y, 0.0)
+	var right: float = maxf(float(window_size.x - (safe_position.x + safe_size.x)) * scale_x, 0.0)
+	var bottom: float = maxf(float(window_size.y - (safe_position.y + safe_size.y)) * scale_y, 0.0)
+	return Vector4(left, top, right, bottom)
+
 
 static func format_rupiah(amount: int) -> String:
 	var digits: String = str(int(amount))

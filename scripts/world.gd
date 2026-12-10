@@ -95,6 +95,9 @@ var cap_color: Color = GameConfig.COL_GOLD
 var touch_active: bool = false
 var touch_start: Vector2 = Vector2.ZERO
 var paused_from_state: int = State.RUNNING
+var _paused_drawn: bool = false
+var _paused_size: Vector2 = Vector2.ZERO
+var _draw_entries: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -254,6 +257,14 @@ func _show_banner(text: String, duration: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if state == State.PAUSED:
+		var current_size: Vector2 = get_viewport_rect().size
+		if not _paused_drawn or current_size != _paused_size:
+			_paused_size = current_size
+			_paused_drawn = true
+			queue_redraw()
+		return
+	_paused_drawn = false
 	advance_simulation(clampf(delta, 0.0, 0.05))
 	queue_redraw()
 
@@ -380,7 +391,8 @@ func _move_objects(move_speed: float, delta: float) -> void:
 			house["missed"] = true
 			house["active"] = false
 			next_house_at = distance_m + rng.randf_range(100.0, 140.0)
-			_show_banner("Rumah terlewat. Paket tetap dibawa.", 1.8)
+			if state == State.RUNNING:
+				_show_banner("Rumah terlewat. Paket tetap dibawa.", 1.8)
 		houses[i] = house
 
 	for i: int in range(obstacles.size() - 1, -1, -1):
@@ -407,7 +419,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		if new_z < -4.0:
 			packages.remove_at(i)
 			continue
-		if old_z > 1.1 and new_z <= 1.1 and not bool(package.get("taken", false)):
+		if old_z > 1.1 and new_z <= 1.1 and not bool(package.get("taken", false)) and state == State.RUNNING:
 			_try_collect_package(package, i)
 			if i < packages.size():
 				packages[i] = package
@@ -422,7 +434,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		if new_z < -4.0:
 			powerups.remove_at(i)
 			continue
-		if old_z > 1.1 and new_z <= 1.1 and not bool(powerup.get("taken", false)):
+		if old_z > 1.1 and new_z <= 1.1 and not bool(powerup.get("taken", false)) and state == State.RUNNING:
 			if absf(float(powerup.get("lane", 0)) - player_lane_pos) < 0.52:
 				powerup["taken"] = true
 				_collect_powerup(int(powerup.get("kind", 0)))
@@ -1306,7 +1318,8 @@ func draw_polygon_outline(points: PackedVector2Array, fill: Color, _outline: Col
 
 
 func _draw_sorted_objects(size: Vector2) -> void:
-	var entries: Array[Dictionary] = []
+	var entries: Array[Dictionary] = _draw_entries
+	entries.clear()
 	var view: float = _effective_view()
 	for prop_v: Variant in props:
 		var prop: Dictionary = prop_v as Dictionary
@@ -1751,21 +1764,15 @@ func _draw_weather_overlay(size: Vector2) -> void:
 
 
 func _draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
-	draw_colored_polygon(_ellipse_points(center, radii.x, radii.y), color)
-
-
-func _ellipse_points(center: Vector2, rx: float, ry: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	var count: int = 24
-	for i: int in count:
-		var angle: float = TAU * float(i) / float(count)
-		points.append(center + Vector2(cos(angle) * rx, sin(angle) * ry))
-	return points
+	# Scale a unit circle through the canvas transform instead of building
+	# a PackedVector2Array of points on every call (called many times a frame).
+	draw_set_transform(center, 0.0, radii)
+	draw_circle(Vector2.ZERO, 1.0, color)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_circle_outline(center: Vector2, radius: float, color: Color, width: float) -> void:
-	var points: PackedVector2Array = _ellipse_points(center, radius, radius)
-	_draw_polyline(points, color, width, true)
+	draw_arc(center, radius, 0.0, TAU, 48, color, width, true)
 
 
 func _draw_polyline(points: PackedVector2Array, color: Color, width: float, closed: bool) -> void:

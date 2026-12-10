@@ -23,6 +23,8 @@ func _initialize() -> void:
 		"test_gate_safety_and_house_conflicts",
 		"test_pause_during_crash",
 		"test_save_reload_and_shop",
+		"test_safe_insets",
+		"test_no_collect_while_crashed",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -301,6 +303,33 @@ func test_save_reload_and_shop() -> bool:
 	inst.free()
 	reloaded.free()
 	reloaded2.free()
+	return true
+
+
+func test_safe_insets() -> bool:
+	var centered: Vector4 = GameConfig.compute_safe_insets(Vector2i(0, 120), Vector2i(1080, 2160), Vector2i(1080, 2400), Vector2(720.0, 1600.0))
+	expect_eq(centered.x, 0.0, "safe_insets_left")
+	expect_eq(centered.y, 80.0, "safe_insets_top")
+	expect_eq(centered.z, 0.0, "safe_insets_right")
+	expect_eq(centered.w, 80.0, "safe_insets_bottom")
+	var side_cutout: Vector4 = GameConfig.compute_safe_insets(Vector2i(60, 0), Vector2i(960, 2400), Vector2i(1080, 2400), Vector2(720.0, 1600.0))
+	expect_eq(side_cutout.x, 40.0, "safe_insets_side_left")
+	expect_eq(side_cutout.z, 40.0, "safe_insets_side_right")
+	var empty: Vector4 = GameConfig.compute_safe_insets(Vector2i.ZERO, Vector2i.ZERO, Vector2i.ZERO, Vector2.ZERO)
+	expect_eq(empty, Vector4.ZERO, "safe_insets_empty_window")
+	return true
+
+
+func test_no_collect_while_crashed() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 0.6)
+	world.packages.append({"z": 0.6, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false})
+	world.advance_simulation(0.1)
+	expect_eq(world.state, GameWorld.State.CRASHED, "crash_guard_setup_crashed")
+	expect_eq(world.package_count, 0, "no_collect_while_crashed")
+	world.queue_free()
 	return true
 
 

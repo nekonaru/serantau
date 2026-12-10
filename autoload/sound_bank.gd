@@ -69,6 +69,13 @@ func set_music_enabled(enabled: bool) -> void:
 		music_player.stream_paused = true
 
 
+func set_music_suspended(suspended: bool) -> void:
+	if not _music_enabled():
+		music_player.stream_paused = true
+	else:
+		music_player.stream_paused = suspended
+
+
 func _sfx_enabled() -> bool:
 	return _setting_enabled("sfx")
 
