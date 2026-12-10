@@ -1,0 +1,353 @@
+<div align="center">
+  <img src="assets/serantau-mark.png" alt="Logo Serantau" width="120" />
+  <h1>Serantau: Kurir Nusantara</h1>
+  <p><b>Antar paket keliling Indonesia dalam endless runner tiga jalur dengan tumpukan paket,<br/>
+  bonus pengantaran, serta waktu dan cuaca yang berganti. Sepenuhnya offline.</b></p>
+
+  <a href="https://github.com/nekonaru/serantau/releases"><img src="https://img.shields.io/github/v/release/nekonaru/serantau?style=flat-square&color=blue" alt="Rilis" /></a>
+  <a href="https://github.com/nekonaru/serantau/actions/workflows/ci.yml"><img src="https://github.com/nekonaru/serantau/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Godot-4.7.2-478CBF?style=flat-square&logo=godotengine&logoColor=white" alt="Godot" />
+  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform" />
+  <img src="https://img.shields.io/badge/Lisensi-MIT-green?style=flat-square" alt="Lisensi" />
+  <img src="https://img.shields.io/badge/Status-Aktif-brightgreen?style=flat-square" alt="Status" />
+</div>
+
+<br />
+
+[English](README.md) | **Bahasa Indonesia**
+
+> [!NOTE]
+> Serantau dibagikan sebagai APK sideload, jadi Android akan meminta izin memasang dari sumber yang tidak dikenal. Gamenya sendiri sepenuhnya offline: tanpa akun, server, iklan, dan pembelian dalam aplikasi.
+
+---
+
+## Daftar Isi
+
+- [Tentang](#tentang)
+- [Tangkapan Layar](#tangkapan-layar)
+- [Fitur](#fitur)
+- [Persyaratan](#persyaratan)
+- [Instalasi](#instalasi)
+- [Penggunaan](#penggunaan)
+- [Struktur Proyek](#struktur-proyek)
+- [Pengembangan](#pengembangan)
+- [Pengujian](#pengujian)
+- [Keamanan](#keamanan)
+- [Integrasi Berkelanjutan](#integrasi-berkelanjutan)
+- [FAQ](#faq)
+- [Penulis](#penulis)
+- [Penafian](#penafian)
+- [Lisensi](#lisensi)
+
+---
+
+## Tentang
+
+**Serantau** adalah endless runner portrait tentang kurir yang motornya mogok pada hari pertama bekerja. Kamu berlari di tiga jalur, menumpuk paket di punggung, menghindari gerobak, peti, dan penghalang jalan, lalu melempar bawaanmu ke rumah di sisi jalan. Tumpukan yang lebih besar membayar lebih banyak, tetapi gerakmu juga melambat. Lari melintasi Bukittinggi dan Jakarta di bawah langit yang berubah, dari kabut pagi sampai malam berbadai, dengan uang hasil antaran tersimpan di dompet lokal untuk kosmetik dan koleksi makanan daerah.
+
+> _"Tiga jalur. Tumpuk paket. Antar sampai tujuan."_
+
+---
+
+## Tangkap Layar
+
+<img src="assets/screenshots/menu.png" alt="Menu utama" width="240" /> <img src="assets/screenshots/gameplay.png" alt="Gameplay" width="240" /> <img src="assets/screenshots/shop.png" alt="Toko" width="240" />
+
+Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
+
+---
+
+## Fitur
+
+### Berlari
+
+| Fitur | Keterangan |
+|---------|-------------|
+| **Runner tiga jalur** | Geser atau pakai tombol untuk pindah jalur, lompat melewati rintangan rendah, dan meluncur di bawah rintangan tinggi |
+| **Pola rintangan terperiksa** | Setiap pola menyisakan jalan yang sah dan mengatur jarak baris menurut kecepatan saat ini, sehingga lari tetap adil pada 18 m/detik |
+| **Kenaikan kecepatan** | Kecepatan naik dari 8 m/detik sampai 18 m/detik setiap 200 m, dengan tabrakan sekali selesai dan mulai lagi seketika |
+
+### Pengantaran
+
+| Fitur | Keterangan |
+|---------|-------------|
+| **Tumpukan paket** | Bawa sampai 10 paket. Tumpukan 4 atau lebih membayar x1,5 dan tumpukan 7 atau lebih membayar x2, tetapi tumpukan berat membuat pindah jalur lebih lambat |
+| **Pengantaran ke rumah** | Rumah muncul dengan panah dan jalur yang menyala. Capai jalur terluar, lalu geser ke luar untuk melempar bawaanmu |
+| **Meleset tetap aman** | Jika rumah terlewat, paket tetap di punggungmu untuk rumah berikutnya, sedangkan rupiah yang sudah terantar tetap masuk dompet |
+
+### Power-up
+
+| Fitur | Keterangan |
+|---------|-------------|
+| **Ojek Tumpangan** | Melaju menembus rintangan, kebal selama 6 detik |
+| **Jas Hujan** | Perisai jas hujan yang menahan satu tabrakan |
+| **Magnet Paket** | Menarik paket dari ketiga jalur selama 8 detik |
+
+### Daerah, Waktu, dan Cuaca
+
+| Fitur | Keterangan |
+|---------|-------------|
+| **Dua daerah** | Bukittinggi dengan Jam Gadang dan Jakarta dengan Monas, berganti setiap 500 m melalui gapura selamat datang |
+| **Siklus siang** | Pagi, siang, sore, dan malam berganti setiap 400 m. Sore membayar x1,25, malam mempersingkat jarak pandang |
+| **Siklus cuaca** | Cerah, hujan, dan badai datang dengan peringatan 3 detik dan membayar x1, x1,5, dan x2. Angin tidak pernah mendorongmu menuju tabrakan |
+
+### Progres
+
+| Fitur | Keterangan |
+|---------|-------------|
+| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, dan topi kosmetik. Kosmetik tidak pernah mengubah gameplay |
+| **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial. Kumpulkan sekali untuk membuka keripik sanjai atau kerak telor selamanya |
+| **Simpanan lokal** | Dompet, rekor, kosmetik, koleksi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |
+
+---
+
+## Persyaratan
+
+| Dependensi | Versi Minimum | Catatan |
+|------------|-----------------|-------|
+| **Godot** | 4.7.2 | Hanya perlu untuk build atau pengujian dari sumber |
+| **JDK** | 17 | Hanya perlu untuk export Android dari sumber |
+| **Android SDK** | Build-tools 35.0.1, Platform 35 | Hanya perlu untuk export Android dari sumber |
+| **Perangkat Android** | Android 8.0 (API 26) | Perlu untuk menjalankan APK |
+| **Windows** | 10 (64-bit) | Hanya perlu untuk menjalankan build desktop |
+
+> [!TIP]
+> Jika kamu hanya ingin bermain, kamu tidak perlu Godot, JDK, atau Android SDK. Unduh APK dari halaman [Rilis](https://github.com/nekonaru/serantau/releases) saja.
+
+### Belum pernah memakai terminal? Mulai di sini
+
+<details>
+<summary><b>Cara membuka terminal di Windows</b></summary>
+
+1. Tekan tombol **Windows**, ketik `PowerShell`, lalu tekan **Enter**
+2. Jendela biru terbuka. Di situlah kamu mengetik perintah
+3. Setiap perintah `godot ...` atau `git ...` dalam panduan ini diketik di jendela itu, lalu tekan **Enter**
+
+</details>
+
+---
+
+## Instalasi
+
+### Opsi A: Unduh APK (paling mudah)
+
+1. Buka halaman [Rilis](https://github.com/nekonaru/serantau/releases)
+2. Unduh `serantau-android.apk` untuk HP kamu, atau `serantau-windows.exe` untuk Windows
+3. Di Android, buka file itu dan izinkan pemasangan dari sumber yang tidak dikenal bila diminta
+4. Ketuk **MAIN** dan baca panel cara bermain singkat pada lari pertamamu
+
+> [!IMPORTANT]
+> Serantau tidak meminta izin internet, akun, kamera, atau penyimpanan. Getaran hanya dipakai untuk umpan balik haptik opsional dan bisa dimatikan di Pengaturan.
+
+### Opsi B: Build dari sumber (untuk pengembangan / untuk membaca atau mengubah kode)
+
+#### 1. Ambil kode proyek
+
+<details>
+<summary><b>Saya sudah memasang Git</b></summary>
+
+```bash
+git clone https://github.com/nekonaru/serantau.git
+cd serantau
+```
+
+</details>
+
+<details>
+<summary><b>Saya belum memasang Git</b></summary>
+
+1. Buka halaman repositori di GitHub
+2. Klik tombol hijau **`Code`**, pilih **`Download ZIP`**
+3. Ekstrak ZIP ke folder pilihanmu
+4. Di terminal, masuk ke folder hasil ekstrak, misalnya:
+
+```bash
+cd Downloads/serantau-main
+```
+
+</details>
+
+#### 2. Pasang dependensi dan verifikasi
+
+Pasang Godot 4.7.2 beserta template export-nya, JDK 17, dan komponen Android SDK dari tabel Persyaratan. Atur jalur Java dan Android SDK di Godot pada Editor Settings, Export, Android.
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --script res://tests/test_runner.gd
+```
+
+> [!IMPORTANT]
+> Hasil pengujian harus berakhir dengan `0 failed` sebelum kamu melanjutkan.
+
+#### 3. Build APK
+
+```bash
+godot --headless --path . --export-release "Windows Desktop" "build/windows/serantau-windows.exe"
+godot --headless --path . --export-release "Android" "build/android/serantau-android.apk"
+```
+
+Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di `build/android/serantau-android.apk`. Build rilis bertanda tangan membaca keystore-nya dari file kredensial export, yang tidak pernah di-commit.
+
+---
+
+## Penggunaan
+
+### Peluncuran pertama
+
+1. Ketuk **MAIN** dan baca panel cara bermain
+2. Geser kiri atau kanan untuk pindah jalur, atas untuk lompat, dan bawah untuk meluncur
+3. Kumpulkan paket, lalu antar saat panah rumah muncul
+4. Ketuk **Jeda** di kanan atas, atau tekan Esc, untuk jeda
+
+> [!NOTE]
+> Di desktop, pakai tombol panah atau WASD, Spasi untuk lompat, dan Esc atau P untuk jeda. Lari berhenti sendiri saat aplikasi kehilangan fokus.
+
+### Penggunaan sehari-hari
+
+- Tumpuk paket sampai 4 atau 7 untuk bonus pengantaran yang lebih besar, lalu arahkan ke jalur terluar yang menyala
+- Belanjakan rupiah hasil antaran untuk seragam, tas, dan topi di toko
+- Buru paket spesial di setiap daerah untuk melengkapi koleksi makanan
+- Aktifkan atau matikan musik, efek suara, getaran, dan kilat petir di Pengaturan
+
+---
+
+## Struktur Proyek
+
+```
+serantau/
+├── autoload/
+│   ├── save_data.gd              # simpanan JSON lokal, dompet, pengaturan
+│   └── sound_bank.gd             # musik dan efek suara hasil generasi
+├── scripts/
+│   ├── config.gd                 # kecepatan, pengali, map, item toko
+│   ├── main.gd                   # layar, HUD, toko, pengaturan
+│   ├── world.gd                  # dunia runner semu 3D dan gambarnya
+│   └── make_release_notes.py     # membuat catatan rilis dari changelog
+├── scenes/
+│   └── main.tscn                 # scene utama (dunia plus layer UI)
+├── assets/
+│   ├── branding/                 # master dan hasil render logo Serantau
+│   ├── icon/                     # ikon aplikasi untuk export Android
+│   └── screenshots/              # tangkapan layar README
+├── docs/
+│   └── game-design.md            # aturan desain dan angka yang dikunci
+├── tests/
+│   └── test_runner.gd            # pengujian GDScript headless
+├── .github/
+│   └── workflows/                # pemeriksaan CI dan rilis bertag
+├── export_presets.cfg            # preset export Windows dan Android
+├── project.godot                 # pengaturan proyek Godot
+├── LICENSE                       # Lisensi MIT
+├── README.md                     # dokumentasi utama (English)
+└── README.id.md                  # dokumentasi (Bahasa Indonesia)
+```
+
+---
+
+## Pengembangan
+
+### Menambah daerah baru
+
+1. Tambahkan entri daerah ke `MAPS` di `scripts/config.gd`, termasuk paket spesialnya
+2. Tambahkan siluet landmark untuk id daerah baru di `scripts/world.gd`
+3. Pertahankan tiga jenis rintangan dan pola terperiksa yang sama. Jangan menambah aturan gameplay baru dalam perubahan yang sama
+4. Jalankan pengujian dan smoke run dari bagian Pengujian
+
+### Menambah kosmetik toko
+
+1. Tambahkan item ke `SHOP_ITEMS` di `scripts/config.gd` dengan harga gratis bawaan atau harga rupiah
+2. Terapkan warnanya lewat pencarian item terpasang di `scripts/main.gd`
+3. Pastikan item bisa dibeli, dipakai, dan tetap ada setelah aplikasi dibuka lagi
+
+> [!WARNING]
+> File di bawah `.godot/imported/` dihasilkan oleh langkah import. Jangan edit dengan tangan. Ubah aset sumbernya dan jalankan perintah import saja.
+
+---
+
+## Pengujian
+
+Verifikasi sebelum setiap push, semuanya harus bersih:
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --script res://tests/test_runner.gd
+godot --headless --path . --fixed-fps 60 --quit-after 600 res://scenes/main.tscn
+```
+
+| Pemeriksaan | Persyaratan |
+|-------|-------------|
+| `--import` | Keluar dengan 0 tanpa error skrip |
+| `test_runner.gd` | Berakhir dengan `0 failed` |
+| Smoke run scene utama | Log tidak berisi baris `SCRIPT ERROR` atau `ERROR:` |
+
+Tidak ada paket linter terpisah. Kompilasi skrip diperiksa oleh langkah import, pengujian, dan smoke run di CI.
+
+---
+
+## Keamanan
+
+Serantau adalah game offline. Preset export Android menonaktifkan izin internet, tidak ada akun, iklan, analitik, atau server, dan data simpanan tetap di file JSON lokal di bawah `user://` yang divalidasi saat dimuat. Kunci penandatangan ada di luar repositori dan di secret CI, dan CI memindai file ter-commit untuk materi rahasia sebelum build.
+
+> [!NOTE]
+> Menemukan kerentanan? Laporkan secara pribadi memakai jalur di [`SECURITY.md`](SECURITY.md) daripada membuka isu publik.
+
+---
+
+## Integrasi Berkelanjutan
+
+| Workflow | Tujuan |
+|----------|--------|
+| `ci.yml` | Import, pengujian, smoke run, dan pemeriksaan build terpack pada push dan pull request |
+| `release.yml` | Pada tag `v*`, build APK Android bertanda tangan dan exe Windows lalu terbitkan Rilis GitHub |
+
+Rilis mengimpor keystore-nya dari secret repositori. File keystore dan kata sandinya tidak pernah di-commit.
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Kenapa tidak ada tautan Play Store?</b></summary>
+
+Serantau dibagikan sebagai APK langsung agar proyek ini tetap gratis untuk diterbitkan. Android meminta izin sekali untuk memasang dari sumber yang tidak dikenal, dan APK berikutnya dengan kunci penandatangan yang sama dapat memperbarui di tempat.
+
+</details>
+
+<details>
+<summary><b>Apakah Serantau perlu internet atau akun?</b></summary>
+
+Tidak. Setiap lari, pembelian toko, dan pengaturan bekerja offline, dan semua progres tersimpan hanya di perangkatmu.
+
+</details>
+
+<details>
+<summary><b>Bagaimana cara mengantar paket tanpa meleset?</b></summary>
+
+Perhatikan panah rumah. Pindah ke jalur terluar di sisi rumah lebih awal, tunggu sampai label pengantaran bertuliskan GESER, lalu geser ke luar. Meleset membuat paketmu tetap dibawa untuk rumah berikutnya.
+
+</details>
+
+---
+
+## Penulis
+
+<div align="center">
+
+| [![Nicolas Dwi Dharma](https://github.com/nekonaru.png?size=100)](https://github.com/nekonaru) |
+|:---:|
+| **Nicolas Dwi Dharma** |
+| [github.com/nekonaru](https://github.com/nekonaru) |
+
+</div>
+
+---
+
+## Penafian
+
+Serantau adalah proyek independen dan tidak berafiliasi dengan atau didukung oleh kota, landmark, atau produsen makanan yang ditampilkan dalam game. Landmark adalah gambar orisinal yang disederhanakan dan dibuat untuk game ini.
+
+---
+
+## Lisensi
+
+Didistribusikan di bawah **Lisensi MIT**. Lihat [`LICENSE`](LICENSE) untuk informasi lebih lanjut.
