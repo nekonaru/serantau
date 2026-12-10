@@ -12,6 +12,7 @@ func _initialize() -> void:
 		"test_delivery_money",
 		"test_format_rupiah",
 		"test_save_roundtrip",
+		"test_corrupt_save",
 		"test_sound_streams",
 		"test_world_run",
 		"test_world_crash",
@@ -76,6 +77,25 @@ func test_save_roundtrip() -> bool:
 	expect(not bool(inst.call("spend_money", 999999)), "save_wallet_no_overdraft")
 	expect(bool(inst.call("unlock_food", "rendang")), "save_unlock_food")
 	expect(not bool(inst.call("unlock_food", "rendang")), "save_unlock_food_once")
+	inst.free()
+	return true
+
+
+func test_corrupt_save() -> bool:
+	var script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.set("save_path", "user://test_serantau_corrupt.json")
+	var bad_file: FileAccess = FileAccess.open("user://test_serantau_corrupt.json", FileAccess.WRITE)
+	bad_file.store_string("{not valid json")
+	bad_file.close()
+	inst.call("load_data")
+	expect_eq(int(inst.call("get_wallet")), 0, "corrupt_save_falls_back_to_defaults")
+	expect(bool(inst.call("is_first_run")), "corrupt_save_is_first_run")
+	var bad_file2: FileAccess = FileAccess.open("user://test_serantau_corrupt.json", FileAccess.WRITE)
+	bad_file2.store_string(JSON.stringify({"version": 1, "wallet": -500, "best_score": "abc"}))
+	bad_file2.close()
+	inst.call("load_data")
+	expect_eq(int(inst.call("get_wallet")), 0, "corrupt_save_negative_wallet_clamped")
 	inst.free()
 	return true
 
