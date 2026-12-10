@@ -1,0 +1,260 @@
+extends Node
+
+signal data_changed
+
+const SAVE_PATH := "user://serantau_save.json"
+
+var save_path: String = SAVE_PATH
+var data: Dictionary = {}
+
+
+func _ready() -> void:
+	load_data()
+
+
+func default_data() -> Dictionary:
+	return {
+		"version": GameConfig.SAVE_VERSION,
+		"wallet": 0,
+		"best_score": 0,
+		"best_distance": 0,
+		"total_runs": 0,
+		"total_deliveries": 0,
+		"total_packages": 0,
+		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default"],
+		"equipped": {
+			"uniform": "uniform_default",
+			"bag": "tas_default",
+			"cap": "cap_default",
+		},
+		"collection": {},
+		"settings": {
+			"music": true,
+			"sfx": true,
+			"vibration": true,
+			"reduce_flash": false,
+		},
+		"first_run_done": false,
+	}
+
+
+func load_data() -> void:
+	data = default_data()
+	if not FileAccess.file_exists(save_path):
+		return
+	var file: FileAccess = FileAccess.open(save_path, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var incoming: Dictionary = parsed as Dictionary
+	if int(incoming.get("version", 0)) != GameConfig.SAVE_VERSION:
+		return
+	_merge_into(data, incoming)
+	_sanitize()
+
+
+func save_data() -> void:
+	var tmp_path: String = save_path + ".tmp"
+	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
+	if file == null:
+		push_warning("Serantau: could not open temporary save file for writing.")
+		return
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	var abs_tmp: String = ProjectSettings.globalize_path(tmp_path)
+	var abs_target: String = ProjectSettings.globalize_path(save_path)
+	var err: Error = DirAccess.rename_absolute(abs_tmp, abs_target)
+	if err != OK:
+		DirAccess.remove_absolute(abs_target)
+		err = DirAccess.rename_absolute(abs_tmp, abs_target)
+	if err != OK:
+		push_warning("Serantau: could not replace save file atomically.")
+
+
+func reset_all() -> void:
+	data = default_data()
+	save_data()
+	data_changed.emit()
+
+
+func _merge_into(dst: Dictionary, src: Dictionary) -> void:
+	for key_v: Variant in src.keys():
+		var key: String = String(key_v)
+		var value: Variant = src[key]
+		if typeof(value) == TYPE_DICTIONARY and typeof(dst.get(key, null)) == TYPE_DICTIONARY:
+			var nested_dst: Dictionary = dst[key] as Dictionary
+			_merge_into(nested_dst, value as Dictionary)
+			dst[key] = nested_dst
+		else:
+			dst[key] = value
+
+
+func _sanitize() -> void:
+	data["wallet"] = maxi(int(data.get("wallet", 0)), 0)
+	data["best_score"] = maxi(int(data.get("best_score", 0)), 0)
+	data["best_distance"] = maxi(int(data.get("best_distance", 0)), 0)
+	data["total_runs"] = maxi(int(data.get("total_runs", 0)), 0)
+	data["total_deliveries"] = maxi(int(data.get("total_deliveries", 0)), 0)
+	data["total_packages"] = maxi(int(data.get("total_packages", 0)), 0)
+	if not (data.get("owned_cosmetics", null) is Array):
+		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default"]
+	if not (data.get("equipped", null) is Dictionary):
+		data["equipped"] = {"uniform": "uniform_default", "bag": "tas_default", "cap": "cap_default"}
+	if not (data.get("collection", null) is Dictionary):
+		data["collection"] = {}
+	if not (data.get("settings", null) is Dictionary):
+		var settings: Dictionary = default_data()["settings"] as Dictionary
+		data["settings"] = settings
+	_restore_starters_and_validate_nested()
+
+
+func _restore_starters_and_validate_nested() -> void:
+	var owned: Array = data.get("owned_cosmetics", []) as Array
+	for starter: String in ["uniform_default", "tas_default", "cap_default"]:
+		if not owned.has(starter):
+			owned.append(starter)
+	data["owned_cosmetics"] = owned
+	var equipped: Dictionary = data.get("equipped", {}) as Dictionary
+	var equipped_defaults: Dictionary = {
+		"uniform": "uniform_default",
+		"bag": "tas_default",
+		"cap": "cap_default",
+	}
+	for category_v: Variant in equipped_defaults.keys():
+		var category: String = String(category_v)
+		var equipped_value: Variant = equipped.get(category, null)
+		var equipped_id: String = String(equipped_value) if typeof(equipped_value) == TYPE_STRING else ""
+		if equipped_id == "" or not owned.has(equipped_id):
+			equipped[category] = String(equipped_defaults[category])
+	data["equipped"] = equipped
+	var collection: Dictionary = data.get("collection", {}) as Dictionary
+	for food_key_v: Variant in collection.keys().duplicate():
+		var food_value: Variant = collection.get(food_key_v, null)
+		if typeof(food_value) != TYPE_BOOL or not bool(food_value):
+			collection.erase(food_key_v)
+	data["collection"] = collection
+	var settings: Dictionary = data.get("settings", {}) as Dictionary
+	var setting_defaults: Dictionary = {
+		"music": true,
+		"sfx": true,
+		"vibration": true,
+		"reduce_flash": false,
+	}
+	for setting_key_v: Variant in setting_defaults.keys():
+		var setting_key: String = String(setting_key_v)
+		if typeof(settings.get(setting_key, null)) != TYPE_BOOL:
+			settings[setting_key] = bool(setting_defaults[setting_key])
+	data["settings"] = settings
+
+
+func get_wallet() -> int:
+	return int(data.get("wallet", 0))
+
+
+func add_money(amount: int) -> int:
+	data["wallet"] = maxi(get_wallet() + amount, 0)
+	save_data()
+	data_changed.emit()
+	return get_wallet()
+
+
+func spend_money(amount: int) -> bool:
+	if get_wallet() < amount:
+		return false
+	data["wallet"] = get_wallet() - amount
+	save_data()
+	data_changed.emit()
+	return true
+
+
+func record_run(score: int, distance: int, deliveries: int, packages: int) -> void:
+	data["best_score"] = maxi(int(data.get("best_score", 0)), score)
+	data["best_distance"] = maxi(int(data.get("best_distance", 0)), distance)
+	data["total_runs"] = int(data.get("total_runs", 0)) + 1
+	data["total_deliveries"] = int(data.get("total_deliveries", 0)) + deliveries
+	data["total_packages"] = int(data.get("total_packages", 0)) + packages
+	data["first_run_done"] = true
+	save_data()
+	data_changed.emit()
+
+
+func owns_cosmetic(item_id: String) -> bool:
+	var owned: Array = data.get("owned_cosmetics", []) as Array
+	return owned.has(item_id)
+
+
+func buy_cosmetic(item_id: String) -> bool:
+	if owns_cosmetic(item_id):
+		return true
+	var item: Dictionary = GameConfig.shop_item(item_id)
+	if item.is_empty():
+		return false
+	var price: int = int(item.get("price", 0))
+	if get_wallet() < price:
+		return false
+	# Deduct, grant ownership, and equip in one persisted transaction so
+	# an interrupted save cannot charge the player without the item.
+	data["wallet"] = get_wallet() - price
+	var owned: Array = data.get("owned_cosmetics", []) as Array
+	owned.append(item_id)
+	data["owned_cosmetics"] = owned
+	var equipped: Dictionary = data.get("equipped", {}) as Dictionary
+	equipped[String(item.get("category", ""))] = item_id
+	data["equipped"] = equipped
+	save_data()
+	data_changed.emit()
+	return true
+
+
+func equip_cosmetic(item_id: String) -> bool:
+	if not owns_cosmetic(item_id):
+		return false
+	var item: Dictionary = GameConfig.shop_item(item_id)
+	if item.is_empty():
+		return false
+	var equipped: Dictionary = data.get("equipped", {}) as Dictionary
+	equipped[String(item.get("category", ""))] = item_id
+	data["equipped"] = equipped
+	save_data()
+	data_changed.emit()
+	return true
+
+
+func equipped_id(category: String) -> String:
+	var equipped: Dictionary = data.get("equipped", {}) as Dictionary
+	return String(equipped.get(category, ""))
+
+
+func has_food(food_id: String) -> bool:
+	var collection: Dictionary = data.get("collection", {}) as Dictionary
+	return bool(collection.get(food_id, false))
+
+
+func unlock_food(food_id: String) -> bool:
+	if has_food(food_id):
+		return false
+	var collection: Dictionary = data.get("collection", {}) as Dictionary
+	collection[food_id] = true
+	data["collection"] = collection
+	save_data()
+	data_changed.emit()
+	return true
+
+
+func setting_enabled(key: String) -> bool:
+	var settings: Dictionary = data.get("settings", {}) as Dictionary
+	return bool(settings.get(key, true))
+
+
+func set_setting(key: String, enabled: bool) -> void:
+	var settings: Dictionary = data.get("settings", {}) as Dictionary
+	settings[key] = enabled
+	data["settings"] = settings
+	save_data()
+	data_changed.emit()
+
+
+func is_first_run() -> bool:
+	return not bool(data.get("first_run_done", false))

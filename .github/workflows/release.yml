@@ -1,0 +1,212 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build for manual runs (tag pushes ignore this)"
+        required: true
+        default: "1.0.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build Android APK and Windows exe
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools build-tools;35.0.1 platforms;android-35 cmdline-tools;latest"
+          log-accepted-license-types: "android-sdk-license"
+
+      - name: Install Godot editor and export templates
+        shell: bash
+        env:
+          GODOT_VERSION: 4.7.2
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot-dist
+          curl -fsSL -o "/tmp/godot-dist/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL -o "/tmp/godot-dist/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          curl -fsSL -o /tmp/godot-dist/SHA512-SUMS.txt "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/SHA512-SUMS.txt"
+          (cd /tmp/godot-dist && grep -E "Godot_v${GODOT_VERSION}-stable_(linux\.x86_64\.zip|export_templates\.tpz)" SHA512-SUMS.txt | sha512sum -c -)
+          unzip -q "/tmp/godot-dist/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -d /tmp/godot-bin
+          bin="$(find /tmp/godot-bin -maxdepth 2 -type f -name 'Godot*' | head -n 1)"
+          mkdir -p "$HOME/bin"
+          cp "$bin" "$HOME/bin/godot"
+          chmod +x "$HOME/bin/godot"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/bin:$PATH"
+          godot --version
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest" /tmp/tpz
+          unzip -q "/tmp/godot-dist/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d /tmp/tpz
+          if [ -d /tmp/tpz/templates ]; then
+            cp -r /tmp/tpz/templates/. "$dest/"
+          else
+            cp -r /tmp/tpz/. "$dest/"
+          fi
+          ls "$dest" | grep -E 'android_release|windows_release' || true
+
+      - name: Configure Godot Android paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/bin:$PATH"
+          timeout 90 godot --headless --editor --path . --quit || true
+          python3 - <<'PY'
+          import os, pathlib, re
+          settings = pathlib.Path.home() / ".local/share/godot/editor_settings-4.7.tres"
+          settings.parent.mkdir(parents=True, exist_ok=True)
+          values = {
+              "export/android/android_sdk_path": os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT", ""),
+              "export/android/java_sdk_path": os.environ.get("JAVA_HOME", ""),
+          }
+          if not settings.exists():
+              text = '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
+              for key, value in values.items():
+                  text += f'{key} = "{value}"\n'
+              settings.write_text(text, encoding="utf-8")
+          else:
+              text = settings.read_text(encoding="utf-8")
+              for key, value in values.items():
+                  pattern = re.compile(r"^" + re.escape(key) + r"\s*=.*$", re.MULTILINE)
+                  line = f'{key} = "{value}"'
+                  if pattern.search(text):
+                      text = pattern.sub(line, text)
+                  elif "[resource]\n" in text:
+                      text = text.replace("[resource]\n", "[resource]\n" + line + "\n", 1)
+                  else:
+                      text += "\n" + line + "\n"
+              settings.write_text(text, encoding="utf-8")
+          print("Editor settings written:", settings)
+          PY
+
+      - name: Decode release keystore
+        shell: bash
+        env:
+          SERANTAU_RELEASE_KEYSTORE_B64: ${{ secrets.SERANTAU_RELEASE_KEYSTORE_B64 }}
+          SERANTAU_KEYSTORE_PASSWORD: ${{ secrets.SERANTAU_KEYSTORE_PASSWORD }}
+          SERANTAU_KEYSTORE_ALIAS: ${{ secrets.SERANTAU_KEYSTORE_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SERANTAU_RELEASE_KEYSTORE_B64:-}" ] || [ -z "${SERANTAU_KEYSTORE_PASSWORD:-}" ] || [ -z "${SERANTAU_KEYSTORE_ALIAS:-}" ]; then
+            echo "Release signing secrets are missing."
+            exit 1
+          fi
+          printf '%s' "$SERANTAU_RELEASE_KEYSTORE_B64" | base64 --decode > /tmp/serantau-release.keystore
+          # Signing credentials are passed only to the Android export step
+          # environment below, never to other steps through GITHUB_ENV.
+
+      - name: Inject release version into presets and config
+        shell: bash
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${VERSION_INPUT:-1.0.0}"
+          fi
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+          python3 - "$version" <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1]
+          major, minor, patch = (int(part) for part in version.split("."))
+          code = major * 1000000 + minor * 1000 + patch
+          presets = pathlib.Path("export_presets.cfg")
+          text = presets.read_text(encoding="utf-8")
+          text = re.sub(r'^version/code=.*$', f"version/code={code}", text, flags=re.MULTILINE)
+          text = re.sub(r'^version/name=.*$', f'version/name="{version}"', text, flags=re.MULTILINE)
+          presets.write_text(text, encoding="utf-8")
+          config = pathlib.Path("scripts/config.gd")
+          config_text = config.read_text(encoding="utf-8")
+          config_text = re.sub(r'const GAME_VERSION := "[^"]*"', f'const GAME_VERSION := "{version}"', config_text)
+          config.write_text(config_text, encoding="utf-8")
+          print(f"Injected version {version} (code {code})")
+          PY
+
+      - name: Import project and run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/bin:$PATH"
+          godot --headless --path . --import
+          godot --headless --path . --script res://tests/test_runner.gd
+
+      - name: Export Android APK
+        shell: bash
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /tmp/serantau-release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.SERANTAU_KEYSTORE_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.SERANTAU_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/bin:$PATH"
+          mkdir -p build/android build/windows
+          godot --headless --path . --export-release "Android" "build/android/serantau-android.apk"
+          test -s build/android/serantau-android.apk
+          ls -lh build/android/serantau-android.apk
+
+      - name: Verify Android APK signature and permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
+          bt="$(ls -d "$sdk"/build-tools/* | sort -V | tail -n 1)"
+          echo "Using build-tools: $bt"
+          "$bt/apksigner" verify --verbose build/android/serantau-android.apk
+          if "$bt/aapt2" dump badging build/android/serantau-android.apk | grep -q "android.permission.INTERNET"; then
+            echo "APK must not request the INTERNET permission."
+            exit 1
+          fi
+          "$bt/aapt2" dump badging build/android/serantau-android.apk | grep "uses-permission" || true
+
+      - name: Export Windows exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/bin:$PATH"
+          godot --headless --path . --export-release "Windows Desktop" "build/windows/serantau-windows.exe"
+          test -s build/windows/serantau-windows.exe
+          ls -lh build/windows/serantau-windows.exe
+
+      - name: Build release notes
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/make_release_notes.py "$RELEASE_VERSION"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          title="Serantau ${TAG_NAME}"
+          if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file release-notes.md
+            gh release upload "$TAG_NAME" build/android/serantau-android.apk build/windows/serantau-windows.exe --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG_NAME" build/android/serantau-android.apk build/windows/serantau-windows.exe --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file release-notes.md
+          fi

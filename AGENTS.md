@@ -9,7 +9,7 @@
 | `PROJECT_KIND` | `app` |
 | `STACK` | `Godot 4.7 (GDScript)` |
 | `PLATFORMS` | `Android, Windows` |
-| `MIN_OS` | `Android 8.0 (API 26)` |
+| `MIN_OS` | `Android 7.0 (API 24)` |
 | `DEFAULT_BRANCH` | `main` |
 | `LICENSE` | `MIT` |
 | `UI_LANGUAGES` | `Bahasa Indonesia` |
