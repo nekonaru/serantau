@@ -10,7 +10,7 @@ The game ships as a sideloaded Android APK built with Godot. Windows builds are 
 
 - **Name:** Serantau: Kurir Nusantara
 - **Engine:** Godot 4.7 with GDScript
-- **Primary target:** Android 8.0 and newer, portrait, touch controls
+- **Primary target:** Android 7.0 (API 24) and newer, portrait, touch controls
 - **Secondary target:** Windows desktop with keyboard controls
 - **Distribution:** signed APK shared directly, for example through a GitHub Release
 - **Cost rule:** no paid engine license, store registration, server, analytics, or asset pack

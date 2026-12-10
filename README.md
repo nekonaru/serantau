@@ -108,7 +108,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | **Godot** | 4.7.2 | Required only to build or test from source |
 | **JDK** | 17 | Required only to export Android from source |
 | **Android SDK** | Build-tools 35.0.1, Platform 35 | Required only to export Android from source |
-| **Android device** | Android 8.0 (API 26) | Required to run the APK |
+| **Android device** | Android 7.0 (API 24) | Required to run the APK |
 | **Windows** | 10 (64-bit) | Required only to run the desktop build |
 
 > [!TIP]

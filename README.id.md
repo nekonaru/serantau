@@ -108,7 +108,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | **Godot** | 4.7.2 | Hanya perlu untuk build atau pengujian dari sumber |
 | **JDK** | 17 | Hanya perlu untuk export Android dari sumber |
 | **Android SDK** | Build-tools 35.0.1, Platform 35 | Hanya perlu untuk export Android dari sumber |
-| **Perangkat Android** | Android 8.0 (API 26) | Perlu untuk menjalankan APK |
+| **Perangkat Android** | Android 7.0 (API 24) | Perlu untuk menjalankan APK |
 | **Windows** | 10 (64-bit) | Hanya perlu untuk menjalankan build desktop |
 
 > [!TIP]
