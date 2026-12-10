@@ -18,6 +18,7 @@ func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
 	music_player.bus = "Master"
 	add_child(music_player)
+	music_player.finished.connect(_on_music_finished)
 	build_streams()
 
 
@@ -69,12 +70,25 @@ func set_music_enabled(enabled: bool) -> void:
 
 
 func _sfx_enabled() -> bool:
+	return _setting_enabled("sfx")
+
+
+func _music_enabled() -> bool:
+	return _setting_enabled("music")
+
+
+func _setting_enabled(key: String) -> bool:
 	var save_node: Node = get_node_or_null("/root/SaveData")
 	if save_node == null:
 		return true
 	if save_node.has_method("setting_enabled"):
-		return bool(save_node.call("setting_enabled", "sfx"))
+		return bool(save_node.call("setting_enabled", key))
 	return true
+
+
+func _on_music_finished() -> void:
+	if music_started and _music_enabled():
+		music_player.play()
 
 
 func _make_stream(samples: PackedFloat32Array, loop: bool = false) -> AudioStreamWAV:
@@ -164,4 +178,7 @@ func _music_stream() -> AudioStreamWAV:
 		var note_env: float = sin(PI * clampf(note_local, 0.0, 1.0))
 		value += sin(TAU * float(melody[note_index]) * float(i) / float(MIX_RATE)) * 0.075 * note_env
 		samples[i] = value
-	return _make_stream(samples, true)
+	# Replay through the finished signal instead of stream looping:
+	# looping generated WAV data crashes the Android AudioTrack callback
+	# on some drivers when playback wraps at the loop point.
+	return _make_stream(samples)

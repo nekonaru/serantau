@@ -571,7 +571,10 @@ func _build_howto() -> void:
 		"Jangan menabrak rintangan. Satu tabrakan selesai!",
 	]
 	for line: String in lines:
-		vbox.add_child(_make_label(line, 23, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT))
+		var line_label: Label = _make_label(line, 23, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT)
+		line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vbox.add_child(line_label)
 	howto_start_button = _make_gold_button("Mulai Lari", 68.0)
 	howto_start_button.pressed.connect(func() -> void:
 		_click()

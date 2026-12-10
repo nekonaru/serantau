@@ -30,7 +30,7 @@ window/size/viewport_height=1280
 window/size/resizable=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation="portrait"
+window/handheld/orientation=1
 
 [physics]
 
