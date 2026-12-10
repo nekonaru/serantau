@@ -41,6 +41,9 @@ var reset_button: Button
 var howto_start_button: Button
 var howto_back_button: Button
 var _run_recorded: bool = true
+var hud_top_panel: PanelContainer
+var panel_margins: Array[MarginContainer] = []
+var _hud_text_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -60,6 +63,8 @@ func _ready() -> void:
 	_apply_cosmetics()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
 	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
+	get_tree().root.size_changed.connect(_apply_safe_area)
+	call_deferred("_apply_safe_area")
 	_show_menu()
 
 
@@ -104,7 +109,10 @@ func _on_save_changed() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		if screen == Screen.PLAYING:
+			_pause_game()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if screen == Screen.PLAYING:
 			_pause_game()
 
@@ -229,6 +237,7 @@ func _panel_vbox(panel: PanelContainer, separation: int = 14) -> VBoxContainer:
 	margin.add_theme_constant_override("margin_right", 26)
 	margin.add_theme_constant_override("margin_top", 30)
 	margin.add_theme_constant_override("margin_bottom", 30)
+	panel_margins.append(margin)
 	panel.add_child(margin)
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -250,6 +259,7 @@ func _build_hud() -> void:
 	ui_layer.add_child(hud_root)
 
 	var top_panel := PanelContainer.new()
+	hud_top_panel = top_panel
 	top_panel.position = Vector2(16.0, 16.0)
 	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_panel.add_theme_stylebox_override("panel", _style(Color(0.985, 0.965, 0.925, 0.90), 16, GameConfig.COL_GOLD, 2))
@@ -600,6 +610,7 @@ func _show_only(panel_name: String) -> void:
 
 func _show_menu() -> void:
 	screen = Screen.MENU
+	SoundBank.set_music_suspended(false)
 	world.set_idle_mode()
 	hud_root.visible = false
 	_show_only("menu")
@@ -665,6 +676,7 @@ func _begin_run() -> void:
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
 	_apply_cosmetics()
 	world.start_run()
+	SoundBank.set_music_suspended(false)
 	if SaveData.setting_enabled("music"):
 		SoundBank.start_music()
 
@@ -674,6 +686,7 @@ func _pause_game() -> void:
 		return
 	screen = Screen.PAUSED
 	world.pause_game()
+	SoundBank.set_music_suspended(true)
 	hud_root.visible = true
 	_show_only("pause")
 
@@ -683,6 +696,7 @@ func _resume_game() -> void:
 		return
 	screen = Screen.PLAYING
 	world.resume_game()
+	SoundBank.set_music_suspended(false)
 	hud_root.visible = true
 	_show_only("")
 
@@ -697,17 +711,53 @@ func _refresh_menu_labels() -> void:
 		menu_best_label.text = "Belum ada lari. Ayo mulai!"
 
 
+func _apply_safe_area() -> void:
+	var logical_size: Vector2 = get_viewport_rect().size
+	var window_size: Vector2i = DisplayServer.window_get_size()
+	var safe_area: Rect2i = DisplayServer.get_display_safe_area()
+	var insets: Vector4 = GameConfig.compute_safe_insets(safe_area.position, safe_area.size, window_size, logical_size)
+	for margin: MarginContainer in panel_margins:
+		margin.add_theme_constant_override("margin_left", int(round(26.0 + insets.x)))
+		margin.add_theme_constant_override("margin_right", int(round(26.0 + insets.z)))
+		margin.add_theme_constant_override("margin_top", int(round(30.0 + insets.y)))
+		margin.add_theme_constant_override("margin_bottom", int(round(30.0 + insets.w)))
+	if hud_top_panel != null:
+		hud_top_panel.position = Vector2(16.0 + insets.x, 16.0 + insets.y)
+	if pause_button != null:
+		pause_button.offset_top = 16.0 + insets.y
+		pause_button.offset_right = -16.0 - insets.z
+	if map_label != null:
+		map_label.offset_top = 14.0 + insets.y
+	if powerup_label != null:
+		powerup_label.offset_top = 78.0 + insets.y
+		powerup_label.offset_right = -16.0 - insets.z
+	if delivery_label != null:
+		delivery_label.offset_top = 104.0 + insets.y
+	if hint_label != null:
+		hint_label.offset_bottom = -92.0 - insets.w
+
+
+func _set_label_text(label: Label, value: String) -> void:
+	if label == null:
+		return
+	var key: int = label.get_instance_id()
+	if String(_hud_text_cache.get(key, "")) == value and label.text == value:
+		return
+	_hud_text_cache[key] = value
+	label.text = value
+
+
 func _refresh_hud() -> void:
 	var hud: Dictionary = world.get_hud_state()
-	distance_label.text = "Jarak " + str(int(hud.get("distance", 0))) + " m"
-	money_label.text = GameConfig.format_rupiah(int(hud.get("money_run", 0))) + " lari"
+	_set_label_text(distance_label, "Jarak " + str(int(hud.get("distance", 0))) + " m")
+	_set_label_text(money_label, GameConfig.format_rupiah(int(hud.get("money_run", 0))) + " lari")
 	var count: int = int(hud.get("packages", 0))
 	var mult_text: String = ""
 	if count >= 4:
 		var mult: float = GameConfig.stack_multiplier(count)
 		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
-	packages_label.text = "Paket " + str(count) + "/10" + mult_text
-	map_label.text = String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", ""))
+	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
+	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
 	var bits: Array[String] = []
 	if bool(hud.get("shield", false)):
 		bits.append("Jas Hujan aktif")
@@ -715,17 +765,18 @@ func _refresh_hud() -> void:
 		bits.append("Ojek %.1f dtk" % float(hud.get("invincible_left", 0.0)))
 	if float(hud.get("magnet_left", 0.0)) > 0.0:
 		bits.append("Magnet %.1f dtk" % float(hud.get("magnet_left", 0.0)))
-	powerup_label.text = "  |  ".join(PackedStringArray(bits))
+	_set_label_text(powerup_label, "  |  ".join(PackedStringArray(bits)))
 	var side: int = int(hud.get("house_side", 0))
 	if side != 0:
 		var side_name: String = "KIRI" if side < 0 else "KANAN"
-		delivery_label.text = ("<< RUMAH DI " if side < 0 else "RUMAH DI ") + side_name + ("  GESER!" if bool(hud.get("house_zone", false)) else "")
+		var delivery_text: String = ("<< RUMAH DI " if side < 0 else "RUMAH DI ") + side_name + ("  GESER!" if bool(hud.get("house_zone", false)) else "")
 		if side > 0:
-			delivery_label.text += " >>"
+			delivery_text += " >>"
+		_set_label_text(delivery_label, delivery_text)
 	else:
-		delivery_label.text = ""
-	hint_label.text = String(hud.get("hint", ""))
-	banner_label.text = String(hud.get("banner", ""))
+		_set_label_text(delivery_label, "")
+	_set_label_text(hint_label, String(hud.get("hint", "")))
+	_set_label_text(banner_label, String(hud.get("banner", "")))
 	banner_label.modulate.a = clampf(float(hud.get("banner_alpha", 0.0)) * 1.6, 0.0, 1.0)
 	pause_button.visible = screen == Screen.PLAYING
 

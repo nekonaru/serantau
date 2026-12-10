@@ -135,7 +135,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 ### Opsi A: Unduh APK (paling mudah)
 
 1. Buka halaman [Rilis](https://github.com/nekonaru/serantau/releases)
-2. Unduh `serantau-android.apk` untuk HP kamu, atau `serantau-windows.exe` untuk Windows
+2. Unduh `serantau-android-arm64-v8a.apk` untuk sebagian besar HP modern, `serantau-android-armeabi-v7a.apk` untuk HP 32-bit yang lebih lama, atau `serantau-windows.exe` untuk Windows
 3. Di Android, buka file itu dan izinkan pemasangan dari sumber yang tidak dikenal bila diminta
 4. Ketuk **MAIN** dan baca panel cara bermain singkat pada lari pertamamu
 
@@ -186,10 +186,11 @@ godot --headless --path . --script res://tests/test_runner.gd
 
 ```bash
 godot --headless --path . --export-release "Windows Desktop" "build/windows/serantau-windows.exe"
-godot --headless --path . --export-release "Android" "build/android/serantau-android.apk"
+godot --headless --path . --export-release "Android" "build/android/serantau-android-arm64-v8a.apk"
+godot --headless --path . --export-release "Android ARMv7" "build/android/serantau-android-armeabi-v7a.apk"
 ```
 
-Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di `build/android/serantau-android.apk`. Build rilis bertanda tangan membaca keystore-nya dari file kredensial export, yang tidak pernah di-commit.
+Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di `build/android/serantau-android-arm64-v8a.apk` (sebagian besar HP) dan `build/android/serantau-android-armeabi-v7a.apk` (HP 32-bit yang lebih lama). Build rilis bertanda tangan membaca keystore-nya dari file kredensial export, yang tidak pernah di-commit.
 
 ---
 
