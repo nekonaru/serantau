@@ -1229,10 +1229,10 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 		var highlight: Color = Color(1.0, 0.82, 0.30, pulse)
 		var z_top: float = clampf(float(house.get("z", GameConfig.VIEW_DISTANCE)), 0.0, GameConfig.VIEW_DISTANCE)
 		var points := PackedVector2Array([
-			Vector2(_lane_offset_x(z_top, float(side) * 0.64 - 0.26, size), _ground_y(z_top, size)),
-			Vector2(_lane_offset_x(z_top, float(side) * 0.64 + 0.26, size), _ground_y(z_top, size)),
-			Vector2(_lane_offset_x(0.0, float(side) * 0.64 + 0.26, size), size.y * 0.90),
-			Vector2(_lane_offset_x(0.0, float(side) * 0.64 - 0.26, size), size.y * 0.90),
+			Vector2(_lane_offset_x(z_top, float(side) * 0.64 - 0.20, size), _ground_y(z_top, size)),
+			Vector2(_lane_offset_x(z_top, float(side) * 0.64 + 0.20, size), _ground_y(z_top, size)),
+			Vector2(_lane_offset_x(0.0, float(side) * 0.64 + 0.20, size), size.y * 0.90),
+			Vector2(_lane_offset_x(0.0, float(side) * 0.64 - 0.20, size), size.y * 0.90),
 		])
 		draw_colored_polygon(points, highlight)
 
@@ -1478,13 +1478,13 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 	var accent: Color = _shade(map.get("accent", GameConfig.COL_RED) as Color)
 	if obstacle_type == ObstacleType.LOW:
 		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(66.0 * s, 10.0 * s), Color(0.0, 0.0, 0.0, 0.18))
-		_draw_box(base, 118.0 * s, 54.0 * s, accent)
+		_draw_box(base, 100.0 * s, 54.0 * s, accent)
 		draw_line(base + Vector2(-48.0 * s, -18.0 * s), base + Vector2(48.0 * s, -40.0 * s), GameConfig.COL_CREAM, 7.0 * s)
 	elif obstacle_type == ObstacleType.HIGH:
 		var post_color: Color = _shade(GameConfig.COL_TEAL_DARK)
-		draw_line(base + Vector2(-62.0 * s, 0.0), base + Vector2(-62.0 * s, -152.0 * s), post_color, 9.0 * s)
-		draw_line(base + Vector2(62.0 * s, 0.0), base + Vector2(62.0 * s, -152.0 * s), post_color, 9.0 * s)
-		var banner_rect := Rect2(base.x - 72.0 * s, base.y - 154.0 * s, 144.0 * s, 60.0 * s)
+		draw_line(base + Vector2(-54.0 * s, 0.0), base + Vector2(-54.0 * s, -152.0 * s), post_color, 9.0 * s)
+		draw_line(base + Vector2(54.0 * s, 0.0), base + Vector2(54.0 * s, -152.0 * s), post_color, 9.0 * s)
+		var banner_rect := Rect2(base.x - 62.0 * s, base.y - 154.0 * s, 124.0 * s, 60.0 * s)
 		draw_rect(banner_rect, _shade(GameConfig.COL_GOLD))
 		draw_rect(Rect2(banner_rect.position, Vector2(banner_rect.size.x, 12.0 * s)), _shade(GameConfig.COL_RED))
 		draw_rect(Rect2(banner_rect.position + Vector2(0.0, banner_rect.size.y - 12.0 * s), Vector2(banner_rect.size.x, 12.0 * s)), _shade(GameConfig.COL_RED))
@@ -1494,7 +1494,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		draw_circle(Vector2(cx, cy + 13.0 * s), 4.5 * s, GameConfig.COL_TEAL_DARK)
 	else:
 		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(70.0 * s, 11.0 * s), Color(0.0, 0.0, 0.0, 0.20))
-		var rect := Rect2(base.x - 62.0 * s, base.y - 158.0 * s, 124.0 * s, 158.0 * s)
+		var rect := Rect2(base.x - 54.0 * s, base.y - 158.0 * s, 108.0 * s, 158.0 * s)
 		draw_rect(rect, _shade(Color(0.42, 0.44, 0.50, 1.0)))
 		for i: int in 4:
 			var y: float = rect.position.y + 18.0 * s + float(i) * 36.0 * s
@@ -1551,9 +1551,9 @@ func _draw_player(size: Vector2) -> void:
 			hip + Vector2(22.0 * s, -72.0 * s),
 			hip + Vector2(-20.0 * s, -72.0 * s),
 		]), uniform)
+		_draw_carried_packages(hip + Vector2(0.0, -44.0 * s), s)
 		draw_circle(hip + Vector2(0.0, -92.0 * s), 24.0 * s, skin)
 		_draw_cap(hip + Vector2(0.0, -104.0 * s), s)
-		_draw_carried_packages(feet + Vector2(0.0, -118.0 * s), s)
 		return
 
 	var hip_y: float = feet.y - 82.0 * s
@@ -1593,10 +1593,10 @@ func _draw_player(size: Vector2) -> void:
 	draw_rect(Rect2(bag_rect.position, Vector2(bag_rect.size.x, 22.0 * s)), _shade(bag_color).darkened(0.18))
 	draw_line(bag_rect.position + Vector2(0.0, 22.0 * s), bag_rect.position + Vector2(bag_rect.size.x, 22.0 * s), GameConfig.COL_GOLD, 4.0 * s)
 
+	_draw_carried_packages(Vector2(feet.x, shoulder_y + 34.0 * s), s)
 	var head_center: Vector2 = Vector2(feet.x, shoulder_y - 28.0 * s)
 	draw_circle(head_center, 25.0 * s, skin)
 	_draw_cap(head_center + Vector2(0.0, -10.0 * s), s)
-	_draw_carried_packages(Vector2(feet.x, head_center.y - 24.0 * s), s)
 
 	if invincible_left > 0.0:
 		for i: int in 6:
