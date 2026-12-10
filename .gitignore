@@ -1,0 +1,27 @@
+# Godot
+.godot/
+*.tmp
+
+# Builds and exports
+build/
+*.apk
+*.aab
+*.exe
+!assets/icon/*.png
+
+# Android signing and credentials (never commit)
+*.keystore
+*.jks
+*.key
+export_credentials.cfg
+.godot/export_credentials.cfg
+.env
+.env.*
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

@@ -1,0 +1,132 @@
+# Serantau: Kurir Nusantara
+
+## Goal
+
+Serantau is a portrait endless runner played offline on Android. The player is a courier whose motorcycle broke down on the first day of work. The player runs along three lanes, collects packages, avoids obstacles, and throws the carried packages to a house at the side of the road.
+
+The game ships as a sideloaded Android APK built with Godot. Windows builds are for development and testing. There is no server, no account, no ads, and no in-app purchase.
+
+## Locked decisions
+
+- **Name:** Serantau: Kurir Nusantara
+- **Engine:** Godot 4.7 with GDScript
+- **Primary target:** Android 8.0 and newer, portrait, touch controls
+- **Secondary target:** Windows desktop with keyboard controls
+- **Distribution:** signed APK shared directly, for example through a GitHub Release
+- **Cost rule:** no paid engine license, store registration, server, analytics, or asset pack
+- **UI language:** Bahasa Indonesia
+- **Art rule:** original flat cartoon art only. No copied characters, logos, or assets from other runners.
+- **Culture rule:** ceremonies and cultural events are respectful roadside decoration, never obstacles to hit and never targets for jokes.
+
+## Presentation
+
+The view is fake 3D from behind and slightly above the courier. Far objects are small near the vanishing point and grow as they approach. The player stays at a fixed screen position near the bottom. The road, lanes, houses, and roadside props move toward the player by distance in meters.
+
+The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain.
+
+## Controls
+
+| Action | Touch | Keyboard |
+|--------|-------|----------|
+| Move left | Swipe left | Left arrow or A |
+| Move right | Swipe right | Right arrow or D |
+| Jump | Swipe up | Up arrow, W, or Space |
+| Slide | Swipe down | Down arrow or S |
+| Pause | Pause button | Esc or P |
+
+Swipes use the dominant axis. One swipe performs one action. Jump input is buffered briefly so a slightly early swipe still counts.
+
+## Core rules
+
+- Start speed is 8 meters per second.
+- Speed rises by 0.5 every 200 meters, up to 18 meters per second.
+- One crash ends the run unless a shield or invincibility effect is active.
+- Every obstacle pattern must leave at least one valid solution.
+- The first 40 meters of a run contain no obstacles.
+- Pause is automatic when the app loses focus.
+
+## Obstacles
+
+There are only three logical obstacle types:
+
+- **Low:** jump over it.
+- **High:** slide under it.
+- **Full:** change lane.
+
+Patterns are picked from checked templates. The gap between patterns scales with current speed so the player always has reaction time. Random single obstacles are never spawned without a pattern check.
+
+## Packages and delivery
+
+- Packages spawn in small groups on one lane.
+- The courier carries at most 10 packages on the back.
+- Carrying 7 to 10 packages makes lane changes 25 percent slower.
+- A delivery house appears every 100 to 150 meters and only when the courier carries at least one package.
+- The first house appears early so the player learns the main mechanic.
+- The house and its side are shown from about 70 meters away with a large arrow and a highlighted target lane.
+- The courier must be in the outermost lane on the house side, then swipe outward inside the last 35 meters to throw all carried packages.
+- If the courier misses, the packages stay on the back and the next house follows later.
+- Full barriers never spawn in the target lane while a house is within 50 meters.
+
+Delivery money is calculated at the moment of delivery:
+
+`1000 x package count x stack multiplier x time multiplier x weather multiplier`
+
+Stack multiplier is x1 for 1 to 3 packages, x1.5 for 4 to 6 packages, and x2 for 7 to 10 packages. The result is rounded to the nearest 100 rupiah.
+
+Score is run distance in meters plus earned money divided by 100. Delivered money stays in the wallet even if the run later ends. Undelivered packages are lost when the run ends.
+
+## Power-ups
+
+- **Ojek Tumpangan:** invincible for 6 seconds.
+- **Jas Hujan:** blocks one crash and remains active until used.
+- **Magnet Paket:** pulls packages from all lanes for 8 seconds.
+
+## Maps in version 1
+
+- **Bukittinggi:** Jam Gadang silhouette, green hills, keripik sanjai as the special package.
+- **Jakarta:** Monas and city skyline, kerak telor as the special package.
+
+The map changes every 500 meters through a welcome gate. The first 45 meters after a gate are obstacle free and show the area name. In version 1 the two maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
+
+Eight more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch.
+
+## Time and weather
+
+Time advances morning, noon, evening, then night, changing every 400 meters. Evening multiplies delivery money by 1.25. Night shortens view distance, but obstacle outlines and the courier lamp keep patterns readable.
+
+Weather starts clear for the first 60 seconds, then changes with a 3 second warning:
+
+- **Clear:** normal play, money x1.
+- **Rain:** lane changes are slower, money x1.5.
+- **Storm:** strong visual effects and money x2, but wind never pushes the courier into an obstacle.
+
+Lightning flashes can be reduced in settings.
+
+## Screens and save data
+
+Screens are the main menu, how to play, shop, collection, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, delivery guidance, and the pause button.
+
+Local save data holds wallet money, best score, best distance, owned and equipped cosmetics, collected regional foods, lifetime stats, and settings for music, sound effects, vibration, and reduced flashes. Save data uses a versioned JSON file under `user://` and is validated on load.
+
+The shop sells cosmetics only, paid with earned in-game money. Prices live in config and are tuned after measured runs.
+
+## Performance rules
+
+- Pool obstacles, packages, houses, and props. Do not create nodes every frame.
+- Cap pixel ratio for rendering cost on mid-range phones.
+- Avoid dynamic lights. Fake the courier lamp with a transparent polygon.
+- Test on a real mid-range Android phone before release.
+
+## Build stages
+
+1. Godot portrait project and an empty signed APK that installs and opens.
+2. Three lane runner with jump, slide, checked patterns, crash, and restart.
+3. Packages, delivery houses, money, and a short first-run tutorial.
+4. Bukittinggi and Jakarta with gate transitions.
+5. Time and weather layers with readability checks.
+6. Power-ups, local save, shop, collection, and settings.
+7. Final art and audio pass, real-device performance pass, signed release APK.
+
+## Zero cost release notes
+
+Godot, the Android SDK, and the JDK are free. The release keystore is generated locally and backed up outside the repository. It is never committed. Updates keep the same package name and signing key so the new APK can replace the old one.
