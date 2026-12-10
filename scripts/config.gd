@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "1.0.0"
+const GAME_VERSION := "1.0.1"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)

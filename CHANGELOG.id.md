@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.1
+
+Serantau v1.0.1 memoles mark merek agar lebih tajam pada ukuran kecil.
+
+## Peningkatan
+
+- **Logo yang dipoles.** Goresan mark lebih tebal, berlian emas lebih besar, subtitle terbaca jelas, margin lockup seimbang, dan goresan tegas yang sama pada ikon aplikasi.
+
 ## v1.0.0
 
 Serantau v1.0.0 adalah endless runner Android offline yang lengkap tentang menumpuk dan mengantar paket keliling Indonesia.

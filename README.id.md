@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/serantau-mark-dark.png" />
-    <img src="assets/serantau-mark.png" alt="Logo Serantau" width="120" />
+    <img src="assets/serantau-mark.png" alt="Logo Serantau" width="200" />
   </picture>
   <h1>Serantau: Kurir Nusantara</h1>
   <p><b>Antar paket keliling Indonesia dalam endless runner tiga jalur dengan tumpukan paket,<br/>
