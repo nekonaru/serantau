@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.1
+
+Serantau v1.0.1 polishes the brand mark for sharper rendering at small sizes.
+
+## Improvements
+
+- **Polished logo.** Bolder mark strokes, a larger gold diamond, a readable subtitle, balanced lockup margins, and the same bold strokes in the app icon.
+
 ## v1.0.0
 
 Serantau v1.0.0 is a complete offline Android endless runner about stacking and delivering packages across Indonesia.
