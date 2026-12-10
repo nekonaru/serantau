@@ -32,7 +32,7 @@ def main() -> int:
 
 ## Install / Update
 
-Download the file for your platform from Assets below, open it and follow the prompts. Requires Android 7.0 (API 24) or Windows 10 (64-bit). Use `serantau-android.apk` on Android phones and `serantau-windows.exe` on Windows.
+Download the file for your platform from Assets below, open it and follow the prompts. Requires Android 7.0 (API 24) or Windows 10 (64-bit). Use `serantau-android-arm64-v8a.apk` on most modern Android phones, `serantau-android-armeabi-v7a.apk` on older 32-bit phones, and `serantau-windows.exe` on Windows.
 
 <br>
 
@@ -46,7 +46,7 @@ Download the file for your platform from Assets below, open it and follow the pr
 
 ## Instalasi / Update
 
-Download file untuk platformmu dari Assets di bawah, buka, lalu ikuti petunjuknya. Membutuhkan Android 7.0 (API 24) atau Windows 10 (64-bit). Gunakan `serantau-android.apk` di HP Android dan `serantau-windows.exe` di Windows.
+Download file untuk platformmu dari Assets di bawah, buka, lalu ikuti petunjuknya. Membutuhkan Android 7.0 (API 24) atau Windows 10 (64-bit). Gunakan `serantau-android-arm64-v8a.apk` di sebagian besar HP Android modern, `serantau-android-armeabi-v7a.apk` di HP 32-bit yang lebih lama, dan `serantau-windows.exe` di Windows.
 """
     Path("release-notes.md").write_text(body, encoding="utf-8")
     print(f"Wrote release-notes.md for v{version}")

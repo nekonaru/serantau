@@ -161,9 +161,11 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/bin:$PATH"
           mkdir -p build/android build/windows
-          godot --headless --path . --export-release "Android" "build/android/serantau-android.apk"
-          test -s build/android/serantau-android.apk
-          ls -lh build/android/serantau-android.apk
+          godot --headless --path . --export-release "Android" "build/android/serantau-android-arm64-v8a.apk"
+          godot --headless --path . --export-release "Android ARMv7" "build/android/serantau-android-armeabi-v7a.apk"
+          test -s build/android/serantau-android-arm64-v8a.apk
+          test -s build/android/serantau-android-armeabi-v7a.apk
+          ls -lh build/android/
 
       - name: Verify Android APK signature and permissions
         shell: bash
@@ -172,12 +174,15 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
           bt="$(ls -d "$sdk"/build-tools/* | sort -V | tail -n 1)"
           echo "Using build-tools: $bt"
-          "$bt/apksigner" verify --verbose build/android/serantau-android.apk
-          if "$bt/aapt2" dump badging build/android/serantau-android.apk | grep -q "android.permission.INTERNET"; then
-            echo "APK must not request the INTERNET permission."
-            exit 1
-          fi
-          "$bt/aapt2" dump badging build/android/serantau-android.apk | grep "uses-permission" || true
+          for apk in build/android/serantau-android-arm64-v8a.apk build/android/serantau-android-armeabi-v7a.apk; do
+            echo "Verifying $apk"
+            "$bt/apksigner" verify --verbose "$apk"
+            if "$bt/aapt2" dump badging "$apk" | grep -q "android.permission.INTERNET"; then
+              echo "APK must not request the INTERNET permission."
+              exit 1
+            fi
+            "$bt/aapt2" dump badging "$apk" | grep -E "versionName=|uses-permission" || true
+          done
 
       - name: Export Windows exe
         shell: bash
@@ -206,7 +211,7 @@ jobs:
           title="Serantau ${TAG_NAME}"
           if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file release-notes.md
-            gh release upload "$TAG_NAME" build/android/serantau-android.apk build/windows/serantau-windows.exe --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG_NAME" build/android/serantau-android-arm64-v8a.apk build/android/serantau-android-armeabi-v7a.apk build/windows/serantau-windows.exe --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG_NAME" build/android/serantau-android.apk build/windows/serantau-windows.exe --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file release-notes.md
+            gh release create "$TAG_NAME" build/android/serantau-android-arm64-v8a.apk build/android/serantau-android-armeabi-v7a.apk build/windows/serantau-windows.exe --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file release-notes.md
           fi

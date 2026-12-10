@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.2
+
+Serantau v1.0.2 is a performance and Android integration pass over the existing feature set.
+
+## Improvements
+
+- **Lighter downloads.** Android releases now ship as separate arm64-v8a and armeabi-v7a APKs at roughly half the universal APK size.
+- **Deeper Android integration.** HUD and panels respect display cutout safe areas, music suspends while paused or backgrounded, and launcher icons use adaptive foreground, background, and monochrome variants with a branded splash icon.
+- **Smoother frames.** Ellipse drawing no longer allocates per frame, the world does not redraw while paused, HUD text updates only when values change, and item pickup is blocked during the crash animation.
+
 ## v1.0.1
 
 Serantau v1.0.1 polishes the brand mark for sharper rendering at small sizes.

@@ -135,7 +135,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 ### Option A: Download the APK (easiest)
 
 1. Open the [Releases](https://github.com/nekonaru/serantau/releases) page
-2. Download `serantau-android.apk` for your phone, or `serantau-windows.exe` for Windows
+2. Download `serantau-android-arm64-v8a.apk` for most modern phones, `serantau-android-armeabi-v7a.apk` for older 32-bit phones, or `serantau-windows.exe` for Windows
 3. On Android, open the file and allow installs from unknown sources when asked
 4. Tap **MAIN** and read the short how-to-play panel on your first run
 
@@ -186,10 +186,11 @@ godot --headless --path . --script res://tests/test_runner.gd
 
 ```bash
 godot --headless --path . --export-release "Windows Desktop" "build/windows/serantau-windows.exe"
-godot --headless --path . --export-release "Android" "build/android/serantau-android.apk"
+godot --headless --path . --export-release "Android" "build/android/serantau-android-arm64-v8a.apk"
+godot --headless --path . --export-release "Android ARMv7" "build/android/serantau-android-armeabi-v7a.apk"
 ```
 
-The Windows result is at `build/windows/serantau-windows.exe`. The Android result is at `build/android/serantau-android.apk`. A signed release build reads its keystore from the export credentials file, which is never committed.
+The Windows result is at `build/windows/serantau-windows.exe`. The Android results are at `build/android/serantau-android-arm64-v8a.apk` (most phones) and `build/android/serantau-android-armeabi-v7a.apk` (older 32-bit phones). A signed release build reads its keystore from the export credentials file, which is never committed.
 
 ---
 

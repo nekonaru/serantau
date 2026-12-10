@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.2
+
+Serantau v1.0.2 adalah penyempurnaan performa dan integrasi Android atas fitur yang sudah ada.
+
+## Peningkatan
+
+- **Unduhan lebih ringan.** Rilis Android sekarang terpisah per arsitektur arm64-v8a dan armeabi-v7a, kira-kira separuh ukuran APK universal.
+- **Integrasi Android lebih dalam.** HUD dan panel menghormati area aman display cutout, musik berhenti saat jeda atau aplikasi di latar belakang, dan ikon launcher memakai varian adaptif foreground, background, dan monochrome dengan ikon splash bermerek.
+- **Frame lebih lancar.** Penggambaran elips tidak lagi mengalokasikan memori per frame, dunia tidak digambar ulang saat jeda, teks HUD hanya berubah saat nilai berubah, dan pengambilan item diblokir selama animasi crash.
+
 ## v1.0.1
 
 Serantau v1.0.1 memoles mark merek agar lebih tajam pada ukuran kecil.
