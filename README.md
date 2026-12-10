@@ -1,5 +1,8 @@
 <div align="center">
-  <img src="assets/serantau-mark.png" alt="Serantau logo" width="120" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/serantau-mark-dark.png" />
+    <img src="assets/serantau-mark.png" alt="Serantau logo" width="120" />
+  </picture>
   <h1>Serantau: Kurir Nusantara</h1>
   <p><b>Deliver packages across Indonesia in a three-lane endless runner with stacking,<br/>
   delivery bonuses, and changing time and weather. Fully offline.</b></p>
