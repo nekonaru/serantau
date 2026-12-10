@@ -56,11 +56,21 @@ func load_data() -> void:
 
 
 func save_data() -> void:
-	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	var tmp_path: String = save_path + ".tmp"
+	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
-		push_warning("Serantau: could not open save file for writing.")
+		push_warning("Serantau: could not open temporary save file for writing.")
 		return
 	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	var abs_tmp: String = ProjectSettings.globalize_path(tmp_path)
+	var abs_target: String = ProjectSettings.globalize_path(save_path)
+	var err: Error = DirAccess.rename_absolute(abs_tmp, abs_target)
+	if err != OK:
+		DirAccess.remove_absolute(abs_target)
+		err = DirAccess.rename_absolute(abs_tmp, abs_target)
+	if err != OK:
+		push_warning("Serantau: could not replace save file atomically.")
 
 
 func reset_all() -> void:
@@ -97,6 +107,46 @@ func _sanitize() -> void:
 	if not (data.get("settings", null) is Dictionary):
 		var settings: Dictionary = default_data()["settings"] as Dictionary
 		data["settings"] = settings
+	_restore_starters_and_validate_nested()
+
+
+func _restore_starters_and_validate_nested() -> void:
+	var owned: Array = data.get("owned_cosmetics", []) as Array
+	for starter: String in ["uniform_default", "tas_default", "cap_default"]:
+		if not owned.has(starter):
+			owned.append(starter)
+	data["owned_cosmetics"] = owned
+	var equipped: Dictionary = data.get("equipped", {}) as Dictionary
+	var equipped_defaults: Dictionary = {
+		"uniform": "uniform_default",
+		"bag": "tas_default",
+		"cap": "cap_default",
+	}
+	for category_v: Variant in equipped_defaults.keys():
+		var category: String = String(category_v)
+		var equipped_value: Variant = equipped.get(category, null)
+		var equipped_id: String = String(equipped_value) if typeof(equipped_value) == TYPE_STRING else ""
+		if equipped_id == "" or not owned.has(equipped_id):
+			equipped[category] = String(equipped_defaults[category])
+	data["equipped"] = equipped
+	var collection: Dictionary = data.get("collection", {}) as Dictionary
+	for food_key_v: Variant in collection.keys().duplicate():
+		var food_value: Variant = collection.get(food_key_v, null)
+		if typeof(food_value) != TYPE_BOOL or not bool(food_value):
+			collection.erase(food_key_v)
+	data["collection"] = collection
+	var settings: Dictionary = data.get("settings", {}) as Dictionary
+	var setting_defaults: Dictionary = {
+		"music": true,
+		"sfx": true,
+		"vibration": true,
+		"reduce_flash": false,
+	}
+	for setting_key_v: Variant in setting_defaults.keys():
+		var setting_key: String = String(setting_key_v)
+		if typeof(settings.get(setting_key, null)) != TYPE_BOOL:
+			settings[setting_key] = bool(setting_defaults[setting_key])
+	data["settings"] = settings
 
 
 func get_wallet() -> int:
@@ -141,12 +191,18 @@ func buy_cosmetic(item_id: String) -> bool:
 	var item: Dictionary = GameConfig.shop_item(item_id)
 	if item.is_empty():
 		return false
-	if not spend_money(int(item.get("price", 0))):
+	var price: int = int(item.get("price", 0))
+	if get_wallet() < price:
 		return false
+	# Deduct, grant ownership, and equip in one persisted transaction so
+	# an interrupted save cannot charge the player without the item.
+	data["wallet"] = get_wallet() - price
 	var owned: Array = data.get("owned_cosmetics", []) as Array
 	owned.append(item_id)
 	data["owned_cosmetics"] = owned
-	equip_cosmetic(item_id)
+	var equipped: Dictionary = data.get("equipped", {}) as Dictionary
+	equipped[String(item.get("category", ""))] = item_id
+	data["equipped"] = equipped
 	save_data()
 	data_changed.emit()
 	return true

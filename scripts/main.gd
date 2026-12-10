@@ -40,6 +40,7 @@ var reset_button: Button
 
 var howto_start_button: Button
 var howto_back_button: Button
+var _run_recorded: bool = true
 
 
 func _ready() -> void:
@@ -389,7 +390,7 @@ func _build_menu() -> void:
 	)
 	vbox.add_child(settings_button)
 
-	vbox.add_child(_make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan.", 20, GameConfig.COL_TEAL_DARK))
+	vbox.add_child(_make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan. • v" + GameConfig.GAME_VERSION, 20, GameConfig.COL_TEAL_DARK))
 
 
 func _build_pause() -> void:
@@ -419,12 +420,14 @@ func _build_pause() -> void:
 	var restart_button: Button = _make_button("Main Lagi")
 	restart_button.pressed.connect(func() -> void:
 		_click()
+		_record_current_run_if_needed()
 		_begin_run()
 	)
 	vbox.add_child(restart_button)
 	var menu_button: Button = _make_button("Menu Utama")
 	menu_button.pressed.connect(func() -> void:
 		_click("back")
+		_record_current_run_if_needed()
 		_show_menu()
 	)
 	vbox.add_child(menu_button)
@@ -641,7 +644,20 @@ func _on_play_pressed() -> void:
 		_begin_run()
 
 
+func _record_run_stats(stats: Dictionary) -> void:
+	if _run_recorded:
+		return
+	_run_recorded = true
+	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)))
+
+
+func _record_current_run_if_needed() -> void:
+	if screen == Screen.PLAYING or screen == Screen.PAUSED:
+		_record_run_stats(world.get_run_stats())
+
+
 func _begin_run() -> void:
+	_run_recorded = false
 	screen = Screen.PLAYING
 	_show_only("")
 	hud_root.visible = true
@@ -797,7 +813,7 @@ func _refresh_collection() -> void:
 		vbox.add_child(swatch)
 		vbox.add_child(_make_label(String(map.get("special_name", "")) if owned else "Belum ditemukan", 23, GameConfig.COL_TEAL_DARK))
 		vbox.add_child(_make_label(String(map.get("name", "")), 19, Color(0.30, 0.42, 0.44, 1.0)))
-	collection_stats_label.text = "Oleh-oleh " + str(unlocked_count) + "/" + str(GameConfig.map_count()) + "  •  Lari " + str(int(SaveData.data.get("total_runs", 0))) + "  •  Paket terantar " + str(int(SaveData.data.get("total_deliveries", 0)))
+	collection_stats_label.text = "Oleh-oleh " + str(unlocked_count) + "/" + str(GameConfig.map_count()) + "  •  Lari " + str(int(SaveData.data.get("total_runs", 0))) + "  •  Antar " + str(int(SaveData.data.get("total_deliveries", 0))) + " kali (" + str(int(SaveData.data.get("total_packages", 0))) + " paket)"
 
 
 func _refresh_settings_controls() -> void:
@@ -885,7 +901,7 @@ func _on_world_feedback(kind: String) -> void:
 func _on_run_finished(stats: Dictionary) -> void:
 	var score: int = int(stats.get("score", 0))
 	var distance: int = int(stats.get("distance", 0))
-	SaveData.record_run(score, distance, int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)))
+	_record_run_stats(stats)
 	SoundBank.play("gameover")
 	screen = Screen.GAMEOVER
 	hud_root.visible = true

@@ -94,8 +94,7 @@ var cap_color: Color = GameConfig.COL_GOLD
 
 var touch_active: bool = false
 var touch_start: Vector2 = Vector2.ZERO
-var mouse_active: bool = false
-var mouse_start: Vector2 = Vector2.ZERO
+var paused_from_state: int = State.RUNNING
 
 
 func _ready() -> void:
@@ -149,7 +148,7 @@ func start_run() -> void:
 	player_lane_pos = 0.0
 	lane_from_pos = 0.0
 	lane_to_pos = 0.0
-	lane_timer = 0.0
+	lane_timer = GameConfig.LANE_CHANGE_NORMAL
 	pending_lane = 999
 	jump_height = 0.0
 	vertical_velocity = 0.0
@@ -191,14 +190,15 @@ func start_run() -> void:
 
 
 func pause_game() -> void:
-	if state == State.RUNNING:
+	if state == State.RUNNING or state == State.CRASHED:
+		paused_from_state = state
 		state = State.PAUSED
 		queue_redraw()
 
 
 func resume_game() -> void:
 	if state == State.PAUSED:
-		state = State.RUNNING
+		state = paused_from_state if paused_from_state != State.PAUSED else State.RUNNING
 		queue_redraw()
 
 
@@ -270,7 +270,7 @@ func advance_simulation(delta: float) -> void:
 		run_phase += delta * 7.0
 	elif state == State.RUNNING:
 		var base_speed: float = GameConfig.speed_for_distance(distance_m)
-		speed_mps = base_speed * (1.25 if invincible_left > 0.0 else 1.0)
+		speed_mps = minf(base_speed * (1.25 if invincible_left > 0.0 else 1.0), GameConfig.MAX_SPEED)
 		move_speed = speed_mps
 		run_clock += delta
 		run_phase += delta * (6.0 + speed_mps * 0.55) if grounded and not is_sliding else delta * 2.0
@@ -280,7 +280,7 @@ func advance_simulation(delta: float) -> void:
 		crash_left -= delta
 		if crash_left <= 0.0 and not crash_emitted:
 			crash_emitted = true
-			run_finished.emit(_run_stats())
+			run_finished.emit(get_run_stats())
 
 	if move_speed > 0.0:
 		var travelled: float = move_speed * delta
@@ -300,7 +300,7 @@ func advance_simulation(delta: float) -> void:
 	_update_particles(delta)
 
 
-func _run_stats() -> Dictionary:
+func get_run_stats() -> Dictionary:
 	return {
 		"distance": int(floor(distance_m)),
 		"money_run": money_run,
@@ -453,8 +453,10 @@ func _update_spawning() -> void:
 		special_spawned_this_segment = true
 
 	if distance_m >= next_house_at and package_count > 0:
-		_spawn_house()
-		next_house_at = distance_m + 10000.0
+		if _spawn_house():
+			next_house_at = distance_m + 10000.0
+		else:
+			next_house_at = distance_m + 15.0
 
 	if distance_m >= next_powerup_at:
 		_spawn_powerup()
@@ -478,11 +480,37 @@ func _spawn_prop() -> void:
 	props.append({"z": GameConfig.SPAWN_DISTANCE, "side": side, "kind": kind})
 
 
+func _resolve_house_pattern_conflict(pattern: Array) -> Array:
+	var house: Dictionary = _active_house()
+	if house.is_empty():
+		return pattern
+	var house_z: float = float(house.get("z", 999.0))
+	if absf(GameConfig.SPAWN_DISTANCE - house_z) >= 8.0:
+		return pattern
+	var side: int = int(house.get("side", 0))
+	if side < -1 or side > 1 or pattern.size() < 3:
+		return pattern
+	var resolved: Array = pattern.duplicate()
+	if int(resolved[side + 1]) == ObstacleType.FULL:
+		resolved[side + 1] = -1
+	return resolved
+
+
+func _avoid_full_barriers(lane: int, start_z: float) -> float:
+	var adjusted: float = start_z
+	for obstacle_v: Variant in obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("lane", 99)) == lane and int(obstacle.get("type", -1)) == ObstacleType.FULL:
+			if absf(float(obstacle.get("z", 0.0)) - adjusted) < 7.0:
+				adjusted += 8.0
+	return adjusted
+
+
 func _spawn_obstacle_pattern() -> void:
 	var pool: Array = _pattern_pool()
 	if pool.is_empty():
 		return
-	var pattern: Array = pool[rng.randi_range(0, pool.size() - 1)] as Array
+	var pattern: Array = _resolve_house_pattern_conflict(pool[rng.randi_range(0, pool.size() - 1)] as Array)
 	for lane: int in [-1, 0, 1]:
 		var obstacle_type: int = int(pattern[lane + 1])
 		if obstacle_type < 0:
@@ -527,12 +555,7 @@ func _pattern_pool() -> Array:
 
 func _spawn_package_group() -> void:
 	var lane: int = rng.randi_range(-1, 1)
-	var start_z: float = GameConfig.SPAWN_DISTANCE
-	for obstacle_v: Variant in obstacles:
-		var obstacle: Dictionary = obstacle_v as Dictionary
-		if int(obstacle.get("lane", 99)) == lane and int(obstacle.get("type", -1)) == ObstacleType.FULL:
-			if absf(float(obstacle.get("z", 0.0)) - start_z) < 7.0:
-				start_z += 8.0
+	var start_z: float = _avoid_full_barriers(lane, GameConfig.SPAWN_DISTANCE)
 	for i: int in 4:
 		packages.append({
 			"z": start_z + float(i) * 1.6,
@@ -545,23 +568,35 @@ func _spawn_package_group() -> void:
 
 
 func _spawn_special_package() -> void:
+	var lane: int = rng.randi_range(-1, 1)
 	packages.append({
-		"z": GameConfig.SPAWN_DISTANCE,
-		"lane": rng.randi_range(-1, 1),
-		"lane_pos": float(player_lane),
+		"z": _avoid_full_barriers(lane, GameConfig.SPAWN_DISTANCE),
+		"lane": lane,
+		"lane_pos": float(lane),
 		"special": true,
 		"taken": false,
 		"flying": false,
 	})
-	var package: Dictionary = packages[packages.size() - 1]
-	package["lane_pos"] = float(int(package.get("lane", 0)))
-	packages[packages.size() - 1] = package
 
 
-func _spawn_house() -> void:
+func _house_side_blocked(side: int) -> bool:
+	for obstacle_v: Variant in obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("lane", 99)) == side and int(obstacle.get("type", -1)) == ObstacleType.FULL:
+			if absf(float(obstacle.get("z", 0.0)) - GameConfig.SPAWN_DISTANCE) < 8.0:
+				return true
+	return false
+
+
+func _spawn_house() -> bool:
 	if not _active_house().is_empty():
-		return
-	var side: int = -1 if rng.randf() < 0.5 else 1
+		return false
+	var first_side: int = -1 if rng.randf() < 0.5 else 1
+	var side: int = first_side
+	if _house_side_blocked(side):
+		side = -side
+	if _house_side_blocked(side):
+		return false
 	houses.append({
 		"z": GameConfig.SPAWN_DISTANCE,
 		"side": side,
@@ -570,6 +605,7 @@ func _spawn_house() -> void:
 		"missed": false,
 	})
 	_show_banner("Rumah di " + ("kiri" if side < 0 else "kanan") + "!", 1.8)
+	return true
 
 
 func _spawn_powerup() -> void:
@@ -792,6 +828,16 @@ func _update_map_time_weather(delta: float) -> void:
 		safe_until_m = distance_m + GameConfig.MAP_SAFE_METERS
 		next_special_at = distance_m + 130.0
 		special_spawned_this_segment = false
+		# Obstacles already in flight would arrive inside the safe window.
+		# Drop passed ones and push the rest back by the safe distance so
+		# the first obstacle after the gate arrives at least 45 m later.
+		for i: int in range(obstacles.size() - 1, -1, -1):
+			var obstacle: Dictionary = obstacles[i]
+			if float(obstacle.get("z", 0.0)) < 0.0:
+				obstacles.remove_at(i)
+			else:
+				obstacle["z"] = float(obstacle.get("z", 0.0)) + GameConfig.MAP_SAFE_METERS
+				obstacles[i] = obstacle
 		var map: Dictionary = GameConfig.map_data(current_map_index)
 		_show_banner("Selamat datang di " + String(map.get("name", "")), 2.4)
 
@@ -912,22 +958,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if drag_delta.length() >= 52.0:
 				touch_active = false
 				_apply_swipe(drag_delta)
-	elif event is InputEventMouseButton:
-		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_button.button_index == MOUSE_BUTTON_LEFT:
-			if mouse_button.pressed:
-				mouse_active = true
-				mouse_start = mouse_button.position
-			elif mouse_active:
-				mouse_active = false
-				_apply_swipe(mouse_button.position - mouse_start)
-	elif event is InputEventMouseMotion:
-		var motion: InputEventMouseMotion = event as InputEventMouseMotion
-		if mouse_active:
-			var motion_delta: Vector2 = motion.position - mouse_start
-			if motion_delta.length() >= 52.0:
-				mouse_active = false
-				_apply_swipe(motion_delta)
+	# Mouse events are intentionally not used for gameplay swipes. Android
+	# touch generates emulated mouse events, so handling both would apply
+	# every swipe twice. Desktop play uses the keyboard actions above.
 
 
 func _is_action(event: InputEvent, action: String) -> bool:
@@ -1096,6 +1129,7 @@ func _draw() -> void:
 	_draw_ground_and_road(size, horizon)
 	_draw_sorted_objects(size)
 	_draw_player(size)
+	_draw_gate(size)
 	_draw_particles()
 	_draw_weather_overlay(size)
 
@@ -1317,7 +1351,7 @@ func _draw_entry_before(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _object_visible(z: float, view: float) -> bool:
-	return z <= view + 10.0 and z >= -6.0
+	return z <= view + 4.0 and z >= -6.0
 
 
 func _draw_prop(prop: Dictionary, size: Vector2) -> void:
@@ -1406,6 +1440,12 @@ func _draw_package(package: Dictionary, size: Vector2) -> void:
 	_draw_box(base, 46.0 * s, 42.0 * s, front)
 
 
+func _outline_color() -> Color:
+	if current_time_index == 3 or current_weather_index == 2:
+		return Color(1.0, 0.90, 0.45, 1.0)
+	return GameConfig.COL_INK
+
+
 func _draw_box(base: Vector2, w: float, h: float, front: Color) -> void:
 	var side_offset: Vector2 = Vector2(w * 0.22, -h * 0.18)
 	var rect_points := PackedVector2Array([
@@ -1427,7 +1467,7 @@ func _draw_box(base: Vector2, w: float, h: float, front: Color) -> void:
 		base + Vector2(-w * 0.5, -h) + side_offset,
 	]), front.lightened(0.16))
 	draw_colored_polygon(rect_points, front)
-	_draw_polyline(rect_points, GameConfig.COL_INK, maxf(2.0, w * 0.045), true)
+	_draw_polyline(rect_points, _outline_color(), maxf(2.0, w * 0.045), true)
 	draw_line(base + Vector2(0.0, -h), base, front.darkened(0.35), maxf(2.0, w * 0.07))
 	draw_line(base + Vector2(-w * 0.5, -h * 0.48), base + Vector2(w * 0.5, -h * 0.48), front.darkened(0.28), maxf(2.0, w * 0.06))
 
@@ -1486,6 +1526,12 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		draw_line(base + Vector2(54.0 * s, 0.0), base + Vector2(54.0 * s, -152.0 * s), post_color, 9.0 * s)
 		var banner_rect := Rect2(base.x - 62.0 * s, base.y - 154.0 * s, 124.0 * s, 60.0 * s)
 		draw_rect(banner_rect, _shade(GameConfig.COL_GOLD))
+		_draw_polyline(PackedVector2Array([
+			banner_rect.position,
+			banner_rect.position + Vector2(banner_rect.size.x, 0.0),
+			banner_rect.position + banner_rect.size,
+			banner_rect.position + Vector2(0.0, banner_rect.size.y),
+		]), _outline_color(), maxf(2.0, 4.0 * s), true)
 		draw_rect(Rect2(banner_rect.position, Vector2(banner_rect.size.x, 12.0 * s)), _shade(GameConfig.COL_RED))
 		draw_rect(Rect2(banner_rect.position + Vector2(0.0, banner_rect.size.y - 12.0 * s), Vector2(banner_rect.size.x, 12.0 * s)), _shade(GameConfig.COL_RED))
 		var cx: float = base.x
@@ -1496,6 +1542,12 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(70.0 * s, 11.0 * s), Color(0.0, 0.0, 0.0, 0.20))
 		var rect := Rect2(base.x - 54.0 * s, base.y - 158.0 * s, 108.0 * s, 158.0 * s)
 		draw_rect(rect, _shade(Color(0.42, 0.44, 0.50, 1.0)))
+		_draw_polyline(PackedVector2Array([
+			rect.position,
+			rect.position + Vector2(rect.size.x, 0.0),
+			rect.position + rect.size,
+			rect.position + Vector2(0.0, rect.size.y),
+		]), _outline_color(), maxf(2.0, 4.0 * s), true)
 		for i: int in 4:
 			var y: float = rect.position.y + 18.0 * s + float(i) * 36.0 * s
 			draw_line(Vector2(rect.position.x + 6.0 * s, y + 18.0 * s), Vector2(rect.position.x + rect.size.x - 6.0 * s, y), _shade(GameConfig.COL_RED), 13.0 * s)
@@ -1651,6 +1703,28 @@ func _draw_carried_packages(top_center: Vector2, s: float) -> void:
 		var offset_x: float = (float(col) - 0.5) * 34.0 * s
 		var box_base: Vector2 = top_center + Vector2(offset_x, -float(row) * 25.0 * s + bounce)
 		_draw_box(box_base, 32.0 * s, 27.0 * s, _shade(GameConfig.COL_BROWN))
+
+
+func _draw_gate(size: Vector2) -> void:
+	if state != State.RUNNING and state != State.CRASHED:
+		return
+	var boundary_m: float = float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS
+	var gate_z: float = boundary_m - distance_m
+	if gate_z < 0.0 or gate_z > GameConfig.SPAWN_DISTANCE:
+		return
+	var y: float = _ground_y(gate_z, size)
+	var x_left: float = _lane_offset_x(gate_z, -0.98, size)
+	var x_right: float = _lane_offset_x(gate_z, 0.98, size)
+	var s: float = _width_scale(size) * _scale_for_z(gate_z)
+	var top_y: float = y - 176.0 * s
+	var post_color: Color = _shade(GameConfig.COL_TEAL_DARK)
+	draw_line(Vector2(x_left, y), Vector2(x_left, top_y), post_color, maxf(2.0, 10.0 * s))
+	draw_line(Vector2(x_right, y), Vector2(x_right, top_y), post_color, maxf(2.0, 10.0 * s))
+	var map: Dictionary = GameConfig.map_data(current_map_index)
+	var banner := Rect2(x_left, top_y, x_right - x_left, 36.0 * s)
+	draw_rect(banner, _shade(map.get("accent", GameConfig.COL_TEAL) as Color))
+	draw_line(banner.position, banner.position + Vector2(banner.size.x, 0.0), GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
+	draw_line(banner.position + Vector2(0.0, banner.size.y), banner.position + banner.size, GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
 
 
 func _draw_particles() -> void:
