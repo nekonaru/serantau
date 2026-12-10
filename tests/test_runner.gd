@@ -1,0 +1,88 @@
+# Run with: godot --headless --path . --script res://tests/test_runner.gd
+extends SceneTree
+
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	var tests: Array[String] = [
+		"test_speed_curve",
+		"test_delivery_money",
+		"test_format_rupiah",
+		"test_save_roundtrip",
+		"test_sound_streams",
+	]
+	for test_name: String in tests:
+		if call(test_name) != true:
+			failed += 1
+			push_error("FAIL %s: did not finish" % test_name)
+	print("Results: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+func expect(condition: bool, label: String) -> void:
+	if condition:
+		passed += 1
+	else:
+		failed += 1
+		push_error("FAIL %s" % label)
+
+
+func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
+	if actual == expected:
+		passed += 1
+	else:
+		failed += 1
+		push_error("FAIL %s: expected %s got %s" % [label, str(expected), str(actual)])
+
+
+func test_speed_curve() -> bool:
+	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
+	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
+	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
+	return true
+
+
+func test_delivery_money() -> bool:
+	expect_eq(GameConfig.delivery_money(0, 0, 0), 0, "money_empty")
+	expect_eq(GameConfig.delivery_money(3, 0, 0), 3000, "money_small_stack")
+	expect_eq(GameConfig.delivery_money(5, 0, 0), 7500, "money_mid_stack")
+	expect_eq(GameConfig.delivery_money(10, 2, 2), 50000, "money_best_case")
+	return true
+
+
+func test_format_rupiah() -> bool:
+	expect_eq(GameConfig.format_rupiah(0), "Rp0", "rupiah_zero")
+	expect_eq(GameConfig.format_rupiah(7500), "Rp7.500", "rupiah_thousands")
+	expect_eq(GameConfig.format_rupiah(1234567), "Rp1.234.567", "rupiah_millions")
+	return true
+
+
+func test_save_roundtrip() -> bool:
+	var script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.set("save_path", "user://test_serantau_save.json")
+	inst.call("reset_all")
+	inst.call("add_money", 5000)
+	expect_eq(int(inst.call("get_wallet")), 5000, "save_wallet_add")
+	expect(bool(inst.call("spend_money", 2000)), "save_wallet_spend")
+	expect_eq(int(inst.call("get_wallet")), 3000, "save_wallet_after_spend")
+	expect(not bool(inst.call("spend_money", 999999)), "save_wallet_no_overdraft")
+	expect(bool(inst.call("unlock_food", "rendang")), "save_unlock_food")
+	expect(not bool(inst.call("unlock_food", "rendang")), "save_unlock_food_once")
+	inst.free()
+	return true
+
+
+func test_sound_streams() -> bool:
+	var script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.call("build_streams")
+	var streams: Dictionary = inst.get("streams") as Dictionary
+	expect(streams.has("jump"), "sound_has_jump")
+	expect(streams.has("delivery"), "sound_has_delivery")
+	var music: AudioStream = inst.get("music_player").get("stream") as AudioStream
+	expect(music is AudioStreamWAV, "sound_music_is_wav")
+	inst.free()
+	return true

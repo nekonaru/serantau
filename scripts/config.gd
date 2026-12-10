@@ -1,0 +1,149 @@
+class_name GameConfig
+extends RefCounted
+
+const GAME_VERSION := "1.0.0"
+const SAVE_VERSION := 1
+
+const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
+const COL_TEAL_DARK := Color(0.043, 0.133, 0.157, 1.0)
+const COL_GOLD := Color(0.722, 0.537, 0.231, 1.0)
+const COL_GOLD_LIGHT := Color(0.902, 0.714, 0.380, 1.0)
+const COL_CREAM := Color(0.976, 0.953, 0.902, 1.0)
+const COL_INK := Color(0.110, 0.180, 0.200, 1.0)
+const COL_WHITE := Color(1.0, 1.0, 1.0, 1.0)
+const COL_RED := Color(0.850, 0.270, 0.220, 1.0)
+const COL_GREEN := Color(0.250, 0.650, 0.380, 1.0)
+const COL_BLUE := Color(0.250, 0.550, 0.850, 1.0)
+const COL_BROWN := Color(0.720, 0.530, 0.320, 1.0)
+const COL_BROWN_DARK := Color(0.540, 0.380, 0.220, 1.0)
+
+const START_SPEED := 8.0
+const MAX_SPEED := 18.0
+const SPEED_STEP_EVERY_METERS := 200.0
+const SPEED_STEP := 0.5
+
+const VIEW_DISTANCE := 70.0
+const NIGHT_VIEW_DISTANCE := 55.0
+const SPAWN_DISTANCE := 80.0
+const SAFE_START_METERS := 40.0
+const MAP_LENGTH_METERS := 500.0
+const MAP_SAFE_METERS := 45.0
+const TIME_LENGTH_METERS := 400.0
+
+const MAX_PACKAGES := 10
+const HEAVY_PACKAGE_COUNT := 7
+const PACKAGE_VALUE := 1000
+const HOUSE_ZONE_METERS := 35.0
+const HOUSE_VISIBLE_METERS := 70.0
+
+const LANE_CHANGE_NORMAL := 0.16
+const LANE_CHANGE_HEAVY := 0.22
+const JUMP_VELOCITY := 8.6
+const GRAVITY := 23.0
+const SLIDE_DURATION := 0.62
+const INVINCIBLE_DURATION := 6.0
+const MAGNET_DURATION := 8.0
+const SHIELD_INVINCIBLE_DURATION := 1.0
+
+const WEATHER_NAMES: Array[String] = ["Cerah", "Hujan", "Badai"]
+const TIME_NAMES: Array[String] = ["Pagi", "Siang", "Sore", "Malam"]
+
+const MAPS: Array = [
+	{
+		"id": "bukittinggi",
+		"name": "Bukittinggi",
+		"tagline": "Jam Gadang dan bukit hijau",
+		"special_name": "Keripik Sanjai",
+		"sky_top": Color(0.450, 0.720, 0.900, 1.0),
+		"sky_bottom": Color(0.850, 0.940, 0.970, 1.0),
+		"ground": Color(0.420, 0.720, 0.420, 1.0),
+		"road": Color(0.300, 0.320, 0.360, 1.0),
+		"accent": Color(0.250, 0.650, 0.380, 1.0),
+		"special_color": Color(0.950, 0.650, 0.250, 1.0),
+	},
+	{
+		"id": "jakarta",
+		"name": "Jakarta",
+		"tagline": "Ibu kota dan langit Monas",
+		"special_name": "Kerak Telor",
+		"sky_top": Color(0.550, 0.750, 0.950, 1.0),
+		"sky_bottom": Color(0.980, 0.900, 0.750, 1.0),
+		"ground": Color(0.550, 0.620, 0.550, 1.0),
+		"road": Color(0.330, 0.340, 0.380, 1.0),
+		"accent": Color(0.900, 0.450, 0.250, 1.0),
+		"special_color": Color(0.900, 0.400, 0.300, 1.0),
+	},
+]
+
+const SHOP_ITEMS: Array = [
+	{"id": "uniform_default", "category": "uniform", "name": "Seragam Kurir", "price": 0, "color_a": Color(0.071, 0.200, 0.231, 1.0), "color_b": Color(0.722, 0.537, 0.231, 1.0), "desc": "Seragam utama Serantau."},
+	{"id": "uniform_gold", "category": "uniform", "name": "Seragam Emas Tanah", "price": 25000, "color_a": Color(0.722, 0.537, 0.231, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Warna emas hangat untuk hari yang cerah."},
+	{"id": "uniform_blue", "category": "uniform", "name": "Seragam Langit", "price": 60000, "color_a": Color(0.250, 0.550, 0.850, 1.0), "color_b": Color(0.976, 0.953, 0.902, 1.0), "desc": "Biru langit yang bersih dan ringan."},
+	{"id": "uniform_red", "category": "uniform", "name": "Seragam Merah Bata", "price": 120000, "color_a": Color(0.850, 0.270, 0.220, 1.0), "color_b": Color(0.976, 0.953, 0.902, 1.0), "desc": "Balutan berani untuk lari jarak jauh."},
+	{"id": "tas_default", "category": "bag", "name": "Tas Paket Klasik", "price": 0, "color_a": Color(0.720, 0.530, 0.320, 1.0), "color_b": Color(0.540, 0.380, 0.220, 1.0), "desc": "Tas paket andalan setiap hari."},
+	{"id": "tas_teal", "category": "bag", "name": "Tas Paket Teal", "price": 30000, "color_a": Color(0.071, 0.200, 0.231, 1.0), "color_b": Color(0.722, 0.537, 0.231, 1.0), "desc": "Tas teal dengan aksen emas."},
+	{"id": "tas_green", "category": "bag", "name": "Tas Paket Daun", "price": 80000, "color_a": Color(0.250, 0.650, 0.380, 1.0), "color_b": Color(0.720, 0.530, 0.320, 1.0), "desc": "Tas hijau segar khas perbukitan."},
+	{"id": "cap_default", "category": "cap", "name": "Topi Kurir", "price": 0, "color_a": Color(0.722, 0.537, 0.231, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Topi emas dengan napas kecil."},
+	{"id": "cap_cream", "category": "cap", "name": "Topi Krim", "price": 20000, "color_a": Color(0.976, 0.953, 0.902, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Topi krem yang lembut."},
+	{"id": "cap_red", "category": "cap", "name": "Topi Merah", "price": 50000, "color_a": Color(0.850, 0.270, 0.220, 1.0), "color_b": Color(0.976, 0.953, 0.902, 1.0), "desc": "Topi merah yang mudah terlihat."},
+]
+
+static func speed_for_distance(distance_m: float) -> float:
+	var steps: float = floorf(maxf(distance_m, 0.0) / SPEED_STEP_EVERY_METERS)
+	return clampf(START_SPEED + steps * SPEED_STEP, START_SPEED, MAX_SPEED)
+
+static func stack_multiplier(count: int) -> float:
+	if count >= 7:
+		return 2.0
+	if count >= 4:
+		return 1.5
+	return 1.0
+
+static func time_multiplier(time_index: int) -> float:
+	return 1.25 if time_index == 2 else 1.0
+
+static func weather_multiplier(weather_index: int) -> float:
+	if weather_index == 2:
+		return 2.0
+	if weather_index == 1:
+		return 1.5
+	return 1.0
+
+static func delivery_money(count: int, time_index: int, weather_index: int) -> int:
+	if count <= 0:
+		return 0
+	var raw: float = float(PACKAGE_VALUE) * float(count)
+	raw *= stack_multiplier(count)
+	raw *= time_multiplier(time_index)
+	raw *= weather_multiplier(weather_index)
+	return int(round(raw / 100.0)) * 100
+
+static func map_data(index: int) -> Dictionary:
+	var n: int = MAPS.size()
+	var safe_index: int = ((index % n) + n) % n
+	return (MAPS[safe_index] as Dictionary).duplicate(true)
+
+static func map_count() -> int:
+	return MAPS.size()
+
+static func shop_item(item_id: String) -> Dictionary:
+	for entry_v: Variant in SHOP_ITEMS:
+		var entry: Dictionary = entry_v as Dictionary
+		if String(entry.get("id", "")) == item_id:
+			return entry.duplicate(true)
+	return {}
+
+static func format_rupiah(amount: int) -> String:
+	var digits: String = str(int(amount))
+	var out_text: String = ""
+	var group: int = 0
+	for i: int in range(digits.length() - 1, -1, -1):
+		out_text = digits[i] + out_text
+		group += 1
+		if group == 3 and i > 0:
+			out_text = "." + out_text
+			group = 0
+	return "Rp" + out_text
+
+static func format_distance(meters: float) -> String:
+	return str(int(floorf(meters))) + " m"
