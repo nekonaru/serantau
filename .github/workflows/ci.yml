@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Import, test and smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot-bin
+          bin="$(find /tmp/godot-bin -maxdepth 2 -type f -name 'Godot*' | head -n 1)"
+          chmod +x "$bin"
+          mkdir -p "$HOME/bin"
+          cp "$bin" "$HOME/bin/godot"
+          chmod +x "$HOME/bin/godot"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/bin:$PATH"
+          godot --version
+
+      - name: Reject em dash and en dash patches in text files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or ".git" in p.parts:
+                  continue
+              if p.suffix.lower() not in {".md", ".txt", ".gd", ".cfg", ".godot", ".tscn", ".yml", ".py"}:
+                  continue
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              for ch in ("\u2014", "\u2013"):
+                  if ch in text:
+                      bad.append(str(p))
+          if bad:
+              print("Dash issues:", bad)
+              sys.exit(1)
+          print("No em dash or en dash found.")
+          PY
+
+      - name: Scan for committed secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -Eq '\.(keystore|jks|p12)$|export_credentials\.cfg$|(^|/)\.env(\..*)?$'; then
+            echo "Secret or signing file is tracked."
+            exit 1
+          fi
+          if grep -RInE --exclude-dir=.git --exclude='ci.yml' --exclude='release.yml' -e 'SERANTAU_KEYSTORE_PASSWORD[[:space:]]*=' -e 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' .; then
+            echo "Possible secret value found."
+            exit 1
+          fi
+          echo "No tracked secret files found."
+
+      - name: Import project
+        shell: bash
+        run: godot --headless --path . --import
+
+      - name: Run GDScript tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/test_runner.gd 2>&1 | tee test.log
+          grep -q "Results:" test.log
+
+      - name: Smoke run main scene
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --fixed-fps 60 --quit-after 600 res://scenes/main.tscn 2>&1 | tee smoke.log
+          if grep -nE "SCRIPT ERROR|ERROR:" smoke.log; then
+            echo "Smoke run reported errors."
+            exit 1
+          fi
+
+      - name: Export pack and run packed build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/windows
+          godot --headless --path . --export-pack "Windows Desktop" "build/windows/serantau.pck"
+          godot --headless --path . --main-pack "build/windows/serantau.pck" --fixed-fps 60 --quit-after 300 2>&1 | tee pack-smoke.log
+          if grep -nE "SCRIPT ERROR|ERROR:" pack-smoke.log; then
+            echo "Packed build reported errors."
+            exit 1
+          fi
