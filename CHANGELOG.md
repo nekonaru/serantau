@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.13.0
+
+Serantau v1.13.0 makes the volume slider thumbs easy to grab and tidies the deferred save flag on data reset. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Bigger slider thumbs.** Volume sliders now use a generated 44 px grabber in the game palette (teal rim, gold ring, cream center) instead of the tiny default theme dot, so the drag target is easy to hit by touch. The texture is cached and shared by both sliders.
+
 ## v1.12.0
 
 Serantau v1.12.0 labels the map gate banner with the area you are about to enter. Gameplay rules are unchanged.
