@@ -1242,8 +1242,12 @@ func _scale_for_z(z: float) -> float:
 	return lerpf(0.10, 1.0, _perspective(z))
 
 
+func _night_factor() -> float:
+	return float(_sky_colors()[2])
+
+
 func _effective_view() -> float:
-	return GameConfig.NIGHT_VIEW_DISTANCE if current_time_index == 3 else GameConfig.VIEW_DISTANCE
+	return lerpf(GameConfig.VIEW_DISTANCE, GameConfig.NIGHT_VIEW_DISTANCE, _night_factor())
 
 
 func _width_scale(size: Vector2) -> float:
@@ -1603,9 +1607,7 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 		])
 		draw_colored_polygon(points, highlight)
 
-	var edge_color: Color = Color(1.0, 0.95, 0.82, 0.9)
-	if current_time_index == 3 or current_weather_index > 0:
-		edge_color = Color(1.0, 0.90, 0.45, 1.0)
+	var edge_color: Color = Color(1.0, 0.95, 0.82, 0.9).lerp(Color(1.0, 0.90, 0.45, 1.0), maxf(_night_factor(), _weather_fade))
 	for edge_side: float in [-1.0, 1.0]:
 		var prev_point: Vector2 = Vector2(_lane_offset_x(400.0, edge_side, size), _ground_y(400.0, size))
 		for edge_z: float in [140.0, 70.0, 35.0, 10.0, 0.0, -6.0]:
@@ -1727,8 +1729,9 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 		"lamp":
 			draw_line(Vector2(x, y), Vector2(x, y - 92.0 * s), _shade(GameConfig.COL_TEAL), 5.0 * s)
 			draw_circle(Vector2(x, y - 98.0 * s), 9.0 * s, Color(1.0, 0.85, 0.40, 1.0))
-			if current_time_index == 3:
-				draw_circle(Vector2(x, y - 98.0 * s), 22.0 * s, Color(1.0, 0.85, 0.40, 0.20))
+			var lamp_night: float = _night_factor()
+			if lamp_night > 0.02:
+				draw_circle(Vector2(x, y - 98.0 * s), 22.0 * s, Color(1.0, 0.85, 0.40, 0.20 * lamp_night))
 		"shop":
 			var body: Color = _shade(Color(0.96, 0.88, 0.72, 1.0))
 			draw_rect(Rect2(x - 38.0 * s, y - 62.0 * s, 76.0 * s, 62.0 * s), body)
@@ -1778,7 +1781,7 @@ func _draw_house(house: Dictionary, size: Vector2) -> void:
 		Vector2(x, y - 142.0 * s),
 	]), roof)
 	draw_rect(Rect2(x - 14.0 * s, y - 58.0 * s, 28.0 * s, 58.0 * s), _shade(GameConfig.COL_BROWN_DARK))
-	var window_color: Color = Color(1.0, 0.84, 0.42, 1.0) if current_time_index == 3 else _shade(Color(0.65, 0.85, 0.95, 1.0))
+	var window_color: Color = _shade(Color(0.65, 0.85, 0.95, 1.0)).lerp(Color(1.0, 0.84, 0.42, 1.0), _night_factor())
 	draw_rect(Rect2(x - 46.0 * s, y - 74.0 * s, 24.0 * s, 24.0 * s), window_color)
 	draw_rect(Rect2(x + 22.0 * s, y - 74.0 * s, 24.0 * s, 24.0 * s), window_color)
 	if not delivered:
@@ -1825,13 +1828,11 @@ func _draw_package(package: Dictionary, size: Vector2) -> void:
 
 
 func _outline_color() -> Color:
-	if current_time_index == 3 or current_weather_index == 2:
-		return Color(1.0, 0.90, 0.45, 1.0)
-	return GameConfig.COL_INK
+	return GameConfig.COL_INK.lerp(Color(1.0, 0.90, 0.45, 1.0), maxf(_night_factor(), _storm_fade))
 
 
 func _outline_width_factor() -> float:
-	return 1.6 if current_time_index == 3 or current_weather_index == 2 else 1.0
+	return lerpf(1.0, 1.6, maxf(_night_factor(), _storm_fade))
 
 
 func _draw_box(base: Vector2, w: float, h: float, front: Color) -> void:
@@ -1974,14 +1975,15 @@ func _draw_player(size: Vector2) -> void:
 	feet.y -= _jump_px()
 	var shadow_alpha: float = clampf(0.28 - jump_height * 0.08, 0.08, 0.28)
 	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s), Vector2(62.0 * s * (1.0 - jump_height * 0.12), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
-	if current_time_index == 3:
+	var lamp_night_now: float = _night_factor()
+	if lamp_night_now > 0.02:
 		var lamp_points := PackedVector2Array([
 			feet + Vector2(-18.0 * s, -118.0 * s),
 			feet + Vector2(18.0 * s, -118.0 * s),
 			feet + Vector2(150.0 * s, -420.0 * s),
 			feet + Vector2(-150.0 * s, -420.0 * s),
 		])
-		draw_colored_polygon(lamp_points, Color(1.0, 0.88, 0.45, 0.10))
+		draw_colored_polygon(lamp_points, Color(1.0, 0.88, 0.45, 0.10 * lamp_night_now))
 	if shield_active:
 		draw_circle(feet + Vector2(0.0, -105.0 * s), 108.0 * s, Color(0.45, 0.80, 1.0, 0.13))
 		_draw_circle_outline(feet + Vector2(0.0, -105.0 * s), 108.0 * s, Color(0.45, 0.80, 1.0, 0.75), 4.0 * s)
@@ -2170,7 +2172,7 @@ func _draw_gate(size: Vector2) -> void:
 	var x_right: float = _lane_offset_x(gate_z, 0.98, size)
 	var s: float = _width_scale(size) * _scale_for_z(gate_z)
 	var top_y: float = y - 176.0 * s
-	var view_distance_now: float = GameConfig.NIGHT_VIEW_DISTANCE if current_time_index == 3 else GameConfig.VIEW_DISTANCE
+	var view_distance_now: float = _effective_view()
 	var gate_fade: float = clampf((view_distance_now + 4.0 - gate_z) / 16.0, 0.25, 1.0)
 	var post_color: Color = _shade(GameConfig.COL_TEAL_DARK)
 	post_color.a *= gate_fade
