@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.8.0
+
+Serantau v1.8.0 smooths the music transitions and gives weather changes and map gates their own sounds. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Crossfaded music.** The time-of-day music arrangement now fades out and back in over about half a second instead of cutting instantly at the phase change.
+- **Weather sound.** Weather warnings and arrivals now play a soft noise swell. The world already reported these moments; they were silent until now.
+- **Gate whoosh.** Crossing into a new area now plays a whoosh under the welcome banner, matching the safe window that follows.
+
 ## v1.7.0
 
 Serantau v1.7.0 adds a landing sound, details the courier bag, guards the data reset, and fixes power-up spawns inside full barriers. Gameplay rules are unchanged.
