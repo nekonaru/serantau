@@ -36,6 +36,7 @@ func _initialize() -> void:
 		"test_powerup_spawn_safety",
 		"test_gate_feedback",
 		"test_magnet_flyby",
+		"test_airborne_crash",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -95,6 +96,20 @@ func test_save_roundtrip() -> bool:
 	expect(not bool(inst.call("spend_money", 999999)), "save_wallet_no_overdraft")
 	expect(bool(inst.call("unlock_food", "rendang")), "save_unlock_food")
 	expect(not bool(inst.call("unlock_food", "rendang")), "save_unlock_food_once")
+	expect(inst.has_method("flush_pending_save"), "save_flush_method_exists")
+	if inst.has_method("flush_pending_save"):
+		inst.call("set_setting_float", "music_volume", 0.3, true)
+		var pending_reload: Node = script.new() as Node
+		pending_reload.set("save_path", "user://test_serantau_save.json")
+		pending_reload.call("load_data")
+		expect_eq(float(pending_reload.call("setting_float", "music_volume", 0.8)), 0.8, "save_deferred_not_yet_on_disk")
+		pending_reload.free()
+		inst.call("flush_pending_save")
+		var flushed_reload: Node = script.new() as Node
+		flushed_reload.set("save_path", "user://test_serantau_save.json")
+		flushed_reload.call("load_data")
+		expect_eq(float(flushed_reload.call("setting_float", "music_volume", 0.8)), 0.3, "save_flush_writes_deferred")
+		flushed_reload.free()
 	inst.free()
 	return true
 
@@ -657,5 +672,23 @@ func test_magnet_flyby() -> bool:
 	for i: int in 24:
 		world.advance_simulation(1.0 / 60.0)
 	expect_eq(world.package_count, 1, "magnet_flying_package_collected")
+	world.queue_free()
+	return true
+
+
+func test_airborne_crash() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.try_jump()
+	for i: int in 6:
+		world.advance_simulation(1.0 / 60.0)
+	expect(not world.grounded, "airborne_crash_setup_airborne")
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.FULL, 0, 0.8)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.CRASHED, "airborne_crash_happens")
+	expect(world.grounded, "airborne_crash_slams_to_ground")
+	expect_eq(world.jump_height, 0.0, "airborne_crash_height_zeroed")
 	world.queue_free()
 	return true

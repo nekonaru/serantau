@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.11.0
+
+Serantau v1.11.0 memperbaiki pose crash di udara dan menghentikan slider volume menulis ulang file save pada setiap tick seretan. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Pose crash di tanah.** Crash saat di udara kini menghantamkan kurir ke jalan, bukan lagi membekukan pose jatuh pada ketinggian lompatan, dan tubuh yang jatuh tetap memperlihatkan tas serta paket yang dibawa. Harness capture mendapat adegan crash-saat-membawa untuk menguncinya.
+
+## Perbaikan bug
+
+- **Crash melayang.** Keadaan crash membekukan ketinggian lompatan, sehingga crash di udara menggambar kurir yang jatuh melayang sampai 1,24 m di atas jalan hingga panel selesai muncul.
+- **Churn penulisan save.** Menyeret slider volume menulis ulang seluruh save JSON pada setiap tick nilai. Nilai kini berubah di memori selama seretan dan ditulis sekali ke disk saat dilepas, saat aplikasi ke latar, atau saat fokus hilang.
+
 ## v1.10.0
 
 Serantau v1.10.0 memperluas pengaturan kurangi gerakan ke rumah pengantaran dan partikel cuaca, serta menghilangkan bunyi slide ganda. Aturan gameplay tidak berubah.

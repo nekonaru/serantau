@@ -6,6 +6,7 @@ const SAVE_PATH := "user://serantau_save.json"
 
 var save_path: String = SAVE_PATH
 var data: Dictionary = {}
+var _save_pending: bool = false
 
 
 func _ready() -> void:
@@ -279,10 +280,22 @@ func setting_float(key: String, default_value: float) -> float:
 	return default_value
 
 
-func set_setting_float(key: String, value: float) -> void:
+func set_setting_float(key: String, value: float, defer_write: bool = false) -> void:
 	var settings: Dictionary = data.get("settings", {}) as Dictionary
 	settings[key] = clampf(value, 0.0, 1.0)
 	data["settings"] = settings
+	if defer_write:
+		_save_pending = true
+		return
+	_save_pending = false
+	save_data()
+	data_changed.emit()
+
+
+func flush_pending_save() -> void:
+	if not _save_pending:
+		return
+	_save_pending = false
 	save_data()
 	data_changed.emit()
 

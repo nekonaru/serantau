@@ -833,6 +833,11 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 		feedback.emit("shield")
 		return
 	state = State.CRASHED
+	grounded = true
+	jump_height = 0.0
+	vertical_velocity = 0.0
+	slide_after_land = false
+	jump_buffer_left = 0.0
 	_crash_elapsed = 0.0
 	crash_left = 0.9
 	crash_speed = speed_mps
@@ -2073,6 +2078,10 @@ func _draw_fallen_player(feet: Vector2, s: float) -> void:
 	draw_line(feet + Vector2(-70.0 * s, -12.0 * s), feet + Vector2(-6.0 * s, -26.0 * s), _shade(GameConfig.COL_TEAL_DARK), 15.0 * s)
 	draw_line(feet + Vector2(-52.0 * s, -6.0 * s), feet + Vector2(8.0 * s, -18.0 * s), _shade(GameConfig.COL_TEAL_DARK), 15.0 * s)
 	draw_rect(Rect2(feet.x - 18.0 * s, feet.y - 58.0 * s, 76.0 * s, 38.0 * s), uniform)
+	var fallen_bag := Rect2(feet.x + 4.0 * s, feet.y - 54.0 * s, 46.0 * s, 32.0 * s)
+	draw_rect(fallen_bag, _shade(bag_color))
+	draw_rect(Rect2(fallen_bag.position, Vector2(fallen_bag.size.x, 10.0 * s)), _shade(bag_color).darkened(0.18))
+	_draw_carried_packages(Vector2(feet.x + 27.0 * s, feet.y - 54.0 * s), s)
 	draw_circle(feet + Vector2(72.0 * s, -34.0 * s), 24.0 * s, skin)
 	_draw_cap(feet + Vector2(72.0 * s, -46.0 * s), s)
 	for i: int in 3:
