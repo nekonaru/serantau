@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.5.0
+
+Serantau v1.5.0 melengkapi umpan balik percobaan pengantaran dan memoles layar toko dan koleksi. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Umpan balik jalur salah.** Melempar ke arah rumah saat berlari di jalur yang salah kini menampilkan banner "Pindah ke jalur rumah dulu." dan membunyikan nada miss. Percobaan itu sebelumnya senyap.
+- **Slider volume yang berbunyi.** Melepas slider volume kini membunyikan pratinjau klik pada volume efek yang baru diatur, sehingga hasilnya langsung terdengar.
+- **Makanan yang belum ditemukan lebih jelas.** Entri koleksi yang belum ditemukan kini menampilkan paket misteri bergaris dengan tanda tanya, bukan lagi tiga keping pudar, dan ikon makanan membesar dari 54 px menjadi 76 px.
+- **Pratinjau toko yang lebih besar.** Kurir dengan pakaian terpasang di toko digambar lebih besar agar warna seragam, tas, dan topi lebih mudah dinilai sebelum membeli.
+
 ## v1.4.0
 
 Serantau v1.4.0 memoles rendering dunia, pose karakter, ikon HUD, dan umpan balik pengantaran. Aturan gameplay tidak berubah.
