@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.18.0
+
+Serantau v1.18.0 membaurkan shading cuaca dari waktu ke waktu, bukan lagi menyentak antar palet cerah, hujan, dan badai. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Shading cuaca yang membaur.** Tanah, objek, dan landmark kini bertransisi halus menuju shading hujan dan badai selama sekitar satu detik, menyamai fade overlay hujan yang sudah bertransisi halus sebelumnya. Langit yang mencerah mengering dengan cara yang sama.
+
 ## v1.17.0
 
 Serantau v1.17.0 melembutkan kabut horizon dan menghaluskan transisi bulan menuju malam. Aturan gameplay tidak berubah.

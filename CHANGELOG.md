@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.18.0
+
+Serantau v1.18.0 blends weather shading over time instead of snapping between clear, rain, and storm palettes. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Blended weather shading.** Ground, objects, and landmarks now ease into rain and storm shading over about a second, matching the rain overlay fade that already transitioned smoothly. Clearing skies dry out the same way.
+
 ## v1.17.0
 
 Serantau v1.17.0 softens the horizon fog and smooths the moon transition into night. Gameplay rules are unchanged.
