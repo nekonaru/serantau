@@ -31,6 +31,8 @@ func _initialize() -> void:
 		"test_font_coverage",
 		"test_ui_controls",
 		"test_miss_feedback",
+		"test_input_buffering",
+		"test_spawn_invariants",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -166,6 +168,9 @@ func test_world_delivery() -> bool:
 	expect(bool(world.call("_try_deliver", -1)), "world_delivery_works")
 	expect_eq(world.package_count, 0, "world_delivery_clears_stack")
 	expect_eq(world.money_run, 7500, "world_delivery_money")
+	expect(float(world.get("throw_pose_left")) > 0.0, "throw_pose_started")
+	world.advance_simulation(0.31)
+	expect_eq(float(world.get("throw_pose_left")), 0.0, "throw_pose_expires")
 	world.queue_free()
 	return true
 
@@ -432,6 +437,8 @@ func test_sound_streams() -> bool:
 	expect(streams["jump"] is AudioStreamWAV, "sound_jump_stays_generated")
 	expect(streams.has("miss"), "sound_has_miss")
 	expect(streams["miss"] is AudioStreamWAV, "sound_miss_is_generated")
+	expect(streams.get("step_bukittinggi") is AudioStreamWAV, "sound_step_bukittinggi_generated")
+	expect(streams.get("step_jakarta") is AudioStreamWAV, "sound_step_jakarta_generated")
 	var night_wav: AudioStreamWAV = streams["music_3"] as AudioStreamWAV
 	expect_eq(night_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_night_loop_disabled")
 	inst.free()
@@ -504,4 +511,86 @@ func test_miss_feedback() -> bool:
 	late_world.advance_simulation(0.1)
 	expect(late_seen.has("miss"), "miss_passed_house_plays_miss")
 	late_world.queue_free()
+	return true
+
+
+func test_input_buffering() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.try_jump()
+	expect(not world.grounded, "buffer_first_jump_airborne")
+	for i: int in 39:
+		world.advance_simulation(1.0 / 60.0)
+	world.try_jump()
+	for i: int in 10:
+		world.advance_simulation(1.0 / 60.0)
+	expect(not world.grounded, "buffer_jump_rejumps_on_land")
+	world.queue_free()
+	var expiry_world: GameWorld = _make_world()
+	expiry_world.start_run()
+	expiry_world.try_jump()
+	for i: int in 36:
+		expiry_world.advance_simulation(1.0 / 60.0)
+	expiry_world.try_jump()
+	for i: int in 20:
+		expiry_world.advance_simulation(1.0 / 60.0)
+	expect(expiry_world.grounded, "buffer_jump_expires_before_late_land")
+	expiry_world.queue_free()
+	var slide_world: GameWorld = _make_world()
+	slide_world.start_run()
+	slide_world.try_jump()
+	for i: int in 12:
+		slide_world.advance_simulation(1.0 / 60.0)
+	slide_world.try_slide()
+	for i: int in 18:
+		slide_world.advance_simulation(1.0 / 60.0)
+	expect(slide_world.grounded, "buffer_slide_slam_lands")
+	expect(slide_world.is_sliding, "buffer_slide_runs_after_land")
+	slide_world.queue_free()
+	return true
+
+
+func test_spawn_invariants() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.tutorial_enabled = false
+	for tier_distance: float in [100.0, 400.0, 1000.0]:
+		world.distance_m = tier_distance
+		world.rng.seed = 4242
+		for spawn_index: int in 60:
+			world.obstacles.clear()
+			world.call("_spawn_obstacle_pattern")
+			var types_by_lane: Dictionary = {}
+			for obstacle_v: Variant in world.obstacles:
+				var obstacle: Dictionary = obstacle_v as Dictionary
+				types_by_lane[int(obstacle.get("lane", 99))] = int(obstacle.get("type", -1))
+			var has_passable: bool = false
+			for lane: int in [-1, 0, 1]:
+				if not types_by_lane.has(lane) or int(types_by_lane[lane]) != GameWorld.ObstacleType.FULL:
+					has_passable = true
+			expect(has_passable, "spawn_pattern_has_passable_lane")
+	world.queue_free()
+	var soak: GameWorld = _make_world()
+	soak.rng.seed = 777
+	soak.start_run()
+	for step: int in 3600:
+		soak.invincible_left = 5.0
+		soak.advance_simulation(1.0 / 60.0)
+		if step % 60 != 0:
+			continue
+		var row_zs: Array[float] = []
+		for obstacle_v: Variant in soak.obstacles:
+			var obstacle: Dictionary = obstacle_v as Dictionary
+			var z_value: float = float(obstacle.get("z", 0.0))
+			var seen_row: bool = false
+			for row_z: float in row_zs:
+				if is_equal_approx(row_z, z_value):
+					seen_row = true
+			if not seen_row:
+				row_zs.append(z_value)
+		row_zs.sort()
+		for row_index: int in range(row_zs.size() - 1):
+			expect(row_zs[row_index + 1] - row_zs[row_index] >= 14.9, "soak_row_spacing")
+	expect_eq(soak.state, GameWorld.State.RUNNING, "soak_run_survives")
+	soak.queue_free()
 	return true

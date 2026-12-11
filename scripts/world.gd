@@ -70,6 +70,8 @@ var grounded: bool = true
 var slide_left: float = 0.0
 var jump_buffer_left: float = 0.0
 var slide_after_land: bool = false
+var throw_pose_left: float = 0.0
+var throw_side: int = 0
 var run_phase: float = 0.0
 var crash_left: float = 0.0
 var crash_speed: float = 0.0
@@ -161,6 +163,8 @@ func set_idle_mode() -> void:
 	jump_height = 0.0
 	grounded = true
 	is_sliding = false
+	throw_pose_left = 0.0
+	throw_side = 0
 	hint_text = ""
 	banner_text = ""
 	queue_redraw()
@@ -188,6 +192,8 @@ func start_run() -> void:
 	slide_left = 0.0
 	jump_buffer_left = 0.0
 	slide_after_land = false
+	throw_pose_left = 0.0
+	throw_side = 0
 	current_map_index = _random_start_map()
 	current_time_index = 0
 	current_weather_index = 0
@@ -391,6 +397,7 @@ func _update_timers(delta: float) -> void:
 	magnet_left = maxf(magnet_left - delta, 0.0)
 	jump_buffer_left = maxf(jump_buffer_left - delta, 0.0)
 	slide_left = maxf(slide_left - delta, 0.0)
+	throw_pose_left = maxf(throw_pose_left - delta, 0.0)
 	is_sliding = slide_left > 0.0 and grounded
 	_squash = maxf(_squash - delta * 6.5, 0.0)
 	_stretch = maxf(_stretch - delta * 6.0, 0.0)
@@ -539,7 +546,7 @@ func _update_spawning() -> void:
 
 	if distance_m >= next_obstacle_at:
 		if distance_m < safe_until_m:
-			next_obstacle_at = safe_until_m
+			next_obstacle_at = maxf(next_obstacle_at, safe_until_m)
 		else:
 			_spawn_obstacle_pattern()
 			var gap_seconds: float = rng.randf_range(1.15, 1.55)
@@ -955,6 +962,8 @@ func _try_deliver(dir: int) -> bool:
 	package_count = 0
 	house["delivered"] = true
 	house["active"] = false
+	throw_pose_left = 0.28
+	throw_side = side
 	for i: int in houses.size():
 		var candidate: Dictionary = houses[i]
 		if int(candidate.get("side", 0)) == side and absf(float(candidate.get("z", 0.0)) - z) < 0.01:
@@ -985,6 +994,10 @@ func _update_map_time_weather(delta: float) -> void:
 		# Obstacles already in flight would arrive inside the safe window.
 		# Drop passed ones and push the rest back by the safe distance so
 		# the first obstacle after the gate arrives at least 45 m later.
+		# Resume spawning 15 m after the window ends: the farthest pushed
+		# row has travelled 60 m by then, keeping the usual 15 m spacing
+		# to the first new row at the spawn distance.
+		next_obstacle_at = safe_until_m + 15.0
 		for i: int in range(obstacles.size() - 1, -1, -1):
 			var obstacle: Dictionary = obstacles[i]
 			if float(obstacle.get("z", 0.0)) < 0.0:
@@ -1380,6 +1393,15 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 	if map_id == "jakarta":
 		var rng2 := RandomNumberGenerator.new()
 		rng2.seed = 77
+		var far_color: Color = silhouette.lightened(0.38)
+		far_color.a = 0.50
+		var far_rng := RandomNumberGenerator.new()
+		far_rng.seed = 1234
+		for i: int in 10:
+			var far_bw: float = size.x * far_rng.randf_range(0.03, 0.06)
+			var far_bh: float = size.x * far_rng.randf_range(0.045, 0.09)
+			var far_x: float = size.x * float(i) / 10.0 + size.x * 0.02
+			draw_rect(Rect2(far_x, horizon - far_bh, far_bw, far_bh), far_color)
 		var buildings: Array[Rect2] = []
 		for i: int in 14:
 			var bw: float = size.x * rng2.randf_range(0.035, 0.075)
@@ -1413,6 +1435,18 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
+		var far_hill: Color = hill_color.lightened(0.30)
+		far_hill.a = 0.55
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(0.0, horizon),
+			Vector2(size.x * 0.30, horizon - size.x * 0.17),
+			Vector2(size.x * 0.62, horizon),
+		]), far_hill)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(size.x * 0.45, horizon),
+			Vector2(size.x * 0.74, horizon - size.x * 0.19),
+			Vector2(size.x, horizon),
+		]), far_hill)
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(0.0, horizon),
 			Vector2(size.x * 0.20, horizon - size.x * 0.13),
@@ -1702,6 +1736,13 @@ func _draw_house(house: Dictionary, size: Vector2) -> void:
 			Vector2(arrow_x + dir_sign * 22.0 * s, arrow_y),
 			Vector2(arrow_x - dir_sign * 24.0 * s, arrow_y + 13.0 * s),
 		]), GameConfig.COL_GOLD_LIGHT)
+		if z <= GameConfig.HOUSE_ZONE_METERS:
+			var halo_alpha: float = 0.35 if reduce_motion else 0.28 + 0.14 * sin(run_clock * 6.0)
+			var halo_points := PackedVector2Array()
+			for hi: int in 25:
+				var halo_angle: float = TAU * float(hi) / 24.0
+				halo_points.append(Vector2(x + cos(halo_angle) * 88.0 * s, y + 4.0 * s + sin(halo_angle) * 15.0 * s))
+			_draw_polyline(halo_points, Color(1.0, 0.85, 0.45, halo_alpha), maxf(2.0, 4.0 * s), true)
 
 
 func _draw_package(package: Dictionary, size: Vector2) -> void:
@@ -1733,6 +1774,10 @@ func _outline_color() -> Color:
 	return GameConfig.COL_INK
 
 
+func _outline_width_factor() -> float:
+	return 1.6 if current_time_index == 3 or current_weather_index == 2 else 1.0
+
+
 func _draw_box(base: Vector2, w: float, h: float, front: Color) -> void:
 	var side_offset: Vector2 = Vector2(w * 0.22, -h * 0.18)
 	var rect_points := PackedVector2Array([
@@ -1754,7 +1799,7 @@ func _draw_box(base: Vector2, w: float, h: float, front: Color) -> void:
 		base + Vector2(-w * 0.5, -h) + side_offset,
 	]), front.lightened(0.16))
 	draw_colored_polygon(rect_points, front)
-	_draw_polyline(rect_points, _outline_color(), maxf(2.0, w * 0.045), true)
+	_draw_polyline(rect_points, _outline_color(), maxf(2.0, w * 0.045 * _outline_width_factor()), true)
 	draw_line(base + Vector2(0.0, -h), base, front.darkened(0.35), maxf(2.0, w * 0.07))
 	draw_line(base + Vector2(-w * 0.5, -h * 0.48), base + Vector2(w * 0.5, -h * 0.48), front.darkened(0.28), maxf(2.0, w * 0.06))
 
@@ -1820,7 +1865,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 			banner_rect.position + Vector2(banner_rect.size.x, 0.0),
 			banner_rect.position + banner_rect.size,
 			banner_rect.position + Vector2(0.0, banner_rect.size.y),
-		]), _outline_color(), maxf(2.0, 4.0 * s), true)
+		]), _outline_color(), maxf(2.0, 4.0 * s * _outline_width_factor()), true)
 		draw_rect(Rect2(banner_rect.position, Vector2(banner_rect.size.x, 12.0 * s)), _shade(GameConfig.COL_RED))
 		draw_rect(Rect2(banner_rect.position + Vector2(0.0, banner_rect.size.y - 12.0 * s), Vector2(banner_rect.size.x, 12.0 * s)), _shade(GameConfig.COL_RED))
 		var cx: float = base.x
@@ -1841,7 +1886,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 			rect.position + Vector2(rect.size.x, 0.0),
 			rect.position + rect.size,
 			rect.position + Vector2(0.0, rect.size.y),
-		]), _outline_color(), maxf(2.0, 4.0 * s), true)
+		]), _outline_color(), maxf(2.0, 4.0 * s * _outline_width_factor()), true)
 		var blink_on: bool = sin(run_clock * 6.0 + z) > 0.0
 		var blink_color: Color = GameConfig.COL_GOLD_LIGHT if blink_on else _shade(Color(0.55, 0.20, 0.16, 1.0))
 		draw_circle(rect.position + Vector2(12.0 * s, 12.0 * s), 5.0 * s, blink_color)
@@ -1953,6 +1998,12 @@ func _draw_player(size: Vector2) -> void:
 	else:
 		left_hand = left_hand_run.lerp(left_hand_slide, w)
 		right_hand = right_hand_run.lerp(right_hand_slide, w)
+	if throw_pose_left > 0.0:
+		var throw_w: float = sin(clampf(throw_pose_left / 0.28, 0.0, 1.0) * PI * 0.5)
+		if throw_side < 0:
+			left_hand = left_hand.lerp(Vector2(feet.x - 74.0 * s, shoulder_center.y - 26.0 * s), throw_w)
+		elif throw_side > 0:
+			right_hand = right_hand.lerp(Vector2(feet.x + 74.0 * s, shoulder_center.y - 26.0 * s), throw_w)
 	left_hand = _apply_squash(left_hand, feet, squash_scale_x, squash_scale_y)
 	right_hand = _apply_squash(right_hand, feet, squash_scale_x, squash_scale_y)
 	var left_elbow: Vector2 = (shoulder_left + left_hand) * 0.5 + Vector2(-9.0 * s, 5.0 * s)

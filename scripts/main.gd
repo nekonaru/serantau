@@ -1463,7 +1463,7 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("powerup_magnet")
 			_vibrate(35)
 		"step":
-			SoundBank.play("step")
+			SoundBank.play("step_bukittinggi" if world.current_map_index == 0 else "step_jakarta")
 		"whoosh":
 			SoundBank.play("whoosh")
 		"throw":
