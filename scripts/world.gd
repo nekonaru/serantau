@@ -14,6 +14,7 @@ enum ObstacleType { LOW, HIGH, FULL }
 enum PowerKind { OJEK, SHIELD, MAGNET }
 
 const POWER_NAMES: Array[String] = ["Ojek Tumpangan", "Jas Hujan", "Magnet Paket"]
+const FONT_GATE: Font = preload("res://assets/fonts/Baloo2-SemiBold.ttf")
 
 var state: int = State.IDLE
 var distance_m: float = 0.0
@@ -87,6 +88,7 @@ var next_prop_at: float = 0.0
 var next_special_at: float = 150.0
 var safe_until_m: float = GameConfig.SAFE_START_METERS
 var last_map_segment: int = 0
+var pending_next_map: int = -1
 var last_time_segment: int = 0
 var special_spawned_this_segment: bool = false
 
@@ -218,6 +220,7 @@ func start_run() -> void:
 	next_special_at = 150.0
 	safe_until_m = GameConfig.SAFE_START_METERS
 	last_map_segment = 0
+	pending_next_map = -1
 	last_time_segment = 0
 	special_spawned_this_segment = false
 	weather_left = 60.0
@@ -1001,10 +1004,14 @@ func _update_map_time_weather(delta: float) -> void:
 	var segment: int = int(distance_m / GameConfig.MAP_LENGTH_METERS)
 	if segment > last_map_segment:
 		last_map_segment = segment
-		var next_map: int = current_map_index
-		while next_map == current_map_index and GameConfig.map_count() > 1:
-			next_map = rng.randi_range(0, GameConfig.map_count() - 1)
-		current_map_index = next_map
+		if pending_next_map >= 0 and pending_next_map != current_map_index:
+			current_map_index = pending_next_map % GameConfig.map_count()
+		else:
+			var next_map: int = current_map_index
+			while next_map == current_map_index and GameConfig.map_count() > 1:
+				next_map = rng.randi_range(0, GameConfig.map_count() - 1)
+			current_map_index = next_map
+		pending_next_map = -1
 		safe_until_m = distance_m + GameConfig.MAP_SAFE_METERS
 		next_special_at = distance_m + 130.0
 		special_spawned_this_segment = false
@@ -1031,6 +1038,13 @@ func _update_map_time_weather(delta: float) -> void:
 		last_time_segment = time_segment
 		current_time_index = (current_time_index + 1) % GameConfig.TIME_NAMES.size()
 		_show_banner(GameConfig.TIME_NAMES[current_time_index] + " hari", 1.6)
+
+	if pending_next_map < 0 and GameConfig.map_count() > 1:
+		var gate_zone_m: float = float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS - distance_m
+		if gate_zone_m >= 0.0 and gate_zone_m <= GameConfig.SPAWN_DISTANCE:
+			pending_next_map = current_map_index
+			while pending_next_map == current_map_index:
+				pending_next_map = rng.randi_range(0, GameConfig.map_count() - 1)
 
 	if run_clock < 60.0:
 		current_weather_index = 0
@@ -2140,11 +2154,16 @@ func _draw_gate(size: Vector2) -> void:
 	var post_color: Color = _shade(GameConfig.COL_TEAL_DARK)
 	draw_line(Vector2(x_left, y), Vector2(x_left, top_y), post_color, maxf(2.0, 10.0 * s))
 	draw_line(Vector2(x_right, y), Vector2(x_right, top_y), post_color, maxf(2.0, 10.0 * s))
-	var map: Dictionary = GameConfig.map_data(current_map_index)
+	var gate_map: Dictionary = GameConfig.map_data(pending_next_map if pending_next_map >= 0 else current_map_index)
 	var banner := Rect2(x_left, top_y, x_right - x_left, 36.0 * s)
-	draw_rect(banner, _shade(map.get("accent", GameConfig.COL_TEAL) as Color))
+	draw_rect(banner, _shade(gate_map.get("accent", GameConfig.COL_TEAL) as Color))
 	draw_line(banner.position, banner.position + Vector2(banner.size.x, 0.0), GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
 	draw_line(banner.position + Vector2(0.0, banner.size.y), banner.position + banner.size, GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
+	var gate_font_size: int = maxi(8, int(20.0 * s))
+	var gate_baseline_y: float = banner.position.y + banner.size.y * 0.5 + float(gate_font_size) * 0.36
+	var gate_text: String = String(gate_map.get("name", ""))
+	draw_string(FONT_GATE, Vector2(banner.position.x, gate_baseline_y + 1.0), gate_text, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, gate_font_size, Color(0.04, 0.13, 0.16, 0.85))
+	draw_string(FONT_GATE, Vector2(banner.position.x, gate_baseline_y), gate_text, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, gate_font_size, GameConfig.COL_CREAM)
 
 
 func _spawn_throw_projectiles(count: int, side: int, house_z: float) -> void:
