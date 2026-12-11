@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.23.0
+
+Serantau v1.23.0 stills the last animated pickups and the cart blink lights under the accessibility settings. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Steady cart lights.** The blinking corner lights on full barriers now hold steady gold when reduce flash or reduce motion is on, instead of toggling about once per second.
+- **Still pickups.** Packages and power-ups no longer bob, and the special package star no longer rotates, when reduce motion is on. Their positions and collection rules are unchanged.
+
 ## v1.22.0
 
 Serantau v1.22.0 extends the reduce motion setting to the last two moving interface elements. Gameplay rules are unchanged.

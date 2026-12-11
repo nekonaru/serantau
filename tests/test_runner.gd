@@ -168,6 +168,15 @@ func test_world_run() -> bool:
 	expect_eq(world.state, GameWorld.State.RUNNING, "world_still_running")
 	world.call("_spawn_burst", Vector2.ZERO, Color.WHITE, 300, 100.0, 0.5, 4.0, 0.0)
 	expect(world.particles.size() <= 220, "particles_capped")
+	expect(world.has_method("_cart_blink_on"), "cart_blink_helper_exists")
+	if world.has_method("_cart_blink_on"):
+		world.reduce_flash = true
+		world.set("run_clock", 0.0)
+		expect(bool(world.call("_cart_blink_on", 0.0)), "cart_blink_steady_phase_a")
+		expect(bool(world.call("_cart_blink_on", 2.0)), "cart_blink_steady_phase_b")
+		world.reduce_flash = false
+		world.reduce_motion = true
+		expect(bool(world.call("_cart_blink_on", 0.0)), "cart_blink_steady_reduce_motion")
 	world.queue_free()
 	return true
 

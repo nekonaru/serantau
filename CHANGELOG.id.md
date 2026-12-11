@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.23.0
+
+Serantau v1.23.0 menenangkan pickup beranimasi terakhir dan lampu kedip gerobak pada pengaturan aksesibilitas. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Lampu gerobak yang stabil.** Lampu sudut berkedip pada baris penuh kini menyala emas stabil saat kurangi kilat atau kurangi gerakan aktif, bukan lagi berganti sekitar sekali per detik.
+- **Pickup yang diam.** Paket dan power-up tidak lagi bergoyang, dan bintang paket spesial tidak lagi berputar, saat kurangi gerakan aktif. Posisi dan aturan koleksinya tidak berubah.
+
 ## v1.22.0
 
 Serantau v1.22.0 memperluas pengaturan kurangi gerakan ke dua elemen antarmuka bergerak terakhir. Aturan gameplay tidak berubah.
