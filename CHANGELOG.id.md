@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.16.0
+
+Serantau v1.16.0 membuat badai terlihat sebasah hujan dan menenangkan sorotan jalur rumah saat kurangi gerakan. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Badai yang basah.** Badai kini memunculkan genangan di jalan dan partikel cipratan seperti hujan, sedikit lebih kuat, bukan lagi hanya garis dan daun.
+- **Sorotan rumah yang stabil.** Sorotan berdenyut pada jalur pengantaran kini memegang alpha konstan saat kurangi gerakan aktif, menyamai halo rumah, denyut, dan panah yang ditangani pada pass sebelumnya.
+
 ## v1.15.0
 
 Serantau v1.15.0 menampilkan kedua warna item toko pada swatch-nya dan menambah adegan QA garis kecepatan dan gerbang malam. Aturan gameplay tidak berubah.

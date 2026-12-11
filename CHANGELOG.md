@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.16.0
+
+Serantau v1.16.0 makes storms look as wet as rain and stills the house lane highlight under reduce motion. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Wet storms.** Storms now spawn road puddles and splash particles just like rain, slightly stronger, instead of only streaks and leaves.
+- **Steady house highlight.** The pulsing highlight on the delivery lane holds a constant alpha when reduce motion is on, matching the house halo, pulse, and arrow handled in earlier passes.
+
 ## v1.15.0
 
 Serantau v1.15.0 shows both shop item colors on their swatches and adds speed-streak and night-gate QA scenes. Gameplay rules are unchanged.
