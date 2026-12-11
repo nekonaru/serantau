@@ -70,6 +70,10 @@ var menu_tagline_label: Label
 var _menu_time: float = 0.0
 var _play_scale_base: float = 1.0
 var _play_pivot_size: Vector2 = Vector2.ZERO
+var _icon_check_checked: Texture2D
+var _icon_check_unchecked: Texture2D
+var _icon_check_checked_disabled: Texture2D
+var _icon_check_unchecked_disabled: Texture2D
 
 
 func _ready() -> void:
@@ -841,21 +845,16 @@ func _build_collection() -> void:
 	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
 	panels["collection"] = panel
 	var vbox: VBoxContainer = _panel_vbox(panel, 12)
-	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Koleksi Oleh-oleh", 38, GameConfig.COL_TEAL_DARK))
 	_add_gold_rule(vbox)
 	collection_stats_label = _make_label("", 22, GameConfig.COL_TEAL_DARK)
 	vbox.add_child(collection_stats_label)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vbox.add_child(scroll)
 	collection_grid = GridContainer.new()
 	collection_grid.columns = 2
 	collection_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	collection_grid.add_theme_constant_override("h_separation", 12)
 	collection_grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(collection_grid)
+	vbox.add_child(collection_grid)
 	var back_button: Button = _make_gold_button("Kembali")
 	back_button.pressed.connect(func() -> void:
 		_click("back")
@@ -932,8 +931,75 @@ func _make_check(text: String, key: String) -> CheckBox:
 	check.add_theme_color_override("font_pressed_color", GameConfig.COL_TEAL_DARK)
 	check.add_theme_color_override("font_focus_color", GameConfig.COL_TEAL_DARK)
 	check.add_theme_color_override("font_disabled_color", Color(GameConfig.COL_TEAL_DARK, 0.5))
+	_ensure_checkbox_icons()
+	check.add_theme_icon_override("checked", _icon_check_checked)
+	check.add_theme_icon_override("unchecked", _icon_check_unchecked)
+	check.add_theme_icon_override("checked_disabled", _icon_check_checked_disabled)
+	check.add_theme_icon_override("unchecked_disabled", _icon_check_unchecked_disabled)
+	check.add_theme_constant_override("h_separation", 14)
 	check.toggled.connect(_on_setting_toggled.bind(key))
 	return check
+
+
+func _ensure_checkbox_icons() -> void:
+	if _icon_check_checked != null:
+		return
+	_icon_check_checked = _make_checkbox_texture(true, false)
+	_icon_check_unchecked = _make_checkbox_texture(false, false)
+	_icon_check_checked_disabled = _make_checkbox_texture(true, true)
+	_icon_check_unchecked_disabled = _make_checkbox_texture(false, true)
+
+
+func _make_checkbox_texture(checked: bool, disabled: bool) -> Texture2D:
+	var size: int = 36
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var border_color: Color = Color(0.45, 0.52, 0.55, 0.55) if disabled else Color(GameConfig.COL_TEAL_DARK, 0.92)
+	var fill_color: Color = Color(0.45, 0.52, 0.55, 0.60) if disabled else GameConfig.COL_TEAL_DARK
+	var mark_color: Color = Color(GameConfig.COL_CREAM, 0.75) if disabled else GameConfig.COL_CREAM
+	var point_a := Vector2(10.0, 19.0)
+	var point_b := Vector2(16.0, 26.0)
+	var point_c := Vector2(27.0, 11.0)
+	for y: int in size:
+		for x: int in size:
+			var p := Vector2(float(x) + 0.5, float(y) + 0.5)
+			var dist: float = _rounded_box_distance(p, float(size), 3.0, 8.0)
+			var color := Color(0.0, 0.0, 0.0, 0.0)
+			if checked:
+				var cover: float = clampf(0.5 - dist, 0.0, 1.0)
+				color = Color(fill_color, fill_color.a * cover)
+			elif dist <= 0.5:
+				var outer: float = clampf(0.5 - dist, 0.0, 1.0)
+				var inner: float = clampf(0.5 + dist + 4.0, 0.0, 1.0)
+				color = Color(border_color, border_color.a * outer * inner)
+			if checked:
+				var line_dist: float = minf(_segment_distance(p, point_a, point_b), _segment_distance(p, point_b, point_c))
+				var mark_cover: float = clampf(3.0 - line_dist, 0.0, 1.0)
+				if mark_cover > 0.0:
+					var stamp := Color(mark_color, mark_color.a * mark_cover)
+					var out_a: float = stamp.a + color.a * (1.0 - stamp.a)
+					if out_a > 0.001:
+						var rest: float = color.a * (1.0 - stamp.a)
+						color = Color(
+							(stamp.r * stamp.a + color.r * rest) / out_a,
+							(stamp.g * stamp.a + color.g * rest) / out_a,
+							(stamp.b * stamp.a + color.b * rest) / out_a,
+							out_a)
+			image.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(image)
+
+
+func _rounded_box_distance(p: Vector2, size: float, inset: float, radius: float) -> float:
+	var center: Vector2 = Vector2(size, size) * 0.5
+	var half: Vector2 = center - Vector2(inset, inset) - Vector2(radius, radius)
+	var q: Vector2 = (p - center).abs() - half
+	var outside := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0))
+	return outside.length() + minf(maxf(q.x, q.y), 0.0) - radius
+
+
+func _segment_distance(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab: Vector2 = b - a
+	var t: float = clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
 
 
 func _build_howto() -> void:

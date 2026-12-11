@@ -29,6 +29,7 @@ func _initialize() -> void:
 		"test_sky_blend_and_banner_queue",
 		"test_pattern_pools_and_guided_start",
 		"test_font_coverage",
+		"test_ui_controls",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -444,4 +445,32 @@ func test_font_coverage() -> bool:
 			continue
 		for i: int in sample_text.length():
 			expect(font.has_char(sample_text.unicode_at(i)), "font_glyph_%s_%d" % [path.get_file(), sample_text.unicode_at(i)])
+	return true
+
+
+func test_ui_controls() -> bool:
+	var script: GDScript = load("res://scripts/main.gd") as GDScript
+	var inst: Control = script.new() as Control
+	var check: CheckBox = inst.call("_make_check", "Musik", "music") as CheckBox
+	expect(check != null, "ui_check_created")
+	if check != null:
+		expect_eq(check.get_theme_color("font_checked_color", "CheckBox"), GameConfig.COL_TEAL_DARK, "ui_check_checked_color_dark")
+		expect_eq(check.get_theme_color("font_hover_color", "CheckBox"), GameConfig.COL_TEAL_DARK, "ui_check_hover_color_dark")
+		var checked_icon: Texture2D = check.get_theme_icon("checked", "CheckBox")
+		var unchecked_icon: Texture2D = check.get_theme_icon("unchecked", "CheckBox")
+		expect(checked_icon != null, "ui_check_checked_icon_present")
+		expect(unchecked_icon != null, "ui_check_unchecked_icon_present")
+		if checked_icon != null:
+			expect(checked_icon.get_width() >= 30, "ui_check_icon_not_tiny")
+		expect(check.get_theme_constant("h_separation", "CheckBox") >= 12, "ui_check_label_gap")
+		check.free()
+	var title: Label = inst.call("_make_label", "Judul", 38) as Label
+	expect(title != null and title.get_theme_font("font", "Label") != null and title.get_theme_font("font", "Label").resource_path.ends_with("Baloo2-ExtraBold.ttf"), "ui_title_uses_display_font")
+	if title != null:
+		title.free()
+	var body: Label = inst.call("_make_label", "Isi", 23) as Label
+	expect(body != null and body.get_theme_font("font", "Label") != null and body.get_theme_font("font", "Label").resource_path.ends_with("Baloo2-SemiBold.ttf"), "ui_body_uses_body_font")
+	if body != null:
+		body.free()
+	inst.free()
 	return true
