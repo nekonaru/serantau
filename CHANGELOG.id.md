@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.19.0
+
+Serantau v1.19.0 membaurkan shading objek dan kabut horizon melewati perubahan waktu, bukan lagi menyentak pada batas segmen. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Shading waktu yang membaur.** Langit sebenarnya sudah membaur antar palet waktu pada 15 persen terakhir setiap segmen, tetapi shading tanah dan objek masih melompat pada batasnya. Shading kini mengikuti blend yang sama, sehingga sore masuk perlahan dan malam menebal bertahap.
+
 ## v1.18.0
 
 Serantau v1.18.0 membaurkan shading cuaca dari waktu ke waktu, bukan lagi menyentak antar palet cerah, hujan, dan badai. Aturan gameplay tidak berubah.
