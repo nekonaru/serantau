@@ -143,9 +143,11 @@ func _on_save_changed() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
+		SaveData.flush_pending_save()
 		if screen == Screen.PLAYING:
 			_pause_game()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		SaveData.flush_pending_save()
 		if screen == Screen.PLAYING:
 			_pause_game()
 
@@ -910,10 +912,11 @@ func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HS
 	slider.custom_minimum_size = Vector2(0.0, 48.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(func(value: float) -> void:
-		SaveData.set_setting_float(key, value / 100.0)
+		SaveData.set_setting_float(key, value / 100.0, true)
 		SoundBank.apply_volumes()
 	)
 	slider.drag_ended.connect(func(_changed: bool) -> void:
+		SaveData.flush_pending_save()
 		SoundBank.play("click")
 	)
 	row.add_child(slider)
