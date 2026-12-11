@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.9.0
+
+Serantau v1.9.0 makes the package magnet visibly pull packages into your hands and varies the roadside trees. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Flying magnet packages.** Packages from other lanes now bend toward you from 12 m out, sparkle as they close in, and collect on arrival instead of vanishing at the collection line. The dormant flying-package path in the world code is now actually used.
+- **Varied trees.** Each roadside tree carries its own seed, so trunk height, canopy size, and leaf shade differ from tree to tree instead of repeating one silhouette.
+
 ## v1.8.0
 
 Serantau v1.8.0 smooths the music transitions and gives weather changes and map gates their own sounds. Gameplay rules are unchanged.
