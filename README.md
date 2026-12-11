@@ -221,7 +221,7 @@ The Windows result is at `build/windows/serantau-windows.exe`. The Android resul
 serantau/
 ├── autoload/
 │   ├── save_data.gd              # local JSON save, wallet, settings
-│   └── sound_bank.gd             # generated music and sound effects
+│   └── sound_bank.gd             # generated music and effects, plus licensed samples
 ├── scripts/
 │   ├── config.gd                 # speeds, multipliers, maps, shop items
 │   ├── main.gd                   # screens, HUD, shop, settings
@@ -232,6 +232,8 @@ serantau/
 ├── assets/
 │   ├── branding/                 # Serantau logo masters and renders
 │   ├── icon/                     # app icon used by the Android export
+│   ├── audio/                    # Kenney CC0 sound samples (see CREDITS.txt)
+│   ├── fonts/                    # Baloo 2 fonts under the SIL OFL
 │   └── screenshots/              # README screenshots
 ├── docs/
 │   └── game-design.md            # locked design rules and numbers
@@ -355,3 +357,5 @@ Serantau is an independent project and is not affiliated with or endorsed by the
 ## License
 
 Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+
+Third-party assets keep their own licenses. The Baloo 2 typeface is under the SIL Open Font License (see [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)), and the sound samples in `assets/audio/` are CC0 works by Kenney (see [`assets/audio/CREDITS.txt`](assets/audio/CREDITS.txt)).

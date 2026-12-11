@@ -221,7 +221,7 @@ Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di 
 serantau/
 ├── autoload/
 │   ├── save_data.gd              # simpanan JSON lokal, dompet, pengaturan
-│   └── sound_bank.gd             # musik dan efek suara hasil generasi
+│   └── sound_bank.gd             # musik dan efek hasil generasi, plus sample berlisensi
 ├── scripts/
 │   ├── config.gd                 # kecepatan, pengali, map, item toko
 │   ├── main.gd                   # layar, HUD, toko, pengaturan
@@ -232,6 +232,8 @@ serantau/
 ├── assets/
 │   ├── branding/                 # master dan hasil render logo Serantau
 │   ├── icon/                     # ikon aplikasi untuk export Android
+│   ├── audio/                    # sample suara CC0 Kenney (lihat CREDITS.txt)
+│   ├── fonts/                    # font Baloo 2 di bawah SIL OFL
 │   └── screenshots/              # tangkapan layar README
 ├── docs/
 │   └── game-design.md            # aturan desain dan angka yang dikunci
@@ -355,3 +357,5 @@ Serantau adalah proyek independen dan tidak berafiliasi dengan atau didukung ole
 ## Lisensi
 
 Didistribusikan di bawah **Lisensi MIT**. Lihat [`LICENSE`](LICENSE) untuk informasi lebih lanjut.
+
+Aset pihak ketiga tetap memakai lisensinya sendiri. Tipografi Baloo 2 berada di bawah SIL Open Font License (lihat [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)), dan sample suara di `assets/audio/` adalah karya CC0 oleh Kenney (lihat [`assets/audio/CREDITS.txt`](assets/audio/CREDITS.txt)).
