@@ -549,14 +549,19 @@ func test_input_buffering() -> bool:
 	expiry_world.queue_free()
 	var slide_world: GameWorld = _make_world()
 	slide_world.start_run()
+	var slide_seen: Array[String] = []
+	slide_world.feedback.connect(func(kind: String) -> void: slide_seen.append(kind))
 	slide_world.try_jump()
 	for i: int in 12:
 		slide_world.advance_simulation(1.0 / 60.0)
+	slide_seen.clear()
 	slide_world.try_slide()
+	expect_eq(slide_seen.count("slide"), 0, "airborne_slide_press_is_silent")
 	for i: int in 18:
 		slide_world.advance_simulation(1.0 / 60.0)
 	expect(slide_world.grounded, "buffer_slide_slam_lands")
 	expect(slide_world.is_sliding, "buffer_slide_runs_after_land")
+	expect_eq(slide_seen.count("slide"), 1, "slide_sound_plays_once_on_land")
 	slide_world.queue_free()
 	return true
 

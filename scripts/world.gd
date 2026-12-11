@@ -939,7 +939,6 @@ func try_slide() -> void:
 	if not grounded:
 		vertical_velocity = -maxf(absf(vertical_velocity), 17.0)
 		slide_after_land = true
-		feedback.emit("slide")
 	else:
 		_start_slide()
 
@@ -1729,7 +1728,7 @@ func _draw_house(house: Dictionary, size: Vector2) -> void:
 	var x: float = _lane_offset_x(z, float(side) * 1.30, size)
 	var y: float = _ground_y(z, size)
 	var s: float = _width_scale(size) * _scale_for_z(z)
-	if z <= GameConfig.HOUSE_ZONE_METERS and not bool(house.get("delivered", false)):
+	if z <= GameConfig.HOUSE_ZONE_METERS and not bool(house.get("delivered", false)) and not reduce_motion:
 		s *= 1.0 + 0.035 * sin(run_clock * 8.0)
 	var delivered: bool = bool(house.get("delivered", false))
 	var wall: Color = _shade(Color(0.97, 0.90, 0.76, 1.0))
@@ -1745,7 +1744,7 @@ func _draw_house(house: Dictionary, size: Vector2) -> void:
 	draw_rect(Rect2(x - 46.0 * s, y - 74.0 * s, 24.0 * s, 24.0 * s), window_color)
 	draw_rect(Rect2(x + 22.0 * s, y - 74.0 * s, 24.0 * s, 24.0 * s), window_color)
 	if not delivered:
-		var bounce: float = sin(run_clock * 5.0) * 5.0 * s
+		var bounce: float = 0.0 if reduce_motion else sin(run_clock * 5.0) * 5.0 * s
 		var arrow_x: float = x - float(side) * 92.0 * s
 		var arrow_y: float = y - 112.0 * s + bounce
 		draw_line(Vector2(arrow_x, y), Vector2(arrow_x, arrow_y), _shade(GameConfig.COL_TEAL_DARK), 6.0 * s)
@@ -2206,16 +2205,17 @@ func _draw_weather_overlay(size: Vector2) -> void:
 	if current_weather_index == 0 and _weather_fade <= 0.02:
 		return
 	var line_color: Color = Color(0.85, 0.92, 1.0, (0.55 if current_weather_index == 1 else 0.70) * _weather_fade)
+	var motion_t: float = 0.0 if reduce_motion else run_clock
 	if current_weather_index == 2:
 		for i: int in 10:
-			var leaf_x: float = fmod(float(i * 211) + run_clock * 320.0, size.x + 40.0) - 20.0
-			var leaf_y: float = fmod(float(i * 149) + run_clock * 140.0, size.y + 40.0) - 20.0
+			var leaf_x: float = fmod(float(i * 211) + motion_t * 320.0, size.x + 40.0) - 20.0
+			var leaf_y: float = fmod(float(i * 149) + motion_t * 140.0, size.y + 40.0) - 20.0
 			_draw_ellipse(Vector2(leaf_x, leaf_y), Vector2(7.0, 3.0), Color(0.45, 0.62, 0.30, 0.70 * _weather_fade))
 	var slant: float = -8.0 if current_weather_index == 1 else -18.0
 	for i: int in 64:
 		var speed_px: float = 620.0 + float(i % 5) * 90.0
-		var x: float = fmod(float(i * 131) + run_clock * (240.0 if current_weather_index == 2 else 60.0), size.x + 80.0) - 40.0
-		var y: float = fmod(float(i * 197) + run_clock * speed_px, size.y + 40.0) - 20.0
+		var x: float = fmod(float(i * 131) + motion_t * (240.0 if current_weather_index == 2 else 60.0), size.x + 80.0) - 40.0
+		var y: float = fmod(float(i * 197) + motion_t * speed_px, size.y + 40.0) - 20.0
 		draw_line(Vector2(x, y), Vector2(x + slant, y + 22.0), line_color, 2.0)
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.10.0
+
+Serantau v1.10.0 extends the reduce motion setting to the delivery house and weather particles, and removes a doubled slide sound. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Calm house cues.** The delivery house scale pulse and bouncing arrow now hold still when reduce motion is on, matching the halo, speed streaks, and panel fades that already respected the setting.
+- **Still rain under reduce motion.** Rain streaks and storm leaves freeze in place when reduce motion is on, so the weather still reads without the constant movement.
+
+## Bug fixes
+
+- **Doubled slide sound.** Pressing slide mid-air while slamming down played the slide sound at the press and again on landing. It now plays once, when the slide actually starts on the ground.
+
 ## v1.9.0
 
 Serantau v1.9.0 makes the package magnet visibly pull packages into your hands and varies the roadside trees. Gameplay rules are unchanged.
