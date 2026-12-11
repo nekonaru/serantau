@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.15.0
+
+Serantau v1.15.0 shows both shop item colors on their swatches and adds speed-streak and night-gate QA scenes. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Two-tone shop swatches.** Each shop row swatch now shows the item accent color as a bottom band under the main color, matching the two-color previews on uniforms, bags, and caps.
+- **More capture coverage.** The QA harness gained speed-streaks and night-gate scenes. The night gate scene initially captured morning because setting the clock after run start let the time segment wrap it; aligning the segment in the harness fixed the scene.
+
 ## v1.14.0
 
 Serantau v1.14.0 fades the map gate in like every other distant object, caps particle bursts, and varies short sound pitches. Gameplay rules are unchanged.

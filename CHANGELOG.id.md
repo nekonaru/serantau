@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.15.0
+
+Serantau v1.15.0 menampilkan kedua warna item toko pada swatch-nya dan menambah adegan QA garis kecepatan dan gerbang malam. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Swatch toko dua nada.** Swatch setiap baris toko kini menampilkan warna aksen item sebagai pita bawah di bawah warna utama, menyamai pratinjau dua warna pada seragam, tas, dan topi.
+- **Cakupan capture lebih luas.** Harness QA mendapat adegan garis kecepatan dan gerbang malam. Adegan gerbang malam awalnya menangkap pagi karena pengaturan jam sesudah lari dimulai membuat segmen waktu membungkusnya; menyelaraskan segmen di harness memperbaiki adegan itu.
+
 ## v1.14.0
 
 Serantau v1.14.0 memudarkan gerbang map seperti objek jauh lainnya, membatasi partikel burst, dan memvariasikan pitch bunyi pendek. Aturan gameplay tidak berubah.
