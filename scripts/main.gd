@@ -892,7 +892,6 @@ func _build_settings() -> void:
 	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
 	panels["settings"] = panel
 	var vbox: VBoxContainer = _panel_vbox(panel, 14)
-	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Pengaturan", 38, GameConfig.COL_TEAL_DARK))
 	_add_gold_rule(vbox)
 	setting_music = _make_check("Musik", "music")
@@ -927,6 +926,12 @@ func _make_check(text: String, key: String) -> CheckBox:
 	check.add_theme_font_override("font", FONT_BODY)
 	check.add_theme_font_size_override("font_size", 26)
 	check.add_theme_color_override("font_color", GameConfig.COL_TEAL_DARK)
+	check.add_theme_color_override("font_checked_color", GameConfig.COL_TEAL_DARK)
+	check.add_theme_color_override("font_hover_color", GameConfig.COL_TEAL_DARK)
+	check.add_theme_color_override("font_hover_pressed_color", GameConfig.COL_TEAL_DARK)
+	check.add_theme_color_override("font_pressed_color", GameConfig.COL_TEAL_DARK)
+	check.add_theme_color_override("font_focus_color", GameConfig.COL_TEAL_DARK)
+	check.add_theme_color_override("font_disabled_color", Color(GameConfig.COL_TEAL_DARK, 0.5))
 	check.toggled.connect(_on_setting_toggled.bind(key))
 	return check
 
@@ -935,7 +940,6 @@ func _build_howto() -> void:
 	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
 	panels["howto"] = panel
 	var vbox: VBoxContainer = _panel_vbox(panel, 12)
-	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Cara Bermain", 38, GameConfig.COL_TEAL_DARK))
 	_add_gold_rule(vbox)
 	var lines: Array[String] = [

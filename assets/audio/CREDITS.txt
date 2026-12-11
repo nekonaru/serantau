@@ -1,9 +1,10 @@
 Serantau sound samples
 ======================
 
-The .ogg files in this folder are trimmed and level-normalized excerpts
-from free CC0 packs by Kenney (www.kenney.nl). Credit is not mandatory
-under CC0; it is given here voluntarily.
+The .ogg files in this folder are level-normalized excerpts (RMS matched
+to about 0.20 where the peak ceiling of 0.90 allows) from free CC0 packs
+by Kenney (www.kenney.nl). Credit is not mandatory under CC0; it is given
+here voluntarily.
 
 License: Creative Commons Zero (CC0), http://creativecommons.org/publicdomain/zero/1.0/
 You may use these assets in personal, educational, and commercial projects.
