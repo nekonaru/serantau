@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.10.0
+
+Serantau v1.10.0 memperluas pengaturan kurangi gerakan ke rumah pengantaran dan partikel cuaca, serta menghilangkan bunyi slide ganda. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Isyarat rumah yang tenang.** Denyut skala rumah pengantaran dan panah memantul kini diam saat kurangi gerakan aktif, menyamai halo, garis kecepatan, dan fade panel yang sudah menghormati pengaturan itu.
+- **Hujan diam saat kurangi gerakan.** Garis hujan dan daun badai membeku di tempat saat kurangi gerakan aktif, sehingga cuaca tetap terbaca tanpa gerakan konstan.
+
+## Perbaikan bug
+
+- **Bunyi slide ganda.** Menekan slide di udara saat slam turun membunyikan bunyi slide saat ditekan dan lagi saat mendarat. Kini bunyi hanya berbunyi sekali, saat slide benar-benar dimulai di tanah.
+
 ## v1.9.0
 
 Serantau v1.9.0 membuat magnet paket terlihat menarik paket ke tanganmu dan memvariasikan pohon pinggir jalan. Aturan gameplay tidak berubah.
