@@ -742,7 +742,7 @@ class CourierPreview:
 	var cap_accent: Color = Color(0.071, 0.200, 0.231, 1.0)
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(120.0, 110.0)
+		custom_minimum_size = Vector2(150.0, 140.0)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
@@ -774,13 +774,22 @@ class FoodIcon:
 	func _init(p_kind: String, p_dim: bool) -> void:
 		kind = p_kind
 		dim = p_dim
-		custom_minimum_size = Vector2(0.0, 54.0)
+		custom_minimum_size = Vector2(0.0, 76.0)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
 		var c: Vector2 = size * 0.5
 		var u: float = minf(size.x, size.y)
-		if kind == "jakarta":
+		if dim:
+			var mystery: Color = Color(0.55, 0.52, 0.46, 1.0)
+			var box := Rect2(c.x - u * 0.42, c.y - u * 0.32, u * 0.84, u * 0.64)
+			draw_rect(box, mystery, false, 3.0)
+			draw_line(box.position + Vector2(0.0, u * 0.18), box.position + Vector2(box.size.x, u * 0.18), mystery, 2.5)
+			draw_line(c + Vector2(0.0, -u * 0.32), c + Vector2(0.0, u * 0.32), mystery, 2.5)
+			draw_arc(c + Vector2(0.0, -u * 0.06), u * 0.11, PI, TAU, 16, mystery, 3.5)
+			draw_line(c + Vector2(u * 0.11, -u * 0.06), c + Vector2(0.0, u * 0.05), mystery, 3.5)
+			draw_circle(c + Vector2(0.0, u * 0.13), u * 0.035, mystery)
+		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
 			var egg_color: Color = Color(0.80, 0.80, 0.80, 1.0) if dim else Color(0.98, 0.96, 0.90, 1.0)
@@ -882,6 +891,9 @@ func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HS
 	slider.value_changed.connect(func(value: float) -> void:
 		SaveData.set_setting_float(key, value / 100.0)
 		SoundBank.apply_volumes()
+	)
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		SoundBank.play("click")
 	)
 	row.add_child(slider)
 	vbox.add_child(row)

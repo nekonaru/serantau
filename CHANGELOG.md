@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.5.0
+
+Serantau v1.5.0 completes delivery-attempt feedback and polishes the shop and collection screens. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Wrong-lane feedback.** Throwing toward a house while running in the wrong lane now shows a "Pindah ke jalur rumah dulu." banner and plays the miss tone. That attempt was previously silent.
+- **Audible volume sliders.** Releasing a volume slider now plays a click preview at the newly set effects volume, so the result is heard immediately.
+- **Clearer undiscovered foods.** Undiscovered collection entries now show an outlined mystery package with a question mark instead of three faded chips, and food icons grew from 54 px to 76 px tall.
+- **Larger shop preview.** The equipped-outfit courier in the shop is drawn bigger so uniform, bag, and cap colors are easier to judge before buying.
+
 ## v1.4.0
 
 Serantau v1.4.0 polishes the world rendering, character poses, HUD icons, and delivery feedback. Gameplay rules are unchanged.
