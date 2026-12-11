@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "1.0.2"
+const GAME_VERSION := "1.0.3"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -22,6 +22,7 @@ const MAX_SPEED := 18.0
 const SPEED_STEP_EVERY_METERS := 200.0
 const SPEED_STEP := 0.5
 
+const PERSPECTIVE_FOCAL_METERS := 20.0
 const VIEW_DISTANCE := 70.0
 const NIGHT_VIEW_DISTANCE := 55.0
 const SPAWN_DISTANCE := 80.0

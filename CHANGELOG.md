@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.0.3
+
+Serantau v1.0.3 is a visual and animation overhaul of the existing gameplay.
+
+## Improvements
+
+- **Readable distance.** Ground position, road width, and object scale now share one perspective curve, so an obstacle's apparent size always matches how far away it is.
+- **Living player animation.** Two-segment limbs with knee and elbow bends, body bob and forward lean, banking into lane changes, squash on landing, stretch on jumps, smoothly blended slide poses, and a package stack that lags behind movement.
+- **Living road.** Moving grass bands, edge stripes, denser roadside props, faster cloud parallax, speed streaks at high speed, fading horizon spawns, and packages that visibly arc from your back to the delivery house.
+- **Game-like main menu.** The full world shows behind the title lockup, with wallet and record chips, a pulsing gold MAIN button with a play icon, and icon pill buttons for help, shop, collection, and settings.
+
+## Bug fixes
+
+- **First swipe delay.** The first lane change after starting a run no longer waits for the lane timer.
+
 ## v1.0.2
 
 Serantau v1.0.2 is a performance and Android integration pass over the existing feature set.
