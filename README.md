@@ -211,7 +211,7 @@ The Windows result is at `build/windows/serantau-windows.exe`. The Android resul
 - Stack packages to 4 or 7 for bigger delivery bonuses, then aim for the highlighted outer lane
 - Spend delivered rupiah on uniforms, bags, and caps in the shop
 - Hunt the special package in each area to complete the food collection
-- Turn music, sound effects, vibration, and lightning flashes on or off in Settings
+- In Settings, toggle music, sound effects, vibration, lightning flashes, and motion, and set music and effects volume separately
 
 ---
 

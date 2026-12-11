@@ -211,7 +211,7 @@ Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di 
 - Tumpuk paket sampai 4 atau 7 untuk bonus pengantaran yang lebih besar, lalu arahkan ke jalur terluar yang menyala
 - Belanjakan rupiah hasil antaran untuk seragam, tas, dan topi di toko
 - Buru paket spesial di setiap daerah untuk melengkapi koleksi makanan
-- Aktifkan atau matikan musik, efek suara, getaran, dan kilat petir di Pengaturan
+- Di Pengaturan, aktifkan atau matikan musik, efek suara, getaran, kilat petir, dan gerakan, serta atur volume musik dan efek secara terpisah
 
 ---
 
