@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.13.0
+
+Serantau v1.13.0 membuat jempol slider volume mudah digrab dan merapikan flag save tertunda saat reset data. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Jempol slider yang lebih besar.** Slider volume kini memakai grabber tergenerate 44 px dengan palet game (tepi teal, cincin emas, tengah krem), bukan lagi titik bawaan tema yang kecil, sehingga target seret mudah dikenai sentuhan. Teksturnya di-cache dan dipakai bersama oleh kedua slider.
+
 ## v1.12.0
 
 Serantau v1.12.0 memberi label nama area pada banner gerbang map yang akan kamu masuki. Aturan gameplay tidak berubah.

@@ -79,6 +79,7 @@ func save_data() -> void:
 
 func reset_all() -> void:
 	data = default_data()
+	_save_pending = false
 	save_data()
 	data_changed.emit()
 
