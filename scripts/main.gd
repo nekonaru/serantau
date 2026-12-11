@@ -164,17 +164,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		match screen:
 			Screen.PLAYING:
+				_click()
 				_pause_game()
 			Screen.PAUSED:
+				_click()
 				_resume_game()
 			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS:
+				_click("back")
 				_show_menu()
 			Screen.HOWTO:
 				if howto_from_first_run:
+					_click()
 					_begin_run()
 				else:
+					_click("back")
 					_show_menu()
 			Screen.GAMEOVER:
+				_click("back")
 				_show_menu()
 		get_viewport().set_input_as_handled()
 
@@ -740,14 +746,23 @@ class CourierPreview:
 	var bag_accent: Color = Color(0.976, 0.953, 0.902, 1.0)
 	var cap_color: Color = Color(0.722, 0.537, 0.231, 1.0)
 	var cap_accent: Color = Color(0.071, 0.200, 0.231, 1.0)
+	var _bob_time: float = 0.0
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(150.0, 140.0)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	func _process(delta: float) -> void:
+		if SaveData.setting_enabled("reduce_motion"):
+			return
+		_bob_time += delta
+		queue_redraw()
+
 	func _draw() -> void:
 		var s: float = size.x / 120.0
 		var c: Vector2 = size * 0.5
+		if not SaveData.setting_enabled("reduce_motion"):
+			c.y += sin(_bob_time * 2.4) * 3.0 * s
 		var skin: Color = Color(0.91, 0.71, 0.55, 1.0)
 		draw_line(c + Vector2(-24.0 * s, 0.0), c + Vector2(-33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
 		draw_line(c + Vector2(24.0 * s, 0.0), c + Vector2(33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
@@ -1239,9 +1254,9 @@ func _refresh_hud() -> void:
 	if bool(hud.get("shield", false)):
 		bits.append("Jas Hujan aktif")
 	if float(hud.get("invincible_left", 0.0)) > 0.0:
-		bits.append("Ojek %.1f dtk" % float(hud.get("invincible_left", 0.0)))
+		bits.append("Ojek " + str(int(ceilf(float(hud.get("invincible_left", 0.0))))) + " dtk")
 	if float(hud.get("magnet_left", 0.0)) > 0.0:
-		bits.append("Magnet %.1f dtk" % float(hud.get("magnet_left", 0.0)))
+		bits.append("Magnet " + str(int(ceilf(float(hud.get("magnet_left", 0.0))))) + " dtk")
 	_set_label_text(powerup_label, "  |  ".join(PackedStringArray(bits)))
 	var side: int = int(hud.get("house_side", 0))
 	if side != 0:

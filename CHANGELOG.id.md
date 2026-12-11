@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.5.1
+
+Serantau v1.5.1 adalah pass konsistensi kecil atas countdown, suara navigasi, dan pratinjau toko. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Countdown power-up dalam detik bulat.** HUD kini menampilkan sisa waktu ojek dan magnet dalam detik bulat ("Ojek 6 dtk"), bukan lagi format desimal titik yang bertabrakan dengan gaya koma yang dipakai di bagian lain UI Bahasa Indonesia.
+- **Navigasi kembali yang berbunyi.** Esc, P, dan tombol Back Android kini membunyikan klik dan suara kembali yang sama dengan tombol di layar saat pause, lanjut, dan kembali ke menu.
+- **Pratinjau toko yang lebih hidup.** Kurir berpakaian terpasang kini bergoyang lembut di pratinjau toko. Goyangan berhenti sepenuhnya saat kurangi gerakan aktif.
+
 ## v1.5.0
 
 Serantau v1.5.0 melengkapi umpan balik percobaan pengantaran dan memoles layar toko dan koleksi. Aturan gameplay tidak berubah.

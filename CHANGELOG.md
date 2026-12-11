@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.5.1
+
+Serantau v1.5.1 is a small consistency pass over countdowns, navigation sounds, and the shop preview. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Whole-second power-up countdowns.** The HUD now shows remaining ojek and magnet time as whole seconds ("Ojek 6 dtk") instead of a decimal point format that clashed with the comma style used elsewhere in the Indonesian UI.
+- **Audible back navigation.** Esc, P, and the Android back button now play the same click and back sounds as the on-screen buttons when pausing, resuming, and returning to the menu.
+- **Livelier shop preview.** The equipped-outfit courier now bobs gently in the shop preview. The bob stops completely when reduce motion is on.
+
 ## v1.5.0
 
 Serantau v1.5.0 completes delivery-attempt feedback and polishes the shop and collection screens. Gameplay rules are unchanged.
