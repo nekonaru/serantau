@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.22.0
+
+Serantau v1.22.0 extends the reduce motion setting to the last two moving interface elements. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Still menu button.** The pulsing MAIN button now holds its base scale when reduce motion is on, returning to its pulse when the setting is off.
+- **Still money popups.** Earned-money popups now fade in place under reduce motion instead of rising, while keeping their fade timing.
+
 ## v1.21.0
 
 Serantau v1.21.0 fades rain, puddles, and storm leaves with the weather itself instead of switching them at the weather boundary. Gameplay rules are unchanged.

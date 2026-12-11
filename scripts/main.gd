@@ -46,6 +46,7 @@ var setting_flash: CheckBox
 var reset_button: Button
 
 var _reset_disarm_left: float = 0.0
+var _reduce_motion_on: bool = false
 var howto_start_button: Button
 var howto_back_button: Button
 var _run_recorded: bool = true
@@ -95,7 +96,8 @@ func _ready() -> void:
 	_refresh_settings_controls()
 	_apply_cosmetics()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
-	world.set_reduce_motion(SaveData.setting_enabled("reduce_motion"))
+	_reduce_motion_on = SaveData.setting_enabled("reduce_motion")
+	world.set_reduce_motion(_reduce_motion_on)
 	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
 	get_tree().root.size_changed.connect(_apply_safe_area)
 	call_deferred("_apply_safe_area")
@@ -201,7 +203,7 @@ func _process(delta: float) -> void:
 			if menu_play_button.size != _play_pivot_size:
 				_play_pivot_size = menu_play_button.size
 				menu_play_button.pivot_offset = menu_play_button.size * 0.5
-			var pulse: float = 1.0 + 0.025 * sin(_menu_time * 3.4)
+			var pulse: float = 1.0 if _reduce_motion_on else 1.0 + 0.025 * sin(_menu_time * 3.4)
 			menu_play_button.scale = Vector2.ONE * _play_scale_base * pulse
 	if screen == Screen.GAMEOVER and not _gameover_done:
 		_gameover_elapsed += delta
@@ -1436,6 +1438,7 @@ func _on_setting_toggled(enabled: bool, key: String) -> void:
 	elif key == "reduce_flash":
 		world.set_reduce_flash(enabled)
 	elif key == "reduce_motion":
+		_reduce_motion_on = enabled
 		world.set_reduce_motion(enabled)
 
 
@@ -1450,7 +1453,8 @@ func _on_reset_pressed() -> void:
 	SoundBank.set_music_enabled(SaveData.setting_enabled("music"))
 	SoundBank.apply_volumes()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
-	world.set_reduce_motion(SaveData.setting_enabled("reduce_motion"))
+	_reduce_motion_on = SaveData.setting_enabled("reduce_motion")
+	world.set_reduce_motion(_reduce_motion_on)
 	_apply_cosmetics()
 	_refresh_settings_controls()
 	_refresh_menu_labels()
@@ -1579,6 +1583,7 @@ func _update_popups(delta: float) -> void:
 			popups.remove_at(i)
 			continue
 		popup["life"] = life
-		label.position.y -= 42.0 * delta
+		if not _reduce_motion_on:
+			label.position.y -= 42.0 * delta
 		label.modulate.a = clampf(life / float(popup.get("max_life", 1.25)), 0.0, 1.0)
 		popups[i] = popup

@@ -518,6 +518,14 @@ func test_ui_controls() -> bool:
 		expect(grabber != null, "ui_grabber_texture_created")
 		if grabber != null:
 			expect(grabber.get_width() >= 40 and grabber.get_height() >= 40, "ui_grabber_not_tiny")
+	var popup_label: Label = inst.call("_make_label", "+Rp1.000", 32) as Label
+	var popups_arr: Array = inst.get("popups") as Array
+	popups_arr.append({"label": popup_label, "life": 1.0, "max_life": 1.25})
+	inst.set("_reduce_motion_on", true)
+	var popup_y_before: float = popup_label.position.y
+	inst.call("_update_popups", 0.1)
+	expect_eq(popup_label.position.y, popup_y_before, "popup_static_under_reduce_motion")
+	popup_label.free()
 	inst.free()
 	return true
 
