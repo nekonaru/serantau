@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.21.0
+
+Serantau v1.21.0 fades rain, puddles, and storm leaves with the weather itself instead of switching them at the weather boundary. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Faded weather particles.** Rain streak alpha and slant, storm leaf opacity, and puddle opacity now interpolate with the wet and storm fades. Puddles also dry out gradually when the sky clears instead of vanishing in one frame.
+
 ## v1.20.0
 
 Serantau v1.20.0 blends the night view distance and every night cue through the same transitions as the sky. Gameplay rules are unchanged.

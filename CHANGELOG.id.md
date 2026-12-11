@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.21.0
+
+Serantau v1.21.0 memudarkan hujan, genangan, dan daun badai mengikuti cuaca itu sendiri, bukan lagi berganti pada batas cuaca. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Partikel cuaca yang memudar.** Alpha garis hujan dan kemiringannya, opasitas daun badai, dan opasitas genangan kini berinterpolasi mengikuti fade basah dan badai. Genangan juga mengering bertahap saat langit cerah, bukan lagi lenyap dalam satu frame.
+
 ## v1.20.0
 
 Serantau v1.20.0 membaurkan jarak pandang malam dan setiap isyarat malam melewati transisi yang sama dengan langit. Aturan gameplay tidak berubah.
