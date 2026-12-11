@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.19.0
+
+Serantau v1.19.0 blends object shading and horizon fog through time-of-day changes instead of snapping at segment boundaries. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Blended time shading.** The sky already blended between time palettes over the last 15 percent of each segment, but ground and object shading still jumped at the boundary. Shading now follows the same blend, so evenings ease in and nights deepen gradually.
+
 ## v1.18.0
 
 Serantau v1.18.0 blends weather shading over time instead of snapping between clear, rain, and storm palettes. Gameplay rules are unchanged.
