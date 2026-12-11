@@ -41,6 +41,7 @@ func _initialize() -> void:
 		"test_storm_splashes",
 		"test_weather_shade_blend",
 		"test_time_shade_blend",
+		"test_night_view_blend",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -780,5 +781,21 @@ func test_time_shade_blend() -> bool:
 	world.distance_m = 400.0
 	var boundary_shade: Color = world.call("_shade", base) as Color
 	expect(absf(boundary_shade.r - late_shade.r) < 0.01 and absf(boundary_shade.g - late_shade.g) < 0.01, "time_shade_continuous_at_boundary")
+	world.queue_free()
+	return true
+
+
+func test_night_view_blend() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_time_index = 1
+	world.distance_m = 340.0
+	expect_eq(float(world.call("_effective_view")), GameConfig.VIEW_DISTANCE, "view_day_full")
+	world.current_time_index = 2
+	world.distance_m = 370.0
+	expect(absf(float(world.call("_effective_view")) - 62.5) < 0.01, "view_halfway_to_night")
+	world.current_time_index = 3
+	world.distance_m = 10.0
+	expect_eq(float(world.call("_effective_view")), GameConfig.NIGHT_VIEW_DISTANCE, "view_night_full")
 	world.queue_free()
 	return true
