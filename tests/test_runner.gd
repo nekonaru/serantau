@@ -25,6 +25,7 @@ func _initialize() -> void:
 		"test_save_reload_and_shop",
 		"test_safe_insets",
 		"test_no_collect_while_crashed",
+		"test_projection_consistency",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -329,6 +330,26 @@ func test_no_collect_while_crashed() -> bool:
 	world.advance_simulation(0.1)
 	expect_eq(world.state, GameWorld.State.CRASHED, "crash_guard_setup_crashed")
 	expect_eq(world.package_count, 0, "no_collect_while_crashed")
+	world.queue_free()
+	return true
+
+
+func test_projection_consistency() -> bool:
+	var world: GameWorld = _make_world()
+	var size: Vector2 = Vector2(720.0, 1280.0)
+	expect_eq(float(world.call("_perspective", 0.0)), 1.0, "perspective_at_player")
+	expect_eq(float(world.call("_perspective", 20.0)), 0.5, "perspective_at_focal")
+	expect(float(world.call("_ground_y", 0.0, size)) > float(world.call("_ground_y", 35.0, size)), "ground_y_decreases_with_distance_a")
+	expect(float(world.call("_ground_y", 35.0, size)) > float(world.call("_ground_y", 70.0, size)), "ground_y_decreases_with_distance_b")
+	var min_ratio: float = 999.0
+	var max_ratio: float = 0.0
+	for z: float in [0.0, 10.0, 35.0, 70.0]:
+		var obj_scale: float = float(world.call("_scale_for_z", z))
+		var half_width: float = float(world.call("_road_half_width", z, size))
+		var ratio: float = (100.0 * obj_scale) / (2.0 * 0.64 * half_width)
+		min_ratio = minf(min_ratio, ratio)
+		max_ratio = maxf(max_ratio, ratio)
+	expect(max_ratio - min_ratio < 0.03, "projection_size_ratio_constant")
 	world.queue_free()
 	return true
 

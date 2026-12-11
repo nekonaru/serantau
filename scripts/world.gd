@@ -98,6 +98,15 @@ var paused_from_state: int = State.RUNNING
 var _paused_drawn: bool = false
 var _paused_size: Vector2 = Vector2.ZERO
 var _draw_entries: Array[Dictionary] = []
+var _squash: float = 0.0
+var _stretch: float = 0.0
+var _slide_pose: float = 0.0
+var _lane_velocity: float = 0.0
+var _package_lag_x: float = 0.0
+var _stride_index: int = 0
+var _object_fade: float = 1.0
+var current_move_speed: float = 3.0
+var _throw_projectiles: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -169,6 +178,12 @@ func start_run() -> void:
 	crash_speed = 0.0
 	crash_emitted = false
 	shake_left = 0.0
+	_squash = 0.0
+	_stretch = 0.0
+	_slide_pose = 0.0
+	_lane_velocity = 0.0
+	_package_lag_x = 0.0
+	_stride_index = 0
 	next_obstacle_at = GameConfig.SAFE_START_METERS
 	next_package_at = 18.0
 	next_house_at = 85.0
@@ -245,6 +260,7 @@ func _clear_objects() -> void:
 	houses.clear()
 	props.clear()
 	particles.clear()
+	_throw_projectiles.clear()
 
 
 func _random_start_map() -> int:
@@ -278,16 +294,25 @@ func advance_simulation(delta: float) -> void:
 	var move_speed: float = 0.0
 	if state == State.IDLE:
 		move_speed = 3.0
+		current_move_speed = 3.0
 		run_phase += delta * 7.0
 	elif state == State.RUNNING:
 		var base_speed: float = GameConfig.speed_for_distance(distance_m)
 		speed_mps = minf(base_speed * (1.25 if invincible_left > 0.0 else 1.0), GameConfig.MAX_SPEED)
 		move_speed = speed_mps
+		current_move_speed = speed_mps
 		run_clock += delta
 		run_phase += delta * (6.0 + speed_mps * 0.55) if grounded and not is_sliding else delta * 2.0
+		var stride: int = int(floor(run_phase / PI))
+		if stride != _stride_index:
+			_stride_index = stride
+			if grounded and not is_sliding:
+				var dust_pos: Vector2 = _player_screen_pos() + Vector2(rng.randf_range(-16.0, 16.0) * _width_scale(_view_size()), 6.0)
+				_spawn_burst(dust_pos, Color(0.92, 0.88, 0.75, 1.0), 2, 45.0, 0.30, 3.0, 120.0)
 	elif state == State.CRASHED:
 		crash_speed = maxf(crash_speed - delta * 26.0, 0.0)
 		move_speed = crash_speed
+		current_move_speed = crash_speed
 		crash_left -= delta
 		if crash_left <= 0.0 and not crash_emitted:
 			crash_emitted = true
@@ -309,6 +334,7 @@ func advance_simulation(delta: float) -> void:
 
 	_update_house_hud()
 	_update_particles(delta)
+	_update_throws(delta)
 
 
 func get_run_stats() -> Dictionary:
@@ -328,6 +354,13 @@ func _update_timers(delta: float) -> void:
 	jump_buffer_left = maxf(jump_buffer_left - delta, 0.0)
 	slide_left = maxf(slide_left - delta, 0.0)
 	is_sliding = slide_left > 0.0 and grounded
+	_squash = maxf(_squash - delta * 6.5, 0.0)
+	_stretch = maxf(_stretch - delta * 6.0, 0.0)
+	var slide_target: float = 1.0 if is_sliding or slide_after_land else 0.0
+	_slide_pose = move_toward(_slide_pose, slide_target, delta * 3.4)
+	if lane_timer >= lane_duration:
+		_lane_velocity = lerpf(_lane_velocity, 0.0, clampf(delta * 8.0, 0.0, 1.0))
+	_package_lag_x = lerpf(_package_lag_x, clampf(-_lane_velocity * 0.012, -10.0, 10.0), clampf(delta * 9.0, 0.0, 1.0))
 	banner_left = maxf(banner_left - delta, 0.0)
 	shake_left = maxf(shake_left - delta, 0.0)
 	flash_left = maxf(flash_left - delta, 0.0)
@@ -336,10 +369,14 @@ func _update_timers(delta: float) -> void:
 func _update_lane(delta: float) -> void:
 	if lane_timer >= lane_duration:
 		return
+	var previous_pos: float = player_lane_pos
 	lane_timer += delta
 	var t: float = clampf(lane_timer / maxf(lane_duration, 0.01), 0.0, 1.0)
 	var eased: float = t * t * (3.0 - 2.0 * t)
 	player_lane_pos = lerpf(lane_from_pos, lane_to_pos, eased)
+	if delta > 0.001:
+		var instant_velocity: float = (player_lane_pos - previous_pos) / delta
+		_lane_velocity = lerpf(_lane_velocity, instant_velocity, clampf(delta * 14.0, 0.0, 1.0))
 	if t >= 1.0:
 		player_lane_pos = lane_to_pos
 		if pending_lane != 999 and pending_lane != player_lane:
@@ -360,6 +397,8 @@ func _update_jump(delta: float) -> void:
 		jump_height = 0.0
 		grounded = true
 		vertical_velocity = 0.0
+		_squash = 1.0
+		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0), Color(0.92, 0.88, 0.75, 1.0), 6, 75.0, 0.35, 4.0, 180.0)
 		if slide_after_land:
 			slide_after_land = false
 			_start_slide()
@@ -416,6 +455,8 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		package["z"] = new_z
 		if bool(package.get("flying", false)):
 			package["lane_pos"] = lerpf(float(package.get("lane_pos", float(package.get("lane", 0)))), player_lane_pos, clampf(delta * 7.0, 0.0, 1.0))
+			if rng.randf() < 0.25:
+				_spawn_burst(_screen_pos_for(float(package.get("lane_pos", 0.0)), float(package.get("z", 0.0))) + Vector2(0.0, -18.0), GameConfig.COL_GOLD_LIGHT, 1, 18.0, 0.30, 3.0, 0.0)
 		if new_z < -4.0:
 			packages.remove_at(i)
 			continue
@@ -446,7 +487,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 func _update_spawning() -> void:
 	while scroll_distance_total >= next_prop_at:
 		_spawn_prop()
-		next_prop_at = scroll_distance_total + rng.randf_range(14.0, 26.0)
+		next_prop_at = scroll_distance_total + rng.randf_range(9.0, 16.0)
 
 	if distance_m >= next_obstacle_at:
 		if distance_m < safe_until_m:
@@ -776,6 +817,7 @@ func _start_jump() -> void:
 	is_sliding = false
 	slide_left = 0.0
 	slide_after_land = false
+	_stretch = 1.0
 	vertical_velocity = GameConfig.JUMP_VELOCITY
 	jump_height = 0.02
 	feedback.emit("jump")
@@ -815,6 +857,7 @@ func _try_deliver(dir: int) -> bool:
 	deliveries_made += 1
 	packages_delivered += package_count
 	var delivered_count: int = package_count
+	_spawn_throw_projectiles(delivered_count, side, z)
 	package_count = 0
 	house["delivered"] = true
 	house["active"] = false
@@ -1030,19 +1073,19 @@ func _horizon_y(size: Vector2) -> float:
 	return size.y * 0.335
 
 
+func _perspective(z: float) -> float:
+	# One shared projection for ground position, road width, and object
+	# scale, so size and position cues never disagree about distance.
+	var focal: float = GameConfig.PERSPECTIVE_FOCAL_METERS
+	return focal / (focal + maxf(z, 0.0))
+
+
 func _ground_y(z: float, size: Vector2) -> float:
-	var t: float = clampf(1.0 - z / GameConfig.VIEW_DISTANCE, 0.0, 1.0)
-	var eased: float = pow(t, 1.45)
-	return lerpf(_horizon_y(size), size.y * 0.90, eased)
-
-
-func _perspective_t(z: float) -> float:
-	var t: float = clampf(1.0 - z / GameConfig.VIEW_DISTANCE, 0.0, 1.0)
-	return pow(t, 0.80)
+	return lerpf(_horizon_y(size), size.y * 0.90, _perspective(z))
 
 
 func _road_half_width(z: float, size: Vector2) -> float:
-	return lerpf(size.x * 0.055, size.x * 0.42, _perspective_t(z))
+	return lerpf(size.x * 0.030, size.x * 0.42, _perspective(z))
 
 
 func _lane_offset_x(z: float, offset_fraction: float, size: Vector2) -> float:
@@ -1050,8 +1093,7 @@ func _lane_offset_x(z: float, offset_fraction: float, size: Vector2) -> float:
 
 
 func _scale_for_z(z: float) -> float:
-	var t: float = clampf(1.0 - z / GameConfig.VIEW_DISTANCE, 0.0, 1.0)
-	return lerpf(0.16, 1.0, pow(t, 0.75))
+	return lerpf(0.10, 1.0, _perspective(z))
 
 
 func _effective_view() -> float:
@@ -1079,6 +1121,7 @@ func _shade(color: Color) -> Color:
 		result = result.lerp(Color(0.55, 0.62, 0.70, result.a), 0.20)
 	elif current_weather_index == 2:
 		result = Color(result.r * 0.78, result.g * 0.82, result.b * 0.88, result.a)
+	result.a *= _object_fade
 	return result
 
 
@@ -1196,7 +1239,7 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 
 	var cloud_color: Color = Color(1.0, 1.0, 1.0, 0.75 if current_time_index != 3 else 0.25)
 	for i: int in 5:
-		var speed_factor: float = 1.5 + float(i % 3)
+		var speed_factor: float = 2.2 + float(i % 3) * 0.9
 		var x: float = fmod(float(i) * 173.0 + scroll_distance_total * speed_factor, size.x + 220.0) - 110.0
 		var y: float = 42.0 + float(i) * 30.0
 		var w: float = 70.0 + float((i * 37) % 50)
@@ -1257,36 +1300,80 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 	var ground: Color = _shade(map.get("ground", GameConfig.COL_GREEN) as Color)
 	draw_rect(Rect2(0.0, horizon, size.x, size.y - horizon + 2.0), ground)
 
-	var center: float = size.x * 0.5
-	var top_half: float = _road_half_width(GameConfig.VIEW_DISTANCE, size)
-	var bottom_half: float = _road_half_width(0.0, size)
+	# Alternating grass bands beside the road give a strong sense of speed.
+	var band_light: Color = ground.lightened(0.08)
+	var band_dark: Color = ground.darkened(0.08)
+	var band_len: float = 6.0
+	var band_offset: float = fmod(scroll_distance_total, band_len)
+	var band_base: int = int(floor(scroll_distance_total / band_len))
+	for band_side: float in [-1.0, 1.0]:
+		var band_index: int = 0
+		var band_z: float = -band_offset
+		while band_z < GameConfig.VIEW_DISTANCE:
+			var bz1: float = clampf(band_z, 0.0, GameConfig.VIEW_DISTANCE)
+			var bz2: float = clampf(band_z + band_len, 0.0, GameConfig.VIEW_DISTANCE)
+			if bz2 > bz1:
+				var band_color: Color = band_light if (band_base + band_index) % 2 == 0 else band_dark
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(_lane_offset_x(bz1, band_side * 1.02, size), _ground_y(bz1, size)),
+					Vector2(_lane_offset_x(bz1, band_side * 1.85, size), _ground_y(bz1, size)),
+					Vector2(_lane_offset_x(bz2, band_side * 1.85, size), _ground_y(bz2, size)),
+					Vector2(_lane_offset_x(bz2, band_side * 1.02, size), _ground_y(bz2, size)),
+				]), band_color)
+			band_index += 1
+			band_z += band_len
+
 	var road_color: Color = _shade(map.get("road", Color(0.32, 0.34, 0.38, 1.0)) as Color)
-	draw_polygon_outline(PackedVector2Array([
-		Vector2(center - top_half, horizon),
-		Vector2(center + top_half, horizon),
-		Vector2(center + bottom_half, size.y + 4.0),
-		Vector2(center - bottom_half, size.y + 4.0),
-	]), road_color, Color(0.0, 0.0, 0.0, 0.0))
+	# Sample the road edges along the shared perspective curve so the
+	# rendered surface matches lane and object projection at every depth.
+	var road_points := PackedVector2Array()
+	for edge_z: float in [400.0, 140.0, 70.0, 35.0, 10.0, 0.0, -6.0]:
+		road_points.append(Vector2(_lane_offset_x(edge_z, -1.0, size), _ground_y(edge_z, size)))
+	for edge_z: float in [-6.0, 0.0, 10.0, 35.0, 70.0, 140.0, 400.0]:
+		road_points.append(Vector2(_lane_offset_x(edge_z, 1.0, size), _ground_y(edge_z, size)))
+	draw_colored_polygon(road_points, road_color)
 
 	var house: Dictionary = _active_house()
 	if not house.is_empty():
 		var side: int = int(house.get("side", 0))
-		var pulse: float = 0.16 + 0.06 * sin(run_clock * 6.0)
+		var pulse: float = 0.10 + 0.04 * sin(run_clock * 6.0)
 		var highlight: Color = Color(1.0, 0.82, 0.30, pulse)
 		var z_top: float = clampf(float(house.get("z", GameConfig.VIEW_DISTANCE)), 0.0, GameConfig.VIEW_DISTANCE)
 		var points := PackedVector2Array([
-			Vector2(_lane_offset_x(z_top, float(side) * 0.64 - 0.20, size), _ground_y(z_top, size)),
-			Vector2(_lane_offset_x(z_top, float(side) * 0.64 + 0.20, size), _ground_y(z_top, size)),
-			Vector2(_lane_offset_x(0.0, float(side) * 0.64 + 0.20, size), size.y * 0.90),
-			Vector2(_lane_offset_x(0.0, float(side) * 0.64 - 0.20, size), size.y * 0.90),
+			Vector2(_lane_offset_x(z_top, float(side) * 0.64 - 0.16, size), _ground_y(z_top, size)),
+			Vector2(_lane_offset_x(z_top, float(side) * 0.64 + 0.16, size), _ground_y(z_top, size)),
+			Vector2(_lane_offset_x(0.0, float(side) * 0.64 + 0.16, size), size.y * 0.90),
+			Vector2(_lane_offset_x(0.0, float(side) * 0.64 - 0.16, size), size.y * 0.90),
 		])
 		draw_colored_polygon(points, highlight)
 
 	var edge_color: Color = Color(1.0, 0.95, 0.82, 0.9)
 	if current_time_index == 3 or current_weather_index > 0:
 		edge_color = Color(1.0, 0.90, 0.45, 1.0)
-	draw_line(Vector2(center - top_half, horizon), Vector2(center - bottom_half, size.y), edge_color, 4.0)
-	draw_line(Vector2(center + top_half, horizon), Vector2(center + bottom_half, size.y), edge_color, 4.0)
+	for edge_side: float in [-1.0, 1.0]:
+		var prev_point: Vector2 = Vector2(_lane_offset_x(400.0, edge_side, size), _ground_y(400.0, size))
+		for edge_z: float in [140.0, 70.0, 35.0, 10.0, 0.0, -6.0]:
+			var next_point: Vector2 = Vector2(_lane_offset_x(edge_z, edge_side, size), _ground_y(edge_z, size))
+			draw_line(prev_point, next_point, edge_color, 3.0)
+			prev_point = next_point
+
+	# Alternating edge stripes moving with the scroll sell the speed.
+	var stripe_len: float = 6.0
+	var stripe_offset: float = fmod(scroll_distance_total, stripe_len)
+	var stripe_base: int = int(floor(scroll_distance_total / stripe_len))
+	for stripe_side: float in [-1.0, 1.0]:
+		var stripe_index: int = 0
+		var stripe_z: float = -stripe_offset
+		while stripe_z < GameConfig.VIEW_DISTANCE:
+			var sz1: float = clampf(stripe_z, 0.0, GameConfig.VIEW_DISTANCE)
+			var sz2: float = clampf(stripe_z + 3.0, 0.0, GameConfig.VIEW_DISTANCE)
+			if sz2 > sz1 and (stripe_base + stripe_index) % 2 == 0:
+				var stripe_color: Color = _shade(Color(0.85, 0.32, 0.25, 1.0))
+				var sp1: Vector2 = Vector2(_lane_offset_x(sz1, stripe_side * 0.97, size), _ground_y(sz1, size))
+				var sp2: Vector2 = Vector2(_lane_offset_x(sz2, stripe_side * 0.97, size), _ground_y(sz2, size))
+				draw_line(sp1, sp2, stripe_color, lerpf(1.5, 9.0, _perspective(sz1)) * _width_scale(size))
+			stripe_index += 1
+			stripe_z += stripe_len
 
 	var dash_color: Color = Color(1.0, 1.0, 1.0, 0.75)
 	var offset: float = fmod(scroll_distance_total, 4.0)
@@ -1298,7 +1385,7 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 			if z2 > z1:
 				var p1: Vector2 = Vector2(_lane_offset_x(z1, boundary, size), _ground_y(z1, size))
 				var p2: Vector2 = Vector2(_lane_offset_x(z2, boundary, size), _ground_y(z2, size))
-				var width: float = lerpf(1.5, 7.0, _perspective_t(z1))
+				var width: float = lerpf(1.5, 7.0, _perspective(z1))
 				draw_line(p1, p2, dash_color, width)
 			z += 4.0
 
@@ -1346,6 +1433,7 @@ func _draw_sorted_objects(size: Vector2) -> void:
 	entries.sort_custom(Callable(self, "_draw_entry_before"))
 	for entry: Dictionary in entries:
 		var data: Dictionary = entry.get("data", {}) as Dictionary
+		_object_fade = clampf((view + 4.0 - float(entry.get("z", 0.0))) / 16.0, 0.25, 1.0)
 		match String(entry.get("kind", "")):
 			"prop":
 				_draw_prop(data, size)
@@ -1357,6 +1445,7 @@ func _draw_sorted_objects(size: Vector2) -> void:
 				_draw_powerup(data, size)
 			"obstacle":
 				_draw_obstacle(data, size)
+	_object_fade = 1.0
 
 
 func _draw_entry_before(a: Dictionary, b: Dictionary) -> bool:
@@ -1574,6 +1663,10 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		]), GameConfig.COL_GOLD_LIGHT)
 
 
+func _apply_squash(point: Vector2, feet: Vector2, scale_x: float, scale_y: float) -> Vector2:
+	return Vector2(feet.x + (point.x - feet.x) * scale_x, feet.y - (feet.y - point.y) * scale_y)
+
+
 func _draw_player(size: Vector2) -> void:
 	var s: float = _width_scale(size)
 	var ground_pos: Vector2 = _screen_pos_for(player_lane_pos, 0.0)
@@ -1584,7 +1677,6 @@ func _draw_player(size: Vector2) -> void:
 	feet.y -= _jump_px()
 	var shadow_alpha: float = clampf(0.28 - jump_height * 0.08, 0.08, 0.28)
 	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s), Vector2(62.0 * s * (1.0 - jump_height * 0.12), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
-
 	if current_time_index == 3:
 		var lamp_points := PackedVector2Array([
 			feet + Vector2(-18.0 * s, -118.0 * s),
@@ -1593,76 +1685,98 @@ func _draw_player(size: Vector2) -> void:
 			feet + Vector2(-150.0 * s, -420.0 * s),
 		])
 		draw_colored_polygon(lamp_points, Color(1.0, 0.88, 0.45, 0.10))
-
 	if shield_active:
 		draw_circle(feet + Vector2(0.0, -105.0 * s), 108.0 * s, Color(0.45, 0.80, 1.0, 0.13))
 		_draw_circle_outline(feet + Vector2(0.0, -105.0 * s), 108.0 * s, Color(0.45, 0.80, 1.0, 0.75), 4.0 * s)
-
 	if state == State.CRASHED:
 		_draw_fallen_player(feet, s)
 		return
-
 	var skin: Color = _shade(Color(0.91, 0.71, 0.55, 1.0))
 	var uniform: Color = _shade(uniform_color)
 	var pants: Color = _shade(GameConfig.COL_TEAL_DARK)
-
-	if is_sliding and grounded:
-		var hip: Vector2 = feet + Vector2(0.0, -42.0 * s)
-		draw_line(hip + Vector2(-12.0 * s, 0.0), feet + Vector2(-24.0 * s, -112.0 * s), pants, 15.0 * s)
-		draw_line(hip + Vector2(14.0 * s, 0.0), feet + Vector2(22.0 * s, -118.0 * s), pants, 15.0 * s)
-		draw_colored_polygon(PackedVector2Array([
-			hip + Vector2(-28.0 * s, -6.0 * s),
-			hip + Vector2(30.0 * s, -6.0 * s),
-			hip + Vector2(22.0 * s, -72.0 * s),
-			hip + Vector2(-20.0 * s, -72.0 * s),
-		]), uniform)
-		_draw_carried_packages(hip + Vector2(0.0, -44.0 * s), s)
-		draw_circle(hip + Vector2(0.0, -92.0 * s), 24.0 * s, skin)
-		_draw_cap(hip + Vector2(0.0, -104.0 * s), s)
-		return
-
-	var hip_y: float = feet.y - 82.0 * s
-	var shoulder_y: float = feet.y - 154.0 * s
+	var speed_factor: float = clampf(current_move_speed / GameConfig.MAX_SPEED, 0.0, 1.0)
+	var w: float = _slide_pose
+	var run_bob: float = sin(run_phase * 2.0) * 3.5 * s if grounded and not is_sliding else 0.0
+	var lean_px: float = (3.0 + speed_factor * 9.0) * s
+	var tilt_px: float = clampf(_lane_velocity * 2.2, -11.0, 11.0) * s
+	var hip_y: float = feet.y - lerpf(82.0, 44.0, w) * s + run_bob * 0.4
+	var shoulder_rise: float = lerpf(72.0, 50.0, w) * s
+	var shoulder_center: Vector2 = Vector2(feet.x + tilt_px * 0.55, hip_y - shoulder_rise + run_bob - lean_px * 0.35)
 	var leg_swing: float = sin(run_phase) if grounded else 0.35
 	var leg_lift: float = absf(cos(run_phase)) if grounded else 0.25
-	var left_foot: Vector2 = Vector2(feet.x - 22.0 * s + leg_swing * 16.0 * s, feet.y - leg_lift * 14.0 * s)
-	var right_foot: Vector2 = Vector2(feet.x + 24.0 * s - leg_swing * 16.0 * s, feet.y - (1.0 - leg_lift) * 12.0 * s)
-	if not grounded:
+	var left_run_foot: Vector2 = Vector2(feet.x - 22.0 * s + leg_swing * 16.0 * s, feet.y - leg_lift * 14.0 * s)
+	var right_run_foot: Vector2 = Vector2(feet.x + 24.0 * s - leg_swing * 16.0 * s, feet.y - (1.0 - leg_lift) * 12.0 * s)
+	var left_slide_foot: Vector2 = feet + Vector2(-24.0 * s, -112.0 * s)
+	var right_slide_foot: Vector2 = feet + Vector2(22.0 * s, -118.0 * s)
+	var left_foot: Vector2
+	var right_foot: Vector2
+	if not grounded and not slide_after_land:
 		left_foot = feet + Vector2(-26.0 * s, -34.0 * s)
 		right_foot = feet + Vector2(28.0 * s, -52.0 * s)
-	_draw_leg(Vector2(feet.x - 14.0 * s, hip_y), left_foot, s, pants)
-	_draw_leg(Vector2(feet.x + 16.0 * s, hip_y), right_foot, s, pants)
-
-	var torso := PackedVector2Array([
-		Vector2(feet.x - 36.0 * s, shoulder_y),
-		Vector2(feet.x + 36.0 * s, shoulder_y),
-		Vector2(feet.x + 28.0 * s, hip_y + 8.0 * s),
-		Vector2(feet.x - 28.0 * s, hip_y + 8.0 * s),
-	])
+	else:
+		left_foot = left_run_foot.lerp(left_slide_foot, w)
+		right_foot = right_run_foot.lerp(right_slide_foot, w)
+	var left_hip: Vector2 = Vector2(feet.x - 14.0 * s, hip_y)
+	var right_hip: Vector2 = Vector2(feet.x + 16.0 * s, hip_y)
+	var left_knee_run: Vector2 = (left_hip + left_run_foot) * 0.5 + Vector2(leg_swing * 6.0 * s, -(6.0 + leg_lift * 12.0) * s)
+	var right_knee_run: Vector2 = (right_hip + right_run_foot) * 0.5 + Vector2(-leg_swing * 6.0 * s, -(6.0 + (1.0 - leg_lift) * 12.0) * s)
+	var left_knee_slide: Vector2 = (left_hip + left_slide_foot) * 0.5 + Vector2(-8.0 * s, -4.0 * s)
+	var right_knee_slide: Vector2 = (right_hip + right_slide_foot) * 0.5 + Vector2(8.0 * s, -10.0 * s)
+	var left_knee: Vector2
+	var right_knee: Vector2
+	if not grounded and not slide_after_land:
+		left_knee = (left_hip + left_foot) * 0.5 + Vector2(-4.0 * s, -16.0 * s)
+		right_knee = (right_hip + right_foot) * 0.5 + Vector2(4.0 * s, -18.0 * s)
+	else:
+		left_knee = left_knee_run.lerp(left_knee_slide, w)
+		right_knee = right_knee_run.lerp(right_knee_slide, w)
+	_draw_leg(left_hip, left_knee, left_foot, s, pants)
+	_draw_leg(right_hip, right_knee, right_foot, s, pants)
+	var squash_scale_y: float = clampf(1.0 - 0.16 * _squash + 0.12 * _stretch, 0.72, 1.18)
+	var squash_scale_x: float = clampf(1.0 + 0.10 * _squash - 0.06 * _stretch, 0.88, 1.14)
+	var shoulder_left: Vector2 = _apply_squash(Vector2(shoulder_center.x - 36.0 * s, shoulder_center.y), feet, squash_scale_x, squash_scale_y)
+	var shoulder_right: Vector2 = _apply_squash(Vector2(shoulder_center.x + 36.0 * s, shoulder_center.y), feet, squash_scale_x, squash_scale_y)
+	var waist_left: Vector2 = _apply_squash(Vector2(feet.x - 28.0 * s, hip_y + 8.0 * s), feet, squash_scale_x, squash_scale_y)
+	var waist_right: Vector2 = _apply_squash(Vector2(feet.x + 28.0 * s, hip_y + 8.0 * s), feet, squash_scale_x, squash_scale_y)
+	var torso := PackedVector2Array([shoulder_left, shoulder_right, waist_right, waist_left])
 	draw_colored_polygon(torso, uniform)
 	_draw_polyline(torso, GameConfig.COL_INK, 3.5 * s, true)
-
 	var arm_swing: float = -leg_swing
-	var left_hand: Vector2 = Vector2(feet.x - 54.0 * s, shoulder_y + 58.0 * s + arm_swing * 10.0 * s)
-	var right_hand: Vector2 = Vector2(feet.x + 54.0 * s, shoulder_y + 58.0 * s - arm_swing * 10.0 * s)
-	if not grounded:
-		left_hand = Vector2(feet.x - 62.0 * s, shoulder_y + 30.0 * s)
-		right_hand = Vector2(feet.x + 62.0 * s, shoulder_y + 30.0 * s)
-	draw_line(Vector2(feet.x - 34.0 * s, shoulder_y + 8.0 * s), left_hand, uniform, 14.0 * s)
-	draw_line(Vector2(feet.x + 34.0 * s, shoulder_y + 8.0 * s), right_hand, uniform, 14.0 * s)
+	var left_hand_run: Vector2 = Vector2(shoulder_left.x - 18.0 * s, shoulder_center.y + 58.0 * s + arm_swing * 10.0 * s)
+	var right_hand_run: Vector2 = Vector2(shoulder_right.x + 18.0 * s, shoulder_center.y + 58.0 * s - arm_swing * 10.0 * s)
+	var left_hand_air: Vector2 = Vector2(feet.x - 62.0 * s, shoulder_center.y + 30.0 * s)
+	var right_hand_air: Vector2 = Vector2(feet.x + 62.0 * s, shoulder_center.y + 30.0 * s)
+	var left_hand_slide: Vector2 = Vector2(feet.x - 58.0 * s, hip_y + 16.0 * s)
+	var right_hand_slide: Vector2 = Vector2(feet.x + 58.0 * s, hip_y + 10.0 * s)
+	var left_hand: Vector2
+	var right_hand: Vector2
+	if not grounded and not slide_after_land:
+		left_hand = left_hand_air
+		right_hand = right_hand_air
+	else:
+		left_hand = left_hand_run.lerp(left_hand_slide, w)
+		right_hand = right_hand_run.lerp(right_hand_slide, w)
+	left_hand = _apply_squash(left_hand, feet, squash_scale_x, squash_scale_y)
+	right_hand = _apply_squash(right_hand, feet, squash_scale_x, squash_scale_y)
+	var left_elbow: Vector2 = (shoulder_left + left_hand) * 0.5 + Vector2(-9.0 * s, 5.0 * s)
+	var right_elbow: Vector2 = (shoulder_right + right_hand) * 0.5 + Vector2(9.0 * s, 5.0 * s)
+	draw_line(shoulder_left, left_elbow, uniform, 14.0 * s)
+	draw_line(left_elbow, left_hand, skin, 11.0 * s)
+	draw_line(shoulder_right, right_elbow, uniform, 14.0 * s)
+	draw_line(right_elbow, right_hand, skin, 11.0 * s)
 	draw_circle(left_hand, 9.0 * s, skin)
 	draw_circle(right_hand, 9.0 * s, skin)
-
-	var bag_rect := Rect2(feet.x - 30.0 * s, shoulder_y + 22.0 * s, 60.0 * s, 62.0 * s)
+	var bag_top: Vector2 = _apply_squash(Vector2(shoulder_center.x - 30.0 * s, shoulder_center.y + 22.0 * s), feet, squash_scale_x, squash_scale_y)
+	var bag_rect := Rect2(bag_top, Vector2(60.0 * s * squash_scale_x, 62.0 * s * squash_scale_y))
 	draw_rect(bag_rect, _shade(bag_color))
-	draw_rect(Rect2(bag_rect.position, Vector2(bag_rect.size.x, 22.0 * s)), _shade(bag_color).darkened(0.18))
-	draw_line(bag_rect.position + Vector2(0.0, 22.0 * s), bag_rect.position + Vector2(bag_rect.size.x, 22.0 * s), GameConfig.COL_GOLD, 4.0 * s)
-
-	_draw_carried_packages(Vector2(feet.x, shoulder_y + 34.0 * s), s)
-	var head_center: Vector2 = Vector2(feet.x, shoulder_y - 28.0 * s)
+	draw_rect(Rect2(bag_rect.position, Vector2(bag_rect.size.x, 22.0 * s * squash_scale_y)), _shade(bag_color).darkened(0.18))
+	draw_line(bag_rect.position + Vector2(0.0, 22.0 * s * squash_scale_y), bag_rect.position + Vector2(bag_rect.size.x, 22.0 * s * squash_scale_y), GameConfig.COL_GOLD, 4.0 * s)
+	var package_anchor: Vector2 = _apply_squash(Vector2(shoulder_center.x, shoulder_center.y + 34.0 * s), feet, squash_scale_x, squash_scale_y)
+	_draw_carried_packages(package_anchor, s)
+	var head_bob: float = sin(run_phase * 2.0 - 0.7) * 2.5 * s if grounded and not is_sliding else 0.0
+	var head_center: Vector2 = _apply_squash(Vector2(shoulder_center.x + tilt_px * 0.3, shoulder_center.y - 28.0 * s + head_bob), feet, squash_scale_x, squash_scale_y)
 	draw_circle(head_center, 25.0 * s, skin)
 	_draw_cap(head_center + Vector2(0.0, -10.0 * s), s)
-
 	if invincible_left > 0.0:
 		for i: int in 6:
 			var angle: float = run_clock * 3.0 + float(i) * TAU / 6.0
@@ -1683,8 +1797,7 @@ func _draw_fallen_player(feet: Vector2, s: float) -> void:
 		_draw_diamond(star_pos, 7.0 * s, GameConfig.COL_GOLD_LIGHT)
 
 
-func _draw_leg(hip: Vector2, foot: Vector2, s: float, pants: Color) -> void:
-	var knee: Vector2 = (hip + foot) * 0.5 + Vector2(0.0, -10.0 * s)
+func _draw_leg(hip: Vector2, knee: Vector2, foot: Vector2, s: float, pants: Color) -> void:
 	draw_line(hip, knee, pants, 15.0 * s)
 	draw_line(knee, foot, pants, 13.0 * s)
 	draw_colored_polygon(PackedVector2Array([
@@ -1709,12 +1822,14 @@ func _draw_cap(center: Vector2, s: float) -> void:
 func _draw_carried_packages(top_center: Vector2, s: float) -> void:
 	if package_count <= 0:
 		return
-	var bounce: float = sin(run_phase * 2.0) * 2.5 * s
+	var bounce: float = sin(run_phase * 2.0) * 2.5 * s if grounded and not is_sliding else 0.0
 	for i: int in package_count:
 		var row: int = i / 2
 		var col: int = i % 2
-		var offset_x: float = (float(col) - 0.5) * 34.0 * s
-		var box_base: Vector2 = top_center + Vector2(offset_x, -float(row) * 25.0 * s + bounce)
+		var lag_factor: float = 0.6 + float(row) * 0.35
+		var offset_x: float = (float(col) - 0.5) * 34.0 * s + _package_lag_x * s * lag_factor
+		var lag_y: float = (-_squash * 3.0 + _stretch * 2.0) * s * lag_factor
+		var box_base: Vector2 = top_center + Vector2(offset_x, -float(row) * 25.0 * s + bounce + lag_y)
 		_draw_box(box_base, 32.0 * s, 27.0 * s, _shade(GameConfig.COL_BROWN))
 
 
@@ -1740,6 +1855,40 @@ func _draw_gate(size: Vector2) -> void:
 	draw_line(banner.position + Vector2(0.0, banner.size.y), banner.position + banner.size, GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
 
 
+func _spawn_throw_projectiles(count: int, side: int, house_z: float) -> void:
+	var size: Vector2 = _view_size()
+	var s: float = _width_scale(size)
+	var start_pos: Vector2 = _player_screen_pos() + Vector2(0.0, -150.0 * s)
+	var target_pos: Vector2 = Vector2(_lane_offset_x(house_z, float(side) * 1.30, size), _ground_y(house_z, size) - 70.0 * s)
+	for i: int in count:
+		var jitter: Vector2 = Vector2(rng.randf_range(-12.0, 12.0) * s, rng.randf_range(-6.0, 6.0) * s)
+		var start_j: Vector2 = start_pos + jitter
+		var target_j: Vector2 = target_pos + jitter
+		_throw_projectiles.append({
+			"start": start_j,
+			"ctrl": (start_j + target_j) * 0.5 + Vector2(0.0, -110.0 * s),
+			"target": target_j,
+			"pos": start_j,
+			"t": -float(i) * 0.16,
+		})
+
+
+func _update_throws(delta: float) -> void:
+	for i: int in range(_throw_projectiles.size() - 1, -1, -1):
+		var projectile: Dictionary = _throw_projectiles[i]
+		var progress: float = float(projectile.get("t", 0.0)) + delta / 0.5
+		projectile["t"] = progress
+		if progress >= 1.0:
+			_throw_projectiles.remove_at(i)
+			continue
+		if progress > 0.0:
+			var start_pos: Vector2 = projectile.get("start", Vector2.ZERO) as Vector2
+			var ctrl_pos: Vector2 = projectile.get("ctrl", Vector2.ZERO) as Vector2
+			var target_pos: Vector2 = projectile.get("target", Vector2.ZERO) as Vector2
+			projectile["pos"] = start_pos.lerp(ctrl_pos, progress).lerp(ctrl_pos.lerp(target_pos, progress), progress)
+		_throw_projectiles[i] = projectile
+
+
 func _draw_particles() -> void:
 	for particle_v: Variant in particles:
 		var particle: Dictionary = particle_v as Dictionary
@@ -1747,12 +1896,30 @@ func _draw_particles() -> void:
 		var color: Color = particle.get("color", GameConfig.COL_GOLD) as Color
 		color.a = life_ratio
 		draw_circle(particle.get("pos", Vector2.ZERO) as Vector2, float(particle.get("size", 4.0)), color)
+	var throw_scale: float = _width_scale(_view_size())
+	for projectile_v: Variant in _throw_projectiles:
+		var projectile: Dictionary = projectile_v as Dictionary
+		if float(projectile.get("t", 0.0)) < 0.0:
+			continue
+		var pos: Vector2 = projectile.get("pos", Vector2.ZERO) as Vector2
+		_draw_box(pos + Vector2(0.0, 13.0 * throw_scale), 30.0 * throw_scale, 26.0 * throw_scale, _shade(GameConfig.COL_BROWN))
 
 
 func _draw_weather_overlay(size: Vector2) -> void:
 	if flash_left > 0.0 and not reduce_flash:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 1.0, 1.0, 0.30))
-	if current_weather_index == 0 or state != State.RUNNING:
+	if state != State.RUNNING:
+		return
+	if invincible_left > 0.0 or speed_mps > 14.0:
+		var streak_alpha: float = 0.16 + 0.12 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
+		for i: int in 12:
+			var left_side: bool = i % 2 == 0
+			var frac_part: float = fmod(float(i) * 0.618, 1.0)
+			var streak_x: float = size.x * (0.02 + frac_part * 0.10) if left_side else size.x * (0.98 - frac_part * 0.10)
+			var streak_y: float = fmod(float(i * 173) + run_clock * 950.0, size.y + 80.0) - 40.0
+			var streak_len: float = 30.0 + 50.0 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
+			draw_line(Vector2(streak_x, streak_y), Vector2(streak_x, streak_y + streak_len), Color(1.0, 1.0, 1.0, streak_alpha), 2.0)
+	if current_weather_index == 0:
 		return
 	var line_color: Color = Color(0.85, 0.92, 1.0, 0.55 if current_weather_index == 1 else 0.70)
 	var slant: float = -8.0 if current_weather_index == 1 else -18.0

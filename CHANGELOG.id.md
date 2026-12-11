@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.0.3
+
+Serantau v1.0.3 adalah perombakan visual dan animasi atas gameplay yang sudah ada.
+
+## Peningkatan
+
+- **Jarak yang terbaca.** Posisi tanah, lebar jalan, dan ukuran objek kini memakai satu kurva perspektif yang sama, sehingga ukuran rintangan di layar selalu sesuai dengan jaraknya.
+- **Animasi pemain yang hidup.** Anggota badan dua segmen dengan tekukan lutut dan siku, badan bergoyang dan condong ke depan, miring saat pindah jalur, squash saat mendarat, stretch saat melompat, pose meluncur yang bercampur halus, dan tumpukan paket yang tertinggal mengikuti gerakan.
+- **Jalan yang bergerak.** Pita rumput bergerak, striping tepi, properti tepi jalan lebih rapat, paralaks awan lebih cepat, garis kecepatan pada kecepatan tinggi, kemunculan objek yang memudar dari kabut horizon, dan paket yang terlihat melengkung dari punggungmu ke rumah tujuan.
+- **Menu utama ala game.** Dunia penuh tampil di belakang lockup judul, dengan chip dompet dan rekor, tombol MAIN emas berdenyut dengan ikon play, dan tombol pill berikon untuk cara bermain, toko, koleksi, dan pengaturan.
+
+## Perbaikan bug
+
+- **Tunda swipe pertama.** Pindah jalur pertama setelah lari dimulai tidak lagi menunggu timer jalur.
+
 ## v1.0.2
 
 Serantau v1.0.2 adalah penyempurnaan performa dan integrasi Android atas fitur yang sudah ada.

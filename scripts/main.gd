@@ -44,6 +44,15 @@ var _run_recorded: bool = true
 var hud_top_panel: PanelContainer
 var panel_margins: Array[MarginContainer] = []
 var _hud_text_cache: Dictionary = {}
+var menu_play_button: Button
+var menu_logo_rect: TextureRect
+var menu_wallet_chip: PanelContainer
+var menu_best_chip: PanelContainer
+var menu_secondary_grid: GridContainer
+var menu_tagline_label: Label
+var _menu_time: float = 0.0
+var _play_scale_base: float = 1.0
+var _play_pivot_size: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -148,6 +157,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if screen == Screen.MENU:
+		_menu_time += delta
+		if menu_play_button != null and menu_play_button.size.x > 0.0:
+			if menu_play_button.size != _play_pivot_size:
+				_play_pivot_size = menu_play_button.size
+				menu_play_button.pivot_offset = menu_play_button.size * 0.5
+			var pulse: float = 1.0 + 0.025 * sin(_menu_time * 3.4)
+			menu_play_button.scale = Vector2.ONE * _play_scale_base * pulse
 	_update_popups(delta)
 	if world == null:
 		return
@@ -344,63 +361,238 @@ func _build_hud() -> void:
 	hud_root.visible = false
 
 
-func _build_menu() -> void:
-	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.62))
-	panels["menu"] = panel
-	var vbox: VBoxContainer = _panel_vbox(panel, 16)
+class MenuIcon:
+	extends Control
 
-	var logo := TextureRect.new()
+	var kind: String = ""
+	var icon_color: Color = Color.WHITE
+	var bg_color: Color = Color.BLACK
+
+	func _init(p_kind: String, p_color: Color, p_bg: Color) -> void:
+		kind = p_kind
+		icon_color = p_color
+		bg_color = p_bg
+		custom_minimum_size = Vector2(30.0, 30.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c: Vector2 = size * 0.5
+		var r: float = minf(size.x, size.y) * 0.36
+		match kind:
+			"play":
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-r * 0.62, -r * 0.78),
+					c + Vector2(r * 0.85, 0.0),
+					c + Vector2(-r * 0.62, r * 0.78),
+				]), icon_color)
+			"shop":
+				draw_arc(c + Vector2(0.0, -r * 0.25), r * 0.42, PI, TAU, 16, icon_color, 2.5)
+				draw_rect(Rect2(c.x - r * 0.8, c.y - r * 0.3, r * 1.6, r * 1.25), icon_color)
+				draw_circle(c + Vector2(0.0, r * 0.28), r * 0.16, bg_color)
+			"collection":
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-r, -r * 0.7),
+					c + Vector2(0.0, -r * 0.42),
+					c + Vector2(r, -r * 0.7),
+					c + Vector2(r, r * 0.7),
+					c + Vector2(0.0, r * 0.42),
+					c + Vector2(-r, r * 0.7),
+				]), icon_color)
+				draw_line(c + Vector2(0.0, -r * 0.42), c + Vector2(0.0, r * 0.42), bg_color, 2.5)
+			"settings":
+				for i: int in 6:
+					var angle: float = TAU * float(i) / 6.0
+					var direction: Vector2 = Vector2(cos(angle), sin(angle))
+					draw_line(c + direction * r * 0.55, c + direction * r * 1.18, icon_color, 4.0)
+				draw_circle(c, r * 0.68, icon_color)
+				draw_circle(c, r * 0.30, bg_color)
+			"info":
+				draw_arc(c, r * 0.8, 0.0, TAU, 32, icon_color, 3.0)
+				draw_circle(c + Vector2(0.0, -r * 0.42), r * 0.13, icon_color)
+				draw_line(c + Vector2(0.0, -r * 0.12), c + Vector2(0.0, r * 0.48), icon_color, 3.5)
+
+
+func _make_chip(text_color: Color) -> Array:
+	var chip := PanelContainer.new()
+	chip.add_theme_stylebox_override("panel", _style(Color(0.985, 0.965, 0.925, 0.92), 14, GameConfig.COL_GOLD, 2))
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_bottom", 6)
+	chip.add_child(margin)
+	var label: Label = _make_label("", 20, text_color)
+	margin.add_child(label)
+	return [chip, label]
+
+
+func _make_icon_button(text: String, kind: String, gold: bool, min_height: float, font_size: int = 24) -> Button:
+	var button: Button = _make_gold_button("", min_height) if gold else _make_button("", min_height)
+	var icon_color: Color = GameConfig.COL_TEAL_DARK if gold else GameConfig.COL_CREAM
+	var bg_color: Color = GameConfig.COL_GOLD.darkened(0.03) if gold else GameConfig.COL_TEAL
+	var hbox := HBoxContainer.new()
+	hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 10)
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := MenuIcon.new(kind, icon_color, bg_color)
+	hbox.add_child(icon)
+	var label: Label = _make_label(text, font_size, icon_color)
+	hbox.add_child(label)
+	button.add_child(hbox)
+	return button
+
+
+func _connect_press_anim(button: Button, is_main: bool) -> void:
+	if is_main:
+		button.button_down.connect(func() -> void:
+			var tw: Tween = create_tween()
+			tw.tween_property(self, "_play_scale_base", 0.92, 0.07)
+		)
+		button.button_up.connect(func() -> void:
+			var tw2: Tween = create_tween()
+			tw2.tween_property(self, "_play_scale_base", 1.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		)
+	else:
+		button.button_down.connect(func() -> void:
+			var tw3: Tween = create_tween()
+			tw3.tween_property(button, "scale", Vector2(0.94, 0.94), 0.07)
+		)
+		button.button_up.connect(func() -> void:
+			var tw4: Tween = create_tween()
+			tw4.tween_property(button, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		)
+
+
+func _make_scrim(top_alpha: float, bottom_alpha: float) -> TextureRect:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.05, 0.14, 0.17, top_alpha))
+	gradient.set_color(1, Color(0.05, 0.14, 0.17, bottom_alpha))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_LINEAR
+	texture.fill_from = Vector2(0.5, 0.0)
+	texture.fill_to = Vector2(0.5, 1.0)
+	texture.width = 4
+	texture.height = 256
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+func _build_menu() -> void:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.visible = false
+	ui_layer.add_child(root)
+	panels["menu"] = root
+	var top_scrim: TextureRect = _make_scrim(0.32, 0.0)
+	top_scrim.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_scrim.offset_bottom = 430.0
+	root.add_child(top_scrim)
+	var bottom_scrim: TextureRect = _make_scrim(0.0, 0.40)
+	bottom_scrim.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom_scrim.offset_top = -330.0
+	root.add_child(bottom_scrim)
+	var wallet_parts: Array = _make_chip(Color(0.55, 0.38, 0.10, 1.0))
+	menu_wallet_chip = wallet_parts[0] as PanelContainer
+	menu_wallet_label = wallet_parts[1] as Label
+	menu_wallet_chip.position = Vector2(16.0, 16.0)
+	root.add_child(menu_wallet_chip)
+	var best_parts: Array = _make_chip(GameConfig.COL_TEAL_DARK)
+	menu_best_chip = best_parts[0] as PanelContainer
+	menu_best_label = best_parts[1] as Label
+	menu_best_chip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	menu_best_chip.offset_left = -284.0
+	menu_best_chip.offset_right = -16.0
+	menu_best_chip.offset_top = 16.0
+	menu_best_chip.offset_bottom = 58.0
+	root.add_child(menu_best_chip)
+	menu_logo_rect = TextureRect.new()
 	var logo_texture: Texture2D = load("res://assets/branding/serantau-logo.png") as Texture2D
 	if logo_texture != null:
-		logo.texture = logo_texture
-	logo.custom_minimum_size = Vector2(560.0, 250.0)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(logo)
-
-	menu_best_label = _make_label("Belum ada lari. Ayo mulai!", 24, GameConfig.COL_TEAL_DARK)
-	vbox.add_child(menu_best_label)
-	menu_wallet_label = _make_label("Dompet: Rp0", 24, Color(0.55, 0.38, 0.10, 1.0))
-	vbox.add_child(menu_wallet_label)
-
-	var play_button: Button = _make_gold_button("MAIN", 72.0)
-	play_button.pressed.connect(func() -> void:
+		menu_logo_rect.texture = logo_texture
+	menu_logo_rect.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	menu_logo_rect.offset_left = -300.0
+	menu_logo_rect.offset_right = 300.0
+	menu_logo_rect.offset_top = 54.0
+	menu_logo_rect.offset_bottom = 304.0
+	menu_logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	menu_logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	menu_logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(menu_logo_rect)
+	menu_play_button = _make_icon_button("MAIN", "play", true, 84.0, 32)
+	menu_play_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	menu_play_button.offset_left = -220.0
+	menu_play_button.offset_right = 220.0
+	menu_play_button.offset_top = 344.0
+	menu_play_button.offset_bottom = 428.0
+	menu_play_button.pressed.connect(func() -> void:
 		_click()
 		_on_play_pressed()
 	)
-	vbox.add_child(play_button)
-
-	var howto_button: Button = _make_button("Cara Bermain")
+	_connect_press_anim(menu_play_button, true)
+	root.add_child(menu_play_button)
+	menu_secondary_grid = GridContainer.new()
+	menu_secondary_grid.columns = 2
+	menu_secondary_grid.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	menu_secondary_grid.offset_left = -290.0
+	menu_secondary_grid.offset_right = 290.0
+	menu_secondary_grid.offset_top = 444.0
+	menu_secondary_grid.offset_bottom = 556.0
+	menu_secondary_grid.add_theme_constant_override("h_separation", 10)
+	menu_secondary_grid.add_theme_constant_override("v_separation", 10)
+	menu_secondary_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(menu_secondary_grid)
+	var howto_button: Button = _make_icon_button("Cara Bermain", "info", false, 56.0, 22)
+	howto_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	howto_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	howto_button.pressed.connect(func() -> void:
 		_click()
 		_show_howto(false)
 	)
-	vbox.add_child(howto_button)
-
-	var shop_button: Button = _make_button("Toko")
+	_connect_press_anim(howto_button, false)
+	menu_secondary_grid.add_child(howto_button)
+	var shop_button: Button = _make_icon_button("Toko", "shop", false, 56.0, 22)
+	shop_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shop_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shop_button.pressed.connect(func() -> void:
 		_click()
 		_show_shop()
 	)
-	vbox.add_child(shop_button)
-
-	var collection_button: Button = _make_button("Koleksi Oleh-oleh")
+	_connect_press_anim(shop_button, false)
+	menu_secondary_grid.add_child(shop_button)
+	var collection_button: Button = _make_icon_button("Koleksi Oleh-oleh", "collection", false, 56.0, 22)
+	collection_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	collection_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	collection_button.pressed.connect(func() -> void:
 		_click()
 		_show_collection()
 	)
-	vbox.add_child(collection_button)
-
-	var settings_button: Button = _make_button("Pengaturan")
+	_connect_press_anim(collection_button, false)
+	menu_secondary_grid.add_child(collection_button)
+	var settings_button: Button = _make_icon_button("Pengaturan", "settings", false, 56.0, 22)
+	settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_button.pressed.connect(func() -> void:
 		_click()
 		_show_settings()
 	)
-	vbox.add_child(settings_button)
-
-	vbox.add_child(_make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan. • v" + GameConfig.GAME_VERSION, 20, GameConfig.COL_TEAL_DARK))
+	_connect_press_anim(settings_button, false)
+	menu_secondary_grid.add_child(settings_button)
+	menu_tagline_label = _make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan.  •  v" + GameConfig.GAME_VERSION, 20, GameConfig.COL_CREAM)
+	menu_tagline_label.add_theme_constant_override("outline_size", 6)
+	menu_tagline_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
+	menu_tagline_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	menu_tagline_label.offset_left = -340.0
+	menu_tagline_label.offset_right = 340.0
+	menu_tagline_label.offset_top = 574.0
+	menu_tagline_label.offset_bottom = 610.0
+	root.add_child(menu_tagline_label)
 
 
 func _build_pause() -> void:
@@ -479,12 +671,21 @@ func _build_gameover() -> void:
 	vbox.add_child(menu_button)
 
 
+func _add_gold_rule(vbox: VBoxContainer) -> void:
+	var rule := ColorRect.new()
+	rule.custom_minimum_size = Vector2(0.0, 6.0)
+	rule.color = GameConfig.COL_GOLD
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(rule)
+
+
 func _build_shop() -> void:
 	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
 	panels["shop"] = panel
 	var vbox: VBoxContainer = _panel_vbox(panel, 12)
 	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Toko Kurir", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
 	shop_wallet_label = _make_label("Dompet: Rp0", 24, Color(0.55, 0.38, 0.10, 1.0))
 	vbox.add_child(shop_wallet_label)
 	vbox.add_child(_make_label("Kosmetik saja. Tidak ada efek permainan.", 19, GameConfig.COL_TEAL_DARK))
@@ -496,7 +697,7 @@ func _build_shop() -> void:
 	shop_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shop_list.add_theme_constant_override("separation", 10)
 	scroll.add_child(shop_list)
-	var back_button: Button = _make_button("Kembali")
+	var back_button: Button = _make_gold_button("Kembali")
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -510,6 +711,7 @@ func _build_collection() -> void:
 	var vbox: VBoxContainer = _panel_vbox(panel, 12)
 	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Koleksi Oleh-oleh", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
 	collection_stats_label = _make_label("", 22, GameConfig.COL_TEAL_DARK)
 	vbox.add_child(collection_stats_label)
 	var scroll := ScrollContainer.new()
@@ -522,7 +724,7 @@ func _build_collection() -> void:
 	collection_grid.add_theme_constant_override("h_separation", 12)
 	collection_grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(collection_grid)
-	var back_button: Button = _make_button("Kembali")
+	var back_button: Button = _make_gold_button("Kembali")
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -536,6 +738,7 @@ func _build_settings() -> void:
 	var vbox: VBoxContainer = _panel_vbox(panel, 14)
 	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Pengaturan", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
 	setting_music = _make_check("Musik", "music")
 	setting_sfx = _make_check("Efek suara", "sfx")
 	setting_vibration = _make_check("Getaran", "vibration")
@@ -549,7 +752,7 @@ func _build_settings() -> void:
 	reset_button.add_theme_stylebox_override("normal", _style(GameConfig.COL_RED.darkened(0.10), 16, GameConfig.COL_TEAL_DARK, 2))
 	reset_button.pressed.connect(_on_reset_pressed)
 	vbox.add_child(reset_button)
-	var back_button: Button = _make_button("Kembali")
+	var back_button: Button = _make_gold_button("Kembali")
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -574,6 +777,7 @@ func _build_howto() -> void:
 	var vbox: VBoxContainer = _panel_vbox(panel, 12)
 	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	vbox.add_child(_make_label("Cara Bermain", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
 	var lines: Array[String] = [
 		"Geser kiri atau kanan untuk pindah jalur.",
 		"Geser atas untuk melompat. Geser bawah untuk meluncur.",
@@ -594,7 +798,7 @@ func _build_howto() -> void:
 		_begin_run()
 	)
 	vbox.add_child(howto_start_button)
-	howto_back_button = _make_button("Kembali")
+	howto_back_button = _make_gold_button("Kembali")
 	howto_back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -735,6 +939,23 @@ func _apply_safe_area() -> void:
 		delivery_label.offset_top = 104.0 + insets.y
 	if hint_label != null:
 		hint_label.offset_bottom = -92.0 - insets.w
+	if menu_logo_rect != null:
+		menu_logo_rect.offset_top = 54.0 + insets.y
+		menu_logo_rect.offset_bottom = 304.0 + insets.y
+	if menu_wallet_chip != null:
+		menu_wallet_chip.position = Vector2(16.0 + insets.x, 16.0 + insets.y)
+	if menu_best_chip != null:
+		menu_best_chip.offset_top = 16.0 + insets.y
+		menu_best_chip.offset_right = -16.0 - insets.z
+	if menu_play_button != null:
+		menu_play_button.offset_top = 344.0 + insets.y
+		menu_play_button.offset_bottom = 428.0 + insets.y
+	if menu_secondary_grid != null:
+		menu_secondary_grid.offset_top = 444.0 + insets.y
+		menu_secondary_grid.offset_bottom = 556.0 + insets.y
+	if menu_tagline_label != null:
+		menu_tagline_label.offset_top = 574.0 + insets.y
+		menu_tagline_label.offset_bottom = 610.0 + insets.y
 
 
 func _set_label_text(label: Label, value: String) -> void:
