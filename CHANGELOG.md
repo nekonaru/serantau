@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.6.0
+
+Serantau v1.6.0 adds a delivery throw pose and surface footsteps, deepens the horizon layers, and fixes obstacle spacing after map gates found by a new spawn soak test. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Throw pose.** On a successful delivery the arm on the house side raises outward in a follow-through while the packages arc to the door.
+- **Layered horizons.** Bukittinggi gains a paler mountain ridge behind its hills, and Jakarta gains a farther, lighter skyline behind the main buildings.
+- **Clearer nights.** Obstacle outlines draw 1.6 times thicker at night and in storms, and a pulsing gold halo rings the delivery house once it enters throw range. The pulse is steady when reduce motion is on.
+- **Surface footsteps.** Strides now sound softer on Bukittinggi grass and heavier on Jakarta asphalt, following the current map.
+
+## Bug fixes
+
+- **Gate spacing.** After a map gate, the first newly spawned obstacle row could land almost on top of the previous pushed-back row, leaving nearly no reaction gap at speed. Spawning now resumes 15 m later so the usual row spacing is kept. Found by a 3,600-step spawn soak test that also locks jump buffering and slide-after-landing behavior.
+
 ## v1.5.1
 
 Serantau v1.5.1 is a small consistency pass over countdowns, navigation sounds, and the shop preview. Gameplay rules are unchanged.

@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.6.0
+
+Serantau v1.6.0 menambahkan pose lemparan pengantaran dan langkah kaki mengikuti permukaan, memperdalam lapisan horizon, dan memperbaiki spacing rintangan sesudah gerbang map yang ditemukan oleh soak test spawn baru. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Pose lemparan.** Saat pengantaran berhasil, lengan di sisi rumah terangkat ke luar dalam follow-through sementara paket melengkung ke pintu.
+- **Horizon berlapis.** Bukittinggi mendapat punggung gunung yang lebih pucat di belakang bukitnya, dan Jakarta mendapat skyline yang lebih jauh dan terang di belakang gedung utamanya.
+- **Malam yang lebih jelas.** Garis tepi rintangan digambar 1,6 kali lebih tebal pada malam dan badai, dan halo emas berdenyut mengelilingi rumah pengantaran begitu masuk jangkauan lempar. Denyutnya stabil saat kurangi gerakan aktif.
+- **Langkah kaki mengikuti permukaan.** Langkah kaki kini terdengar lebih lembut di rumput Bukittinggi dan lebih berat di aspal Jakarta, mengikuti map aktif.
+
+## Perbaikan bug
+
+- **Spacing gerbang.** Sesudah gerbang map, baris rintangan baru pertama bisa mendarat hampir menimpa baris sebelumnya yang didorong mundur, menyisakan nyaris tanpa celah reaksi pada kecepatan tinggi. Spawn kini dilanjutkan 15 m lebih lambat agar spacing baris yang biasa tetap terjaga. Ditemukan oleh soak test spawn 3.600 langkah yang juga mengunci perilaku buffer lompat dan slide sesudah mendarat.
+
 ## v1.5.1
 
 Serantau v1.5.1 adalah pass konsistensi kecil atas countdown, suara navigasi, dan pratinjau toko. Aturan gameplay tidak berubah.
