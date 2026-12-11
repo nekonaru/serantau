@@ -31,6 +31,10 @@ func _advance(world: Node, steps: int) -> void:
 		world.call("advance_simulation", 1.0 / 60.0)
 
 
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
 func _run() -> void:
 	var out_dir: String = _output_dir()
 	var scene: PackedScene = load("res://scenes/main.tscn") as PackedScene
@@ -41,17 +45,17 @@ func _run() -> void:
 	await process_frame
 	await _save_shot(out_dir, "01-menu")
 	main.call("_show_shop")
-	await process_frame
-	await process_frame
+	await _wait(0.5)
 	await _save_shot(out_dir, "02-shop")
 	main.call("_show_collection")
-	await process_frame
-	await process_frame
+	await _wait(0.5)
 	await _save_shot(out_dir, "03-collection")
 	main.call("_show_settings")
-	await process_frame
-	await process_frame
+	await _wait(0.5)
 	await _save_shot(out_dir, "04-settings")
+	main.call("_show_howto", false)
+	await _wait(0.5)
+	await _save_shot(out_dir, "04b-howto")
 	main.call("_begin_run")
 	var world: Node = main.get("world")
 	_advance(world, 300)
@@ -99,15 +103,13 @@ func _run() -> void:
 	await process_frame
 	await _save_shot(out_dir, "10-delivery-throw")
 	main.call("_pause_game")
-	await process_frame
-	await process_frame
+	await _wait(0.5)
 	await _save_shot(out_dir, "11-pause")
 	main.call("_resume_game")
 	world.call("set_player_lane_for_test", 0)
 	world.call("debug_spawn_obstacle", 0, 0, 1.0)
 	_advance(world, 80)
-	await process_frame
-	await process_frame
+	await _wait(1.5)
 	await _save_shot(out_dir, "12-gameover")
 	print("matrix done -> ", out_dir)
 	quit(0)
