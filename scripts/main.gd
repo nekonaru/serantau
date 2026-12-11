@@ -44,6 +44,16 @@ var _run_recorded: bool = true
 var hud_top_panel: PanelContainer
 var panel_margins: Array[MarginContainer] = []
 var _hud_text_cache: Dictionary = {}
+var _last_music_variant: int = -1
+var setting_motion: CheckBox
+var music_volume_slider: HSlider
+var sfx_volume_slider: HSlider
+var shop_preview: CourierPreview
+var shop_equipped_label: Label
+var _last_run_stats: Dictionary = {}
+var _gameover_elapsed: float = 0.0
+var _gameover_new_record: bool = false
+var _gameover_done: bool = true
 var menu_play_button: Button
 var menu_logo_rect: TextureRect
 var menu_wallet_chip: PanelContainer
@@ -71,6 +81,7 @@ func _ready() -> void:
 	_refresh_settings_controls()
 	_apply_cosmetics()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
+	world.set_reduce_motion(SaveData.setting_enabled("reduce_motion"))
 	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
 	get_tree().root.size_changed.connect(_apply_safe_area)
 	call_deferred("_apply_safe_area")
@@ -165,6 +176,12 @@ func _process(delta: float) -> void:
 				menu_play_button.pivot_offset = menu_play_button.size * 0.5
 			var pulse: float = 1.0 + 0.025 * sin(_menu_time * 3.4)
 			menu_play_button.scale = Vector2.ONE * _play_scale_base * pulse
+	if screen == Screen.GAMEOVER and not _gameover_done:
+		_gameover_elapsed += delta
+		var countup_progress: float = clampf(_gameover_elapsed / 0.6, 0.0, 1.0)
+		_update_gameover_labels(countup_progress)
+		if countup_progress >= 1.0:
+			_gameover_done = true
 	_update_popups(delta)
 	if world == null:
 		return
@@ -288,8 +305,22 @@ func _build_hud() -> void:
 	money_label = _make_label("Rp0", 23, Color(0.55, 0.38, 0.10, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
 	packages_label = _make_label("Paket 0/10", 23, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT)
 	top_vbox.add_child(distance_label)
-	top_vbox.add_child(money_label)
-	top_vbox.add_child(packages_label)
+	var money_row := HBoxContainer.new()
+	money_row.add_theme_constant_override("separation", 8)
+	money_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var coin_icon := MenuIcon.new("coin", GameConfig.COL_GOLD, GameConfig.COL_CREAM)
+	coin_icon.custom_minimum_size = Vector2(26.0, 26.0)
+	money_row.add_child(coin_icon)
+	money_row.add_child(money_label)
+	top_vbox.add_child(money_row)
+	var package_row := HBoxContainer.new()
+	package_row.add_theme_constant_override("separation", 8)
+	package_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box_icon := MenuIcon.new("box", GameConfig.COL_BROWN, GameConfig.COL_BROWN_DARK)
+	box_icon.custom_minimum_size = Vector2(26.0, 26.0)
+	package_row.add_child(box_icon)
+	package_row.add_child(packages_label)
+	top_vbox.add_child(package_row)
 
 	map_label = _make_label("", 20, GameConfig.COL_CREAM)
 	map_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -385,6 +416,13 @@ class MenuIcon:
 					c + Vector2(r * 0.85, 0.0),
 					c + Vector2(-r * 0.62, r * 0.78),
 				]), icon_color)
+			"coin":
+				draw_circle(c, r, icon_color)
+				draw_circle(c, r * 0.55, bg_color)
+			"box":
+				draw_rect(Rect2(c.x - r * 0.8, c.y - r * 0.62, r * 1.6, r * 1.24), icon_color)
+				draw_line(c + Vector2(0.0, -r * 0.62), c + Vector2(0.0, r * 0.62), bg_color, 2.5)
+				draw_line(c + Vector2(-r * 0.8, -r * 0.1), c + Vector2(r * 0.8, -r * 0.1), bg_color, 2.5)
 			"shop":
 				draw_arc(c + Vector2(0.0, -r * 0.25), r * 0.42, PI, TAU, 16, icon_color, 2.5)
 				draw_rect(Rect2(c.x - r * 0.8, c.y - r * 0.3, r * 1.6, r * 1.25), icon_color)
@@ -671,6 +709,72 @@ func _build_gameover() -> void:
 	vbox.add_child(menu_button)
 
 
+class CourierPreview:
+	extends Control
+
+	var uniform_color: Color = Color(0.071, 0.200, 0.231, 1.0)
+	var uniform_accent: Color = Color(0.722, 0.537, 0.231, 1.0)
+	var bag_color: Color = Color(0.720, 0.530, 0.320, 1.0)
+	var bag_accent: Color = Color(0.976, 0.953, 0.902, 1.0)
+	var cap_color: Color = Color(0.722, 0.537, 0.231, 1.0)
+	var cap_accent: Color = Color(0.071, 0.200, 0.231, 1.0)
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(120.0, 110.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var s: float = size.x / 120.0
+		var c: Vector2 = size * 0.5
+		var skin: Color = Color(0.91, 0.71, 0.55, 1.0)
+		draw_line(c + Vector2(-24.0 * s, 0.0), c + Vector2(-33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
+		draw_line(c + Vector2(24.0 * s, 0.0), c + Vector2(33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
+		draw_rect(Rect2(c.x - 26.0 * s, c.y - 6.0 * s, 52.0 * s, 48.0 * s), uniform_color)
+		draw_line(c + Vector2(-24.0 * s, -2.0 * s), c + Vector2(24.0 * s, -2.0 * s), uniform_accent, 5.0 * s)
+		draw_rect(Rect2(c.x - 16.0 * s, c.y + 10.0 * s, 32.0 * s, 30.0 * s), bag_color)
+		draw_line(c + Vector2(-16.0 * s, c.y + 20.0 * s), c + Vector2(16.0 * s, c.y + 20.0 * s), bag_accent, 3.5 * s)
+		draw_circle(c + Vector2(0.0, -24.0 * s), 15.0 * s, skin)
+		draw_colored_polygon(PackedVector2Array([
+			c + Vector2(-16.0 * s, -30.0 * s),
+			c + Vector2(16.0 * s, -30.0 * s),
+			c + Vector2(9.0 * s, -42.0 * s),
+			c + Vector2(-9.0 * s, -42.0 * s),
+		]), cap_color)
+		draw_line(c + Vector2(-17.0 * s, -29.0 * s), c + Vector2(17.0 * s, -29.0 * s), cap_accent, 4.0 * s)
+
+
+class FoodIcon:
+	extends Control
+
+	var kind: String = ""
+	var dim: bool = false
+
+	func _init(p_kind: String, p_dim: bool) -> void:
+		kind = p_kind
+		dim = p_dim
+		custom_minimum_size = Vector2(0.0, 54.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c: Vector2 = size * 0.5
+		var u: float = minf(size.x, size.y)
+		if kind == "jakarta":
+			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
+			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
+			var egg_color: Color = Color(0.80, 0.80, 0.80, 1.0) if dim else Color(0.98, 0.96, 0.90, 1.0)
+			draw_circle(c, u * 0.40, pan_color)
+			draw_circle(c, u * 0.31, top_color)
+			draw_circle(c + Vector2(-u * 0.08, -u * 0.05), u * 0.17, egg_color)
+			draw_circle(c + Vector2(-u * 0.08, -u * 0.05), u * 0.08, Color(0.95, 0.75, 0.25, 1.0) if not dim else egg_color)
+		else:
+			for i: int in 3:
+				var chip_color: Color = Color(0.62, 0.60, 0.55, 1.0) if dim else Color(0.85 - float(i) * 0.07, 0.62 - float(i) * 0.05, 0.35, 1.0)
+				var center: Vector2 = c + Vector2(float(i - 1) * u * 0.10, float(i - 1) * u * 0.13)
+				draw_set_transform(center, 0.0, Vector2(u * 0.30, u * 0.13))
+				draw_circle(Vector2.ZERO, 1.0, chip_color)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _add_gold_rule(vbox: VBoxContainer) -> void:
 	var rule := ColorRect.new()
 	rule.custom_minimum_size = Vector2(0.0, 6.0)
@@ -689,6 +793,17 @@ func _build_shop() -> void:
 	shop_wallet_label = _make_label("Dompet: Rp0", 24, Color(0.55, 0.38, 0.10, 1.0))
 	vbox.add_child(shop_wallet_label)
 	vbox.add_child(_make_label("Kosmetik saja. Tidak ada efek permainan.", 19, GameConfig.COL_TEAL_DARK))
+	var preview_card := PanelContainer.new()
+	preview_card.add_theme_stylebox_override("panel", _style(Color(1.0, 0.99, 0.96, 1.0), 14, GameConfig.COL_GOLD, 2))
+	var preview_hbox := HBoxContainer.new()
+	preview_hbox.add_theme_constant_override("separation", 14)
+	preview_card.add_child(preview_hbox)
+	shop_preview = CourierPreview.new()
+	preview_hbox.add_child(shop_preview)
+	shop_equipped_label = _make_label("", 21, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT)
+	shop_equipped_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	preview_hbox.add_child(shop_equipped_label)
+	vbox.add_child(preview_card)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -732,6 +847,30 @@ func _build_collection() -> void:
 	vbox.add_child(back_button)
 
 
+func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HSlider:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var caption: Label = _make_label(label_text, 22, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT)
+	caption.custom_minimum_size = Vector2(170.0, 48.0)
+	row.add_child(caption)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.value = SaveData.setting_float(key, 0.8) * 100.0
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.custom_minimum_size = Vector2(0.0, 48.0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(func(value: float) -> void:
+		SaveData.set_setting_float(key, value / 100.0)
+		SoundBank.apply_volumes()
+	)
+	row.add_child(slider)
+	vbox.add_child(row)
+	return slider
+
+
 func _build_settings() -> void:
 	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
 	panels["settings"] = panel
@@ -743,11 +882,14 @@ func _build_settings() -> void:
 	setting_sfx = _make_check("Efek suara", "sfx")
 	setting_vibration = _make_check("Getaran", "vibration")
 	setting_flash = _make_check("Kurangi kilat petir", "reduce_flash")
-	# reduce_flash default is off in save data; checkbox logic uses inverted default handling below.
+	setting_motion = _make_check("Kurangi gerakan", "reduce_motion")
 	vbox.add_child(setting_music)
 	vbox.add_child(setting_sfx)
 	vbox.add_child(setting_vibration)
 	vbox.add_child(setting_flash)
+	vbox.add_child(setting_motion)
+	music_volume_slider = _add_volume_row(vbox, "Volume musik", "music_volume")
+	sfx_volume_slider = _add_volume_row(vbox, "Volume efek", "sfx_volume")
 	reset_button = _make_button("Hapus Semua Data")
 	reset_button.add_theme_stylebox_override("normal", _style(GameConfig.COL_RED.darkened(0.10), 16, GameConfig.COL_TEAL_DARK, 2))
 	reset_button.pressed.connect(_on_reset_pressed)
@@ -809,12 +951,21 @@ func _build_howto() -> void:
 func _show_only(panel_name: String) -> void:
 	for key_v: Variant in panels.keys():
 		var key: String = String(key_v)
-		(panels[key] as Control).visible = key == panel_name
+		var panel: Control = panels[key] as Control
+		panel.visible = key == panel_name
+		if panel.visible:
+			if SaveData.setting_enabled("reduce_motion"):
+				panel.modulate.a = 1.0
+			else:
+				panel.modulate.a = 0.0
+				var tw: Tween = create_tween()
+				tw.tween_property(panel, "modulate:a", 1.0, 0.18)
 
 
 func _show_menu() -> void:
 	screen = Screen.MENU
 	SoundBank.set_music_suspended(false)
+	SoundBank.apply_volumes()
 	world.set_idle_mode()
 	hud_root.visible = false
 	_show_only("menu")
@@ -979,6 +1130,10 @@ func _refresh_hud() -> void:
 		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
 	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
 	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
+	var variant_index: int = int(hud.get("time_index", 0))
+	if variant_index != _last_music_variant:
+		_last_music_variant = variant_index
+		SoundBank.set_music_variant(variant_index)
 	var bits: Array[String] = []
 	if bool(hud.get("shield", false)):
 		bits.append("Jas Hujan aktif")
@@ -1004,6 +1159,21 @@ func _refresh_hud() -> void:
 
 func _refresh_shop() -> void:
 	shop_wallet_label.text = "Dompet: " + GameConfig.format_rupiah(SaveData.get_wallet())
+	if shop_preview != null:
+		var preview_uniform: Dictionary = GameConfig.shop_item(SaveData.equipped_id("uniform"))
+		var preview_bag: Dictionary = GameConfig.shop_item(SaveData.equipped_id("bag"))
+		var preview_cap: Dictionary = GameConfig.shop_item(SaveData.equipped_id("cap"))
+		if not preview_uniform.is_empty():
+			shop_preview.uniform_color = preview_uniform.get("color_a", GameConfig.COL_TEAL) as Color
+			shop_preview.uniform_accent = preview_uniform.get("color_b", GameConfig.COL_GOLD) as Color
+		if not preview_bag.is_empty():
+			shop_preview.bag_color = preview_bag.get("color_a", GameConfig.COL_BROWN) as Color
+			shop_preview.bag_accent = preview_bag.get("color_b", GameConfig.COL_CREAM) as Color
+		if not preview_cap.is_empty():
+			shop_preview.cap_color = preview_cap.get("color_a", GameConfig.COL_GOLD) as Color
+			shop_preview.cap_accent = preview_cap.get("color_b", GameConfig.COL_TEAL_DARK) as Color
+		shop_preview.queue_redraw()
+		shop_equipped_label.text = "Seragam: " + String(preview_uniform.get("name", "-")) + "\nTas: " + String(preview_bag.get("name", "-")) + "\nTopi: " + String(preview_cap.get("name", "-"))
 	for child: Node in shop_list.get_children():
 		shop_list.remove_child(child)
 		child.queue_free()
@@ -1078,10 +1248,8 @@ func _refresh_collection() -> void:
 		var vbox := VBoxContainer.new()
 		vbox.add_theme_constant_override("separation", 6)
 		card.add_child(vbox)
-		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(0.0, 54.0)
-		swatch.color = (map.get("special_color", GameConfig.COL_BROWN) as Color) if owned else Color(0.55, 0.60, 0.62, 1.0)
-		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var swatch: FoodIcon = FoodIcon.new(String(map.get("id", "")), not owned)
+		swatch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vbox.add_child(swatch)
 		vbox.add_child(_make_label(String(map.get("special_name", "")) if owned else "Belum ditemukan", 23, GameConfig.COL_TEAL_DARK))
 		vbox.add_child(_make_label(String(map.get("name", "")), 19, Color(0.30, 0.42, 0.44, 1.0)))
@@ -1095,6 +1263,9 @@ func _refresh_settings_controls() -> void:
 	setting_sfx.set_pressed_no_signal(SaveData.setting_enabled("sfx"))
 	setting_vibration.set_pressed_no_signal(SaveData.setting_enabled("vibration"))
 	setting_flash.set_pressed_no_signal(SaveData.setting_enabled("reduce_flash"))
+	setting_motion.set_pressed_no_signal(SaveData.setting_enabled("reduce_motion"))
+	music_volume_slider.set_value_no_signal(SaveData.setting_float("music_volume", 0.8) * 100.0)
+	sfx_volume_slider.set_value_no_signal(SaveData.setting_float("sfx_volume", 1.0) * 100.0)
 	reset_armed = false
 	reset_button.text = "Hapus Semua Data"
 
@@ -1106,6 +1277,8 @@ func _on_setting_toggled(enabled: bool, key: String) -> void:
 		SoundBank.set_music_enabled(enabled)
 	elif key == "reduce_flash":
 		world.set_reduce_flash(enabled)
+	elif key == "reduce_motion":
+		world.set_reduce_motion(enabled)
 
 
 func _on_reset_pressed() -> void:
@@ -1116,7 +1289,9 @@ func _on_reset_pressed() -> void:
 		return
 	SaveData.reset_all()
 	SoundBank.set_music_enabled(SaveData.setting_enabled("music"))
+	SoundBank.apply_volumes()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
+	world.set_reduce_motion(SaveData.setting_enabled("reduce_motion"))
 	_apply_cosmetics()
 	_refresh_settings_controls()
 	_refresh_menu_labels()
@@ -1129,7 +1304,10 @@ func _apply_cosmetics() -> void:
 	var uniform_color: Color = (uniform_item.get("color_a", GameConfig.COL_TEAL) as Color) if not uniform_item.is_empty() else GameConfig.COL_TEAL
 	var bag_color: Color = (bag_item.get("color_a", GameConfig.COL_BROWN) as Color) if not bag_item.is_empty() else GameConfig.COL_BROWN
 	var cap_color: Color = (cap_item.get("color_a", GameConfig.COL_GOLD) as Color) if not cap_item.is_empty() else GameConfig.COL_GOLD
-	world.set_cosmetics(uniform_color, bag_color, cap_color)
+	var uniform_accent: Color = (uniform_item.get("color_b", GameConfig.COL_GOLD) as Color) if not uniform_item.is_empty() else GameConfig.COL_GOLD
+	var bag_accent: Color = (bag_item.get("color_b", GameConfig.COL_CREAM) as Color) if not bag_item.is_empty() else GameConfig.COL_CREAM
+	var cap_accent: Color = (cap_item.get("color_b", GameConfig.COL_TEAL_DARK) as Color) if not cap_item.is_empty() else GameConfig.COL_TEAL_DARK
+	world.set_cosmetics(uniform_color, bag_color, cap_color, uniform_accent, bag_accent, cap_accent)
 
 
 func _on_delivery_made(amount: int, _package_count: int) -> void:
@@ -1159,9 +1337,21 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("slide")
 		"pickup":
 			SoundBank.play("pickup")
-		"powerup":
-			SoundBank.play("powerup")
+		"powerup_ojek":
+			SoundBank.play("powerup_ojek")
 			_vibrate(35)
+		"powerup_shield":
+			SoundBank.play("powerup_shield")
+			_vibrate(35)
+		"powerup_magnet":
+			SoundBank.play("powerup_magnet")
+			_vibrate(35)
+		"step":
+			SoundBank.play("step")
+		"whoosh":
+			SoundBank.play("whoosh")
+		"throw":
+			SoundBank.play("whoosh")
 		"shield":
 			SoundBank.play("shield")
 			_vibrate(90)
@@ -1170,16 +1360,31 @@ func _on_world_feedback(kind: String) -> void:
 			_vibrate(160)
 
 
+func _update_gameover_labels(progress: float) -> void:
+	var eased: float = 1.0 - pow(1.0 - clampf(progress, 0.0, 1.0), 3.0)
+	var dist: int = int(round(float(int(_last_run_stats.get("distance", 0))) * eased))
+	var money: int = int(round(float(int(_last_run_stats.get("money_run", 0))) * eased))
+	var score_now: int = int(round(float(int(_last_run_stats.get("score", 0))) * eased))
+	gameover_stats_label.text = "Jarak " + str(dist) + " m\nUang lari " + GameConfig.format_rupiah(money) + "\nPaket terantar " + str(int(_last_run_stats.get("deliveries", 0))) + " kali (" + str(int(_last_run_stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(score_now)
+	var best_text: String = ("Rekor baru " if _gameover_new_record else "Rekor ") + str(int(SaveData.data.get("best_score", 0)))
+	gameover_best_label.text = best_text + "  •  Dompet " + GameConfig.format_rupiah(SaveData.get_wallet())
+
+
 func _on_run_finished(stats: Dictionary) -> void:
 	var score: int = int(stats.get("score", 0))
 	var distance: int = int(stats.get("distance", 0))
+	var previous_best: int = int(SaveData.data.get("best_score", 0))
+	_gameover_new_record = score > previous_best
+	_last_run_stats = stats
+	_gameover_elapsed = 0.0
+	_gameover_done = false
 	_record_run_stats(stats)
+	SoundBank.fade_music(0.35, 0.8)
 	SoundBank.play("gameover")
 	screen = Screen.GAMEOVER
 	hud_root.visible = true
 	_show_only("gameover")
-	gameover_stats_label.text = "Jarak " + str(distance) + " m\nUang lari " + GameConfig.format_rupiah(int(stats.get("money_run", 0))) + "\nPaket terantar " + str(int(stats.get("deliveries", 0))) + " kali (" + str(int(stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(score)
-	gameover_best_label.text = "Rekor " + str(int(SaveData.data.get("best_score", 0))) + "  •  Dompet " + GameConfig.format_rupiah(SaveData.get_wallet())
+	_update_gameover_labels(0.0)
 	_refresh_hud()
 
 

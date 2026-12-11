@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.1.0
+
+Serantau v1.1.0 adalah poles mendalam atas rasa bermain, dunia, antarmuka, dan audio, tetap dengan fitur yang sama.
+
+## Fitur baru
+
+- **Kontrol volume.** Musik dan efek kini punya slider sendiri di Pengaturan, ditambah toggle kurangi gerakan untuk guncangan layar, garis kecepatan, dan transisi panel.
+
+## Peningkatan
+
+- **Pola rintangan lebih kaya.** Setiap tier jarak punya lebih banyak pola terperiksa, tiga pola panduan mengajarkan lompat, meluncur, dan pindah jalur di awal setiap lari, dan kepadatan pola kini mengikuti kurva jarak.
+- **Banner lebih jelas.** Peringatan cuaca mengalahkan pengumuman map dan waktu lewat antrean prioritas kecil, sehingga pesan penting tidak pernah tertimpa.
+- **Karakter lebih hidup.** Anggota badan dua segmen, badan bergoyang dan condong mengikuti kecepatan, miring saat pindah jalur, squash dan stretch, pose meluncur yang bercampur halus, tumpukan paket yang elastis, lompatan perayaan saat pengantaran, dan warna aksen item toko yang dipakai di seragam, tas, dan topi.
+- **Dunia yang hidup.** Warna langit dan matahari atau bulan kini bertransisi halus antar fase waktu, malam mendapat bintang dan jendela Jakarta yang menyala, Bukittinggi mendapat terasering, hujan membawa genangan dan cipratan, dan badai meniupkan daun melintasi jalan.
+- **Antarmuka yang dipoles.** Panel muncul dengan fade, baris HUD mendapat ikon koin dan paket, toko mempratinjau pakaian terpasang pada patung kurir, kartu koleksi menggambar makanan daerahnya, dan layar selesai menghitung naik statistiknya dengan selebrasi rekor baru.
+- **Audio yang bermotivasi.** Empat aransemen musik mengikuti waktu dalam sehari, langkah kaki mengikuti irama lari, lemparan dan nyaris tabrakan berbunyi whoosh, dan setiap power-up punya motif sendiri.
+
 ## v1.0.3
 
 Serantau v1.0.3 adalah perombakan visual dan animasi atas gameplay yang sudah ada.

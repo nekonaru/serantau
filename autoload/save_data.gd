@@ -33,6 +33,9 @@ func default_data() -> Dictionary:
 			"sfx": true,
 			"vibration": true,
 			"reduce_flash": false,
+			"reduce_motion": false,
+			"music_volume": 0.8,
+			"sfx_volume": 1.0,
 		},
 		"first_run_done": false,
 	}
@@ -141,11 +144,20 @@ func _restore_starters_and_validate_nested() -> void:
 		"sfx": true,
 		"vibration": true,
 		"reduce_flash": false,
+		"reduce_motion": false,
 	}
 	for setting_key_v: Variant in setting_defaults.keys():
 		var setting_key: String = String(setting_key_v)
 		if typeof(settings.get(setting_key, null)) != TYPE_BOOL:
 			settings[setting_key] = bool(setting_defaults[setting_key])
+	var float_defaults: Dictionary = {"music_volume": 0.8, "sfx_volume": 1.0}
+	for float_key_v: Variant in float_defaults.keys():
+		var float_key: String = String(float_key_v)
+		var float_value: Variant = settings.get(float_key, null)
+		if typeof(float_value) == TYPE_FLOAT or typeof(float_value) == TYPE_INT:
+			settings[float_key] = clampf(float(float_value), 0.0, 1.0)
+		else:
+			settings[float_key] = float(float_defaults[float_key])
 	data["settings"] = settings
 
 
@@ -245,12 +257,31 @@ func unlock_food(food_id: String) -> bool:
 
 func setting_enabled(key: String) -> bool:
 	var settings: Dictionary = data.get("settings", {}) as Dictionary
-	return bool(settings.get(key, true))
+	var value: Variant = settings.get(key, null)
+	if typeof(value) == TYPE_BOOL:
+		return value as bool
+	return key == "music" or key == "sfx" or key == "vibration"
 
 
 func set_setting(key: String, enabled: bool) -> void:
 	var settings: Dictionary = data.get("settings", {}) as Dictionary
 	settings[key] = enabled
+	data["settings"] = settings
+	save_data()
+	data_changed.emit()
+
+
+func setting_float(key: String, default_value: float) -> float:
+	var settings: Dictionary = data.get("settings", {}) as Dictionary
+	var value: Variant = settings.get(key, null)
+	if typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT:
+		return clampf(float(value), 0.0, 1.0)
+	return default_value
+
+
+func set_setting_float(key: String, value: float) -> void:
+	var settings: Dictionary = data.get("settings", {}) as Dictionary
+	settings[key] = clampf(value, 0.0, 1.0)
 	data["settings"] = settings
 	save_data()
 	data_changed.emit()

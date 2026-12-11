@@ -1,0 +1,113 @@
+# Dev-only QA harness. Not shipped in release builds (tools/* is excluded
+# from export presets). Run with:
+#   godot --path . --script res://tools/capture_matrix.gd -- <output-dir>
+# The output directory defaults to user://matrix_qa/.
+extends SceneTree
+
+
+func _initialize() -> void:
+	await _run()
+
+
+func _output_dir() -> String:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var raw_path: String = args[0] if args.size() > 0 else "user://matrix_qa/"
+	var absolute: String = ProjectSettings.globalize_path(raw_path)
+	DirAccess.make_dir_recursive_absolute(absolute)
+	return absolute
+
+
+func _save_shot(out_dir: String, name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image: Image = root.get_texture().get_image()
+	if image != null:
+		var path: String = out_dir + "/" + name + ".png"
+		image.save_png(path)
+		print("saved ", path)
+
+
+func _advance(world: Node, steps: int) -> void:
+	for i: int in steps:
+		world.call("advance_simulation", 1.0 / 60.0)
+
+
+func _run() -> void:
+	var out_dir: String = _output_dir()
+	var scene: PackedScene = load("res://scenes/main.tscn") as PackedScene
+	var main: Node = scene.instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "01-menu")
+	main.call("_show_shop")
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "02-shop")
+	main.call("_show_collection")
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "03-collection")
+	main.call("_show_settings")
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "04-settings")
+	main.call("_begin_run")
+	var world: Node = main.get("world")
+	_advance(world, 300)
+	world.call("debug_spawn_obstacle", 0, -1, 18.0)
+	world.call("debug_spawn_obstacle", 1, 1, 26.0)
+	world.call("debug_spawn_obstacle", 2, 0, 38.0)
+	world.call("debug_spawn_house", -1, 34.0)
+	for i: int in 20:
+		world.call("advance_simulation", 1.0 / 60.0)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "05-gameplay-morning-clear")
+	world.set("current_map_index", 1)
+	world.set("current_time_index", 2)
+	world.set("current_weather_index", 1)
+	world.set("run_clock", 120.0)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "06-gameplay-evening-rain")
+	world.set("current_time_index", 3)
+	world.set("current_weather_index", 2)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "07-gameplay-night-storm")
+	world.set("current_time_index", 1)
+	world.set("current_weather_index", 0)
+	world.call("try_jump")
+	_advance(world, 14)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "08-pose-jump")
+	_advance(world, 60)
+	world.call("try_slide")
+	_advance(world, 16)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "09-pose-slide")
+	_advance(world, 60)
+	world.call("add_packages_for_test", 5)
+	world.call("debug_spawn_house", -1, 30.0)
+	world.call("set_player_lane_for_test", -1)
+	world.call("_try_deliver", -1)
+	_advance(world, 10)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "10-delivery-throw")
+	main.call("_pause_game")
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "11-pause")
+	main.call("_resume_game")
+	world.call("set_player_lane_for_test", 0)
+	world.call("debug_spawn_obstacle", 0, 0, 1.0)
+	_advance(world, 80)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "12-gameover")
+	print("matrix done -> ", out_dir)
+	quit(0)

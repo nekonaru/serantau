@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.1.0
+
+Serantau v1.1.0 is a deep polish pass over gameplay feel, world, interface, and audio, still with the same feature set.
+
+## New features
+
+- **Volume controls.** Music and effects now have their own sliders in Settings, plus a reduce motion toggle for screen shake, streaks, and panel transitions.
+
+## Improvements
+
+- **Richer obstacle patterns.** Each distance tier has more checked patterns, three guided patterns teach jump, slide, and lane changes at the start of every run, and pattern density now follows a distance curve.
+- **Clearer banners.** Weather warnings outrank map and time announcements through a small priority queue, so important messages are never overwritten.
+- **Livelier character.** Two-segment limbs, body bob and speed lean, lane-change banking, squash and stretch, blended slide poses, a springy package stack, a celebration hop on delivery, and shop accent colors worn on the uniform, bag, and cap.
+- **Living world.** Sky colors and the sun or moon now blend smoothly across time phases, nights gain stars and lit Jakarta windows, Bukittinggi gains rice terraces, rain brings puddles and splashes, and storms blow leaves across the road.
+- **Polished interface.** Panels fade in, HUD rows gain coin and package icons, the shop previews the equipped outfit on a courier bust, collection cards draw the regional foods, and the game over screen counts up its statistics with a new record celebration.
+- **Motivated audio.** Four music arrangements follow the time of day, footsteps follow the stride, throws and near misses whoosh, and each power-up has its own motif.
+
 ## v1.0.3
 
 Serantau v1.0.3 is a visual and animation overhaul of the existing gameplay.
