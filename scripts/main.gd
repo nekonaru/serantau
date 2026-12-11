@@ -45,6 +45,7 @@ var setting_vibration: CheckBox
 var setting_flash: CheckBox
 var reset_button: Button
 
+var _reset_disarm_left: float = 0.0
 var howto_start_button: Button
 var howto_back_button: Button
 var _run_recorded: bool = true
@@ -186,6 +187,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if reset_armed and _reset_disarm_left > 0.0:
+		_reset_disarm_left -= delta
+		if _reset_disarm_left <= 0.0:
+			reset_armed = false
+			reset_button.text = "Hapus Semua Data"
 	if screen == Screen.MENU:
 		_menu_time += delta
 		if menu_play_button != null and menu_play_button.size.x > 0.0:
@@ -1383,6 +1389,7 @@ func _refresh_settings_controls() -> void:
 	music_volume_slider.set_value_no_signal(SaveData.setting_float("music_volume", 0.8) * 100.0)
 	sfx_volume_slider.set_value_no_signal(SaveData.setting_float("sfx_volume", 1.0) * 100.0)
 	reset_armed = false
+	_reset_disarm_left = 0.0
 	reset_button.text = "Hapus Semua Data"
 
 
@@ -1401,6 +1408,7 @@ func _on_reset_pressed() -> void:
 	_click("back")
 	if not reset_armed:
 		reset_armed = true
+		_reset_disarm_left = 4.0
 		reset_button.text = "Tekan lagi untuk menghapus"
 		return
 	SaveData.reset_all()
@@ -1464,6 +1472,8 @@ func _on_world_feedback(kind: String) -> void:
 			_vibrate(35)
 		"step":
 			SoundBank.play("step_bukittinggi" if world.current_map_index == 0 else "step_jakarta")
+		"land":
+			SoundBank.play("land")
 		"whoosh":
 			SoundBank.play("whoosh")
 		"throw":

@@ -54,6 +54,7 @@ func build_streams() -> void:
 	streams["step"] = _noise_stream(0.06, 0.12, 520.0)
 	streams["step_bukittinggi"] = _noise_stream(0.07, 0.10, 380.0)
 	streams["step_jakarta"] = _noise_stream(0.07, 0.13, 850.0)
+	streams["land"] = _noise_stream(0.09, 0.16, 300.0)
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)
 	streams["crash"] = _noise_stream(0.35, 0.50, 320.0)
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
