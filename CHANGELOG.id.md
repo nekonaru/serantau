@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.3.0
+
+Serantau v1.3.0 adalah pass penyempurnaan atas keterbacaan dan konsistensi, ditambah tooling build yang diperbarui. Gameplay tidak berubah.
+
+## Peningkatan
+
+- **Pengaturan yang terbaca.** Opsi yang tercentang kini memakai warna teks gelap yang sama dengan yang belum tercentang. Label musik, efek suara, dan getaran sebelumnya memudar ke hampir putih saat toggle-nya aktif.
+- **Panel yang terpusat.** Konten Pengaturan dan Cara Bermain kini berada di tengah layar, tidak lagi menyisakan separuh bawah yang kosong.
+- **Loudness sample yang rata.** Kedelapan sample Kenney kini disamakan RMS-nya dengan batas peak, sehingga jingle pengantaran dan pembukaan tidak lagi terdengar lebih keras daripada sweep power-up.
+
+## Perbaikan bug
+
+- **Label pengaturan tak terlihat.** Warna font untuk keadaan tercentang belum diatur, sehingga tiga toggle yang default-nya aktif hampir tak terbaca di panel krem.
+
 ## v1.2.0
 
 Serantau v1.2.0 meningkatkan tipografi antarmuka dan efek suara inti dengan aset bebas berlisensi. Gameplay tidak berubah.

@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.3.0
+
+Serantau v1.3.0 is a perfection pass over readability and consistency, plus updated build tooling. Gameplay is unchanged.
+
+## Improvements
+
+- **Readable settings.** Checked options now keep the same dark text color as unchecked ones. Music, sound effects, and vibration labels previously faded to near-white when their toggle was on.
+- **Centered panels.** Settings and how-to-play content now sit in the center of the screen instead of leaving the lower half empty.
+- **Even sample loudness.** The eight Kenney samples are now RMS-matched with a peak ceiling, so the delivery and unlock jingles no longer hit harder than the power-up sweeps.
+
+## Bug fixes
+
+- **Invisible settings labels.** The checked-state font color was missing, so the three default-on toggles were almost unreadable on the cream panel.
+
 ## v1.2.0
 
 Serantau v1.2.0 upgrades the interface typeface and core sound effects with free licensed assets. Gameplay is unchanged.
