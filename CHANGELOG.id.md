@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.9.0
+
+Serantau v1.9.0 membuat magnet paket terlihat menarik paket ke tanganmu dan memvariasikan pohon pinggir jalan. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Paket magnet yang terbang.** Paket dari jalur lain kini membengkok ke arahmu dari jarak 12 m, berkilau saat mendekat, dan terkumpul saat tiba, bukan lagi lenyap di garis koleksi. Jalur paket terbang yang sebelumnya mati di kode dunia kini benar-benar dipakai.
+- **Pohon yang bervariasi.** Setiap pohon pinggir jalan membawa seed sendiri, sehingga tinggi batang, ukuran tajuk, dan shade daun berbeda antar pohon, bukan lagi satu siluet yang berulang.
+
 ## v1.8.0
 
 Serantau v1.8.0 menghaluskan transisi musik dan memberi bunyi sendiri untuk perubahan cuaca dan gerbang map. Aturan gameplay tidak berubah.

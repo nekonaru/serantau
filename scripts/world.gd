@@ -516,6 +516,18 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		if new_z < -4.0:
 			packages.remove_at(i)
 			continue
+		if bool(package.get("flying", false)):
+			if new_z <= 1.1 and state == State.RUNNING:
+				_try_collect_package(package, i)
+				if bool(package.get("taken", false)):
+					packages.remove_at(i)
+					continue
+			packages[i] = package
+			continue
+		if magnet_left > 0.0 and new_z < 12.0 and absf(float(package.get("lane_pos", float(package.get("lane", 0)))) - player_lane_pos) >= 0.52:
+			package["flying"] = true
+			packages[i] = package
+			continue
 		if old_z > 1.1 and new_z <= 1.1 and not bool(package.get("taken", false)) and state == State.RUNNING:
 			_try_collect_package(package, i)
 			if i < packages.size():
@@ -591,7 +603,7 @@ func _spawn_prop() -> void:
 		kind = "shop"
 	elif current_time_index == 0:
 		kind = "kid"
-	props.append({"z": GameConfig.SPAWN_DISTANCE, "side": side, "kind": kind})
+	props.append({"z": GameConfig.SPAWN_DISTANCE, "side": side, "kind": kind, "seed": rng.randf()})
 
 
 func _resolve_house_pattern_conflict(pattern: Array) -> Array:
@@ -896,7 +908,6 @@ func _start_lane_change(target: int) -> void:
 	lane_duration = GameConfig.LANE_CHANGE_HEAVY if package_count >= GameConfig.HEAVY_PACKAGE_COUNT else GameConfig.LANE_CHANGE_NORMAL
 	if current_weather_index == 1:
 		lane_duration *= 1.15
-	feedback.emit("lane")
 
 
 func try_jump() -> void:
@@ -1693,11 +1704,16 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 		"kid":
 			_draw_mini_person(Vector2(x, y), s, Color(0.95, 0.75, 0.45, 1.0), GameConfig.COL_BLUE)
 		_:
-			draw_line(Vector2(x, y), Vector2(x, y - 52.0 * s), _shade(GameConfig.COL_BROWN_DARK), 8.0 * s)
+			var tree_seed: float = float(prop.get("seed", 0.5))
+			var trunk_h: float = (46.0 + tree_seed * 18.0) * s
+			draw_line(Vector2(x, y), Vector2(x, y - trunk_h), _shade(GameConfig.COL_BROWN_DARK), 8.0 * s)
 			var leaf: Color = _shade(GameConfig.COL_GREEN)
-			draw_circle(Vector2(x, y - 78.0 * s), 34.0 * s, leaf)
-			draw_circle(Vector2(x - 24.0 * s, y - 58.0 * s), 24.0 * s, leaf.darkened(0.12))
-			draw_circle(Vector2(x + 24.0 * s, y - 58.0 * s), 24.0 * s, leaf.darkened(0.06))
+			leaf = leaf.lightened((tree_seed - 0.5) * 0.22) if tree_seed >= 0.5 else leaf.darkened((0.5 - tree_seed) * 0.22)
+			var canopy_r: float = (28.0 + tree_seed * 14.0) * s
+			var canopy_y: float = y - trunk_h - canopy_r * 0.55
+			draw_circle(Vector2(x, canopy_y), canopy_r, leaf)
+			draw_circle(Vector2(x - canopy_r * 0.72, canopy_y + canopy_r * 0.34), canopy_r * 0.68, leaf.darkened(0.12))
+			draw_circle(Vector2(x + canopy_r * 0.72, canopy_y + canopy_r * 0.34), canopy_r * 0.68, leaf.darkened(0.06))
 
 
 func _draw_mini_person(pos: Vector2, s: float, skin: Color, shirt: Color) -> void:

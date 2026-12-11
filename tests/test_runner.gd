@@ -35,6 +35,7 @@ func _initialize() -> void:
 		"test_spawn_invariants",
 		"test_powerup_spawn_safety",
 		"test_gate_feedback",
+		"test_magnet_flyby",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -630,5 +631,26 @@ func test_gate_feedback() -> bool:
 	for i: int in 6:
 		world.advance_simulation(1.0 / 60.0)
 	expect(seen.has("gate"), "gate_crossing_plays_gate_feedback")
+	world.queue_free()
+	return true
+
+
+func test_magnet_flyby() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("_collect_powerup", GameWorld.PowerKind.MAGNET)
+	world.packages.append({"z": 14.0, "lane": 1, "lane_pos": 1.0, "special": false, "taken": false, "flying": false})
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	var flying_seen: bool = false
+	for package_v: Variant in world.packages:
+		var package: Dictionary = package_v as Dictionary
+		if bool(package.get("flying", false)):
+			flying_seen = true
+	expect(flying_seen, "magnet_package_bends_into_flight")
+	for i: int in 24:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.package_count, 1, "magnet_flying_package_collected")
 	world.queue_free()
 	return true
