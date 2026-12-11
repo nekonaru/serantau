@@ -75,6 +75,7 @@ var _icon_check_checked: Texture2D
 var _icon_check_unchecked: Texture2D
 var _icon_check_checked_disabled: Texture2D
 var _icon_check_unchecked_disabled: Texture2D
+var _icon_slider_grabber: Texture2D
 
 
 func _ready() -> void:
@@ -909,6 +910,7 @@ func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HS
 	slider.step = 1.0
 	slider.value = SaveData.setting_float(key, 0.8) * 100.0
 	slider.focus_mode = Control.FOCUS_NONE
+	slider.add_theme_icon_override("grabber", _make_grabber_texture())
 	slider.custom_minimum_size = Vector2(0.0, 48.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(func(value: float) -> void:
@@ -1037,6 +1039,29 @@ func _segment_distance(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab: Vector2 = b - a
 	var t: float = clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
 	return p.distance_to(a + ab * t)
+
+
+func _make_grabber_texture() -> Texture2D:
+	if _icon_slider_grabber != null:
+		return _icon_slider_grabber
+	var size: int = 44
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var center := Vector2(float(size - 1) * 0.5, float(size - 1) * 0.5)
+	for y: int in size:
+		for x: int in size:
+			var d: float = Vector2(float(x), float(y)).distance_to(center)
+			var color := Color(0.0, 0.0, 0.0, 0.0)
+			if d <= 20.5:
+				var cover: float = clampf(20.5 - d, 0.0, 1.0)
+				if d <= 12.5:
+					color = Color(GameConfig.COL_CREAM, cover)
+				elif d <= 16.5:
+					color = Color(GameConfig.COL_GOLD, cover)
+				else:
+					color = Color(GameConfig.COL_TEAL_DARK, cover)
+			image.set_pixel(x, y, color)
+	_icon_slider_grabber = ImageTexture.create_from_image(image)
+	return _icon_slider_grabber
 
 
 func _build_howto() -> void:

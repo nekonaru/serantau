@@ -506,6 +506,12 @@ func test_ui_controls() -> bool:
 	expect(body != null and body.get_theme_font("font", "Label") != null and body.get_theme_font("font", "Label").resource_path.ends_with("Baloo2-SemiBold.ttf"), "ui_body_uses_body_font")
 	if body != null:
 		body.free()
+	expect(inst.has_method("_make_grabber_texture"), "ui_grabber_factory_exists")
+	if inst.has_method("_make_grabber_texture"):
+		var grabber: Texture2D = inst.call("_make_grabber_texture") as Texture2D
+		expect(grabber != null, "ui_grabber_texture_created")
+		if grabber != null:
+			expect(grabber.get_width() >= 40 and grabber.get_height() >= 40, "ui_grabber_not_tiny")
 	inst.free()
 	return true
 
