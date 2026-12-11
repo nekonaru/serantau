@@ -1341,6 +1341,13 @@ func _refresh_shop() -> void:
 		swatch.color = item.get("color_a", GameConfig.COL_TEAL) as Color
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hbox.add_child(swatch)
+		var swatch_band := ColorRect.new()
+		swatch_band.color = item.get("color_b", GameConfig.COL_GOLD) as Color
+		swatch_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		swatch_band.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		swatch_band.offset_top = -14.0
+		swatch_band.offset_bottom = 0.0
+		swatch.add_child(swatch_band)
 		var texts := VBoxContainer.new()
 		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hbox.add_child(texts)
