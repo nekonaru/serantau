@@ -45,6 +45,7 @@ var _queued_banner_priority: int = 0
 var _pattern_spawn_count: int = 0
 var _near_miss_cooldown: float = 0.0
 var _weather_fade: float = 0.0
+var _storm_fade: float = 0.0
 var _splash_timer: float = 0.0
 var _crash_elapsed: float = 0.0
 var house_side: int = 0
@@ -419,6 +420,7 @@ func _update_timers(delta: float) -> void:
 		_queued_banner_priority = 0
 	_near_miss_cooldown = maxf(_near_miss_cooldown - delta, 0.0)
 	_weather_fade = move_toward(_weather_fade, 1.0 if current_weather_index > 0 else 0.0, delta * 0.8)
+	_storm_fade = move_toward(_storm_fade, 1.0 if current_weather_index == 2 else 0.0, delta * 0.8)
 	shake_left = maxf(shake_left - delta, 0.0)
 	flash_left = maxf(flash_left - delta, 0.0)
 
@@ -1261,10 +1263,11 @@ func _shade(color: Color) -> Color:
 			result = result.lerp(Color(1.0, 0.55, 0.25, 1.0), 0.22)
 		3:
 			result = Color(result.r * 0.42, result.g * 0.52, result.b * 0.70, result.a)
-	if current_weather_index == 1:
-		result = result.lerp(Color(0.55, 0.62, 0.70, result.a), 0.20)
-	elif current_weather_index == 2:
-		result = Color(result.r * 0.78, result.g * 0.82, result.b * 0.88, result.a)
+	if _weather_fade > 0.001 or _storm_fade > 0.001:
+		var rain_result: Color = result.lerp(Color(0.55, 0.62, 0.70, result.a), 0.20)
+		var storm_result: Color = Color(result.r * 0.78, result.g * 0.82, result.b * 0.88, result.a)
+		var wet_result: Color = rain_result.lerp(storm_result, _storm_fade)
+		result = result.lerp(wet_result, _weather_fade)
 	result.a *= _object_fade
 	return result
 

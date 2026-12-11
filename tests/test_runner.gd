@@ -39,6 +39,7 @@ func _initialize() -> void:
 		"test_airborne_crash",
 		"test_gate_preview_pick",
 		"test_storm_splashes",
+		"test_weather_shade_blend",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -732,5 +733,28 @@ func test_storm_splashes() -> bool:
 	for i: int in 3:
 		world.advance_simulation(1.0 / 60.0)
 	expect(world.particles.size() > 0, "storm_spawns_splash_particles")
+	world.queue_free()
+	return true
+
+
+func test_weather_shade_blend() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_time_index = 1
+	world.current_weather_index = 0
+	world._weather_fade = 0.0
+	var base: Color = Color(0.5, 0.6, 0.7, 1.0)
+	var clear_shade: Color = world.call("_shade", base) as Color
+	world.current_weather_index = 2
+	world._weather_fade = 0.0
+	if world.get("_storm_fade") != null:
+		world.set("_storm_fade", 0.0)
+	var faded_shade: Color = world.call("_shade", base) as Color
+	expect_eq(faded_shade, clear_shade, "weather_shade_starts_clear")
+	world._weather_fade = 1.0
+	if world.get("_storm_fade") != null:
+		world.set("_storm_fade", 1.0)
+	var storm_shade: Color = world.call("_shade", base) as Color
+	expect(absf(storm_shade.r - 0.39) < 0.001 and absf(storm_shade.g - 0.492) < 0.001, "weather_shade_reaches_storm")
 	world.queue_free()
 	return true
