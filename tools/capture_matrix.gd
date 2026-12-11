@@ -72,13 +72,11 @@ func _run() -> void:
 	world.set("current_time_index", 2)
 	world.set("current_weather_index", 1)
 	world.set("run_clock", 120.0)
-	await process_frame
-	await process_frame
+	await _wait(1.4)
 	await _save_shot(out_dir, "06-gameplay-evening-rain")
 	world.set("current_time_index", 3)
 	world.set("current_weather_index", 2)
-	await process_frame
-	await process_frame
+	await _wait(1.4)
 	await _save_shot(out_dir, "07-gameplay-night-storm")
 	world.set("current_time_index", 1)
 	world.set("current_weather_index", 0)
