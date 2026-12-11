@@ -26,6 +26,8 @@ func _initialize() -> void:
 		"test_safe_insets",
 		"test_no_collect_while_crashed",
 		"test_projection_consistency",
+		"test_sky_blend_and_banner_queue",
+		"test_pattern_pools_and_guided_start",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -113,6 +115,12 @@ func test_corrupt_save() -> bool:
 	expect(bool(inst.call("setting_enabled", "music")), "corrupt_save_music_default_true")
 	expect(not bool(inst.call("setting_enabled", "reduce_flash")), "corrupt_save_flash_default_false")
 	expect(not bool(inst.call("has_food", "x")), "corrupt_save_collection_cleaned")
+	var bad_file4: FileAccess = FileAccess.open("user://test_serantau_corrupt.json", FileAccess.WRITE)
+	bad_file4.store_string(JSON.stringify({"version": 1, "settings": {"music_volume": 5.0, "reduce_motion": "yes"}}))
+	bad_file4.close()
+	inst.call("load_data")
+	expect_eq(float(inst.call("setting_float", "music_volume", 0.8)), 1.0, "corrupt_save_volume_clamped")
+	expect(not bool(inst.call("setting_enabled", "reduce_motion")), "corrupt_save_reduce_motion_default")
 	inst.free()
 	return true
 
@@ -354,6 +362,48 @@ func test_projection_consistency() -> bool:
 	return true
 
 
+func test_sky_blend_and_banner_queue() -> bool:
+	var world: GameWorld = _make_world()
+	world.distance_m = 380.0
+	world.current_time_index = 0
+	var colors: Array = world.call("_sky_colors") as Array
+	var top_color: Color = colors[0] as Color
+	expect(top_color != Color(0.65, 0.75, 0.92, 1.0), "sky_blends_toward_next_phase")
+	expect_eq(float(colors[2]), 0.0, "sky_night_factor_zero_in_morning")
+	world.start_run()
+	world.call("_show_banner", "Rendah", 2.0, 2)
+	expect_eq(world.banner_text, "Rendah", "banner_shows_first")
+	world.call("_show_banner", "Tinggi", 1.0, 3)
+	expect_eq(world.banner_text, "Tinggi", "banner_higher_priority_replaces")
+	world.call("_show_banner", "Sedang", 1.0, 1)
+	expect_eq(world.banner_text, "Tinggi", "banner_lower_priority_queued")
+	for i: int in 150:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.banner_text, "Sedang", "banner_queue_promoted_after_expiry")
+	world.queue_free()
+	return true
+
+
+func test_pattern_pools_and_guided_start() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.distance_m = 100.0
+	expect((world.call("_pattern_pool") as Array).size() >= 6, "pattern_pool_early_size")
+	world.distance_m = 300.0
+	expect((world.call("_pattern_pool") as Array).size() >= 8, "pattern_pool_mid_size")
+	world.distance_m = 900.0
+	expect((world.call("_pattern_pool") as Array).size() >= 8, "pattern_pool_late_size")
+	world.start_run()
+	world.call("_spawn_obstacle_pattern")
+	expect(world.obstacles.size() == 1, "guided_first_pattern_single")
+	expect_eq(int(world.obstacles[0].get("lane", 99)), 0, "guided_first_pattern_center")
+	expect_eq(int(world.obstacles[0].get("type", -1)), GameWorld.ObstacleType.LOW, "guided_first_pattern_low")
+	world.call("_spawn_obstacle_pattern")
+	expect_eq(int(world.obstacles[world.obstacles.size() - 1].get("type", -1)), GameWorld.ObstacleType.HIGH, "guided_second_pattern_high")
+	world.queue_free()
+	return true
+
+
 func test_sound_streams() -> bool:
 	var script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
 	var inst: Node = script.new() as Node
@@ -365,5 +415,10 @@ func test_sound_streams() -> bool:
 	expect(music is AudioStreamWAV, "sound_music_is_wav")
 	var music_wav: AudioStreamWAV = music as AudioStreamWAV
 	expect_eq(music_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_music_loop_disabled")
+	expect(streams.has("music_3"), "sound_has_night_variant")
+	expect(streams.has("whoosh"), "sound_has_whoosh")
+	expect(streams.has("step"), "sound_has_step")
+	var night_wav: AudioStreamWAV = streams["music_3"] as AudioStreamWAV
+	expect_eq(night_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_night_loop_disabled")
 	inst.free()
 	return true

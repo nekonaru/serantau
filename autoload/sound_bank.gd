@@ -7,6 +7,7 @@ var streams: Dictionary = {}
 var players: Array[AudioStreamPlayer] = []
 var music_player: AudioStreamPlayer
 var music_started: bool = false
+var _music_fade_tween: Tween
 
 
 func _ready() -> void:
@@ -32,11 +33,19 @@ func build_streams() -> void:
 	streams["pickup"] = _sweep_stream(760.0, 1240.0, 0.10, 0.35)
 	streams["delivery"] = _tone_stream([523.25, 659.25, 783.99, 1046.5], 0.09, 0.38)
 	streams["powerup"] = _tone_stream([392.0, 523.25, 659.25, 783.99], 0.08, 0.36)
+	streams["powerup_ojek"] = _tone_stream([392.0, 523.25, 659.25, 1046.5], 0.07, 0.36)
+	streams["powerup_shield"] = _tone_stream([329.63, 440.0, 587.33], 0.11, 0.36)
+	streams["powerup_magnet"] = _tone_stream([783.99, 659.25, 523.25, 659.25], 0.08, 0.34)
+	streams["whoosh"] = _sweep_stream(950.0, 280.0, 0.16, 0.22)
+	streams["step"] = _noise_stream(0.06, 0.12, 520.0)
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)
 	streams["crash"] = _noise_stream(0.35, 0.50, 320.0)
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
 	streams["unlock"] = _tone_stream([659.25, 783.99, 987.77, 1318.5], 0.09, 0.34)
-	music_player.stream = _music_stream()
+	for variant_index: int in 4:
+		streams["music_" + str(variant_index)] = _music_stream_variant(variant_index)
+	music_player.stream = streams["music_0"] as AudioStream
+	apply_volumes()
 
 
 func play(sound_name: String) -> void:
@@ -44,11 +53,52 @@ func play(sound_name: String) -> void:
 		return
 	if not streams.has(sound_name):
 		return
+	var sfx_volume: float = _setting_float("sfx_volume", 1.0)
 	for player: AudioStreamPlayer in players:
 		if not player.playing:
 			player.stream = streams[sound_name] as AudioStream
+			player.volume_db = linear_to_db(maxf(sfx_volume, 0.001)) if sfx_volume > 0.01 else -80.0
+			player.pitch_scale = randf_range(0.92, 1.08) if sound_name == "step" else 1.0
 			player.play()
 			return
+
+
+func apply_volumes() -> void:
+	if music_player == null:
+		return
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	var music_volume: float = _setting_float("music_volume", 0.8)
+	music_player.volume_db = linear_to_db(maxf(music_volume, 0.001)) if music_volume > 0.01 else -80.0
+
+
+func fade_music(scale_factor: float, duration: float) -> void:
+	if music_player == null:
+		return
+	var music_volume: float = _setting_float("music_volume", 0.8) * scale_factor
+	var target_db: float = linear_to_db(maxf(music_volume, 0.001)) if music_volume > 0.01 else -80.0
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	_music_fade_tween = create_tween()
+	_music_fade_tween.tween_property(music_player, "volume_db", target_db, duration)
+
+
+func set_music_variant(time_index: int) -> void:
+	var key: String = "music_" + str(clampi(time_index, 0, 3))
+	if not streams.has(key) or music_player == null:
+		return
+	if music_player.stream == (streams[key] as AudioStream):
+		return
+	music_player.stream = streams[key] as AudioStream
+	if music_started and not music_player.stream_paused:
+		music_player.play()
+
+
+func _setting_float(key: String, default_value: float) -> float:
+	var save_node: Node = get_node_or_null("/root/SaveData")
+	if save_node == null or not save_node.has_method("setting_float"):
+		return default_value
+	return float(save_node.call("setting_float", key, default_value))
 
 
 func start_music() -> void:
@@ -161,19 +211,30 @@ func _noise_stream(duration: float, volume: float, cutoff: float) -> AudioStream
 	return _make_stream(samples)
 
 
-func _music_stream() -> AudioStreamWAV:
+func _music_stream_variant(time_index: int) -> AudioStreamWAV:
+	var all_chords: Array = [
+		[[261.63, 329.63, 392.0], [196.0, 246.94, 293.66], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63]],
+		[[261.63, 329.63, 392.0], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [261.63, 329.63, 392.0]],
+		[[174.61, 220.0, 261.63], [220.0, 261.63, 329.63], [196.0, 246.94, 293.66], [174.61, 220.0, 261.63]],
+		[[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [164.81, 196.0, 246.94]],
+	]
+	var all_melodies: Array = [
+		[523.25, 0.0, 659.25, 0.0, 783.99, 0.0, 659.25, 0.0],
+		[523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 523.25, 659.25],
+		[659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 587.33],
+		[440.0, 523.25, 659.25, 523.25, 440.0, 392.0, 440.0, 0.0],
+	]
+	var volumes: Array[float] = [0.80, 1.0, 0.90, 0.55]
+	var note_lengths: Array[float] = [0.50, 0.50, 0.50, 0.65]
+	var chords: Array = all_chords[clampi(time_index, 0, 3)] as Array
+	var melody: Array = all_melodies[clampi(time_index, 0, 3)] as Array
+	var volume_factor: float = volumes[clampi(time_index, 0, 3)]
+	var note_seconds: float = note_lengths[clampi(time_index, 0, 3)]
 	var seconds: float = 8.0
 	var total: int = int(seconds * float(MIX_RATE))
 	var samples := PackedFloat32Array()
 	samples.resize(total)
-	var chords: Array = [
-		[261.63, 329.63, 392.0],
-		[220.0, 261.63, 329.63],
-		[174.61, 220.0, 261.63],
-		[196.0, 246.94, 293.66],
-	]
-	var melody: Array = [523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 880.0, 783.99]
-	var note_frames: int = int(0.5 * float(MIX_RATE))
+	var note_frames: int = int(note_seconds * float(MIX_RATE))
 	for i: int in total:
 		var chord_index: int = mini(i / int(2.0 * float(MIX_RATE)), chords.size() - 1)
 		var chord: Array = chords[chord_index] as Array
@@ -181,10 +242,12 @@ func _music_stream() -> AudioStreamWAV:
 		for freq_v: Variant in chord:
 			value += sin(TAU * float(freq_v) * float(i) / float(MIX_RATE)) * 0.045
 		var note_index: int = mini(i / maxi(note_frames, 1), melody.size() - 1)
-		var note_local: float = float(i % maxi(note_frames, 1)) / float(maxi(note_frames, 1))
-		var note_env: float = sin(PI * clampf(note_local, 0.0, 1.0))
-		value += sin(TAU * float(melody[note_index]) * float(i) / float(MIX_RATE)) * 0.075 * note_env
-		samples[i] = value
+		var note_freq: float = float(melody[note_index])
+		if note_freq > 0.0:
+			var note_local: float = float(i % maxi(note_frames, 1)) / float(maxi(note_frames, 1))
+			var note_env: float = sin(PI * clampf(note_local, 0.0, 1.0))
+			value += sin(TAU * note_freq * float(i) / float(MIX_RATE)) * 0.075 * note_env
+		samples[i] = value * volume_factor
 	# Replay through the finished signal instead of stream looping:
 	# looping generated WAV data crashes the Android AudioTrack callback
 	# on some drivers when playback wraps at the loop point.
