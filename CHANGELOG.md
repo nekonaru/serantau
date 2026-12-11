@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.11.0
+
+Serantau v1.11.0 fixes the airborne crash pose and stops volume sliders from rewriting the save file on every drag tick. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Grounded crash pose.** Crashing while airborne now slams the courier to the road instead of leaving the fallen pose frozen at jump height, and the fallen body keeps its bag and carried packages visible. The capture harness gained a crash-while-carrying scene to lock this in.
+
+## Bug fixes
+
+- **Floating crash.** The crash state froze jump height, so an airborne crash drew the fallen courier floating up to 1.24 m above the road until the game-over panel appeared.
+- **Save write churn.** Dragging a volume slider rewrote the whole JSON save on every value tick. Values now update in memory during the drag and flush to disk once on release, on backgrounding, or on focus loss.
+
 ## v1.10.0
 
 Serantau v1.10.0 extends the reduce motion setting to the delivery house and weather particles, and removes a doubled slide sound. Gameplay rules are unchanged.
