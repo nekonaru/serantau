@@ -936,7 +936,11 @@ func _try_deliver(dir: int) -> bool:
 		return false
 	var side: int = int(house.get("side", 0))
 	var z: float = float(house.get("z", 999.0))
-	if dir != side or player_lane != side:
+	if dir != side:
+		return false
+	if player_lane != side:
+		_show_banner("Pindah ke jalur rumah dulu.", 1.2)
+		feedback.emit("miss")
 		return false
 	if z > GameConfig.HOUSE_ZONE_METERS:
 		_show_banner("Tunggu rumah lebih dekat.", 1.2)
