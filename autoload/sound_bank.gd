@@ -55,6 +55,7 @@ func build_streams() -> void:
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)
 	streams["crash"] = _noise_stream(0.35, 0.50, 320.0)
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
+	streams["miss"] = _tone_stream([330.0, 220.0], 0.11, 0.30)
 	streams["unlock"] = _tone_stream([659.25, 783.99, 987.77, 1318.5], 0.09, 0.34)
 	for variant_index: int in 4:
 		streams["music_" + str(variant_index)] = _music_stream_variant(variant_index)
