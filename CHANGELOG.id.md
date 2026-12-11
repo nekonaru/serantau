@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.0
+
+Serantau v1.14.0 memudarkan gerbang map seperti objek jauh lainnya, membatasi partikel burst, dan memvariasikan pitch bunyi pendek. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Gerbang yang memudar masuk.** Tiang, banner, dan nama tujuan gerbang kini memudar masuk pada pita jarak yang sama dengan rintangan dan rumah, bukan lagi muncul mendadak pada jarak spawn. Tampilan jarak dekat tidak berubah.
+- **Partikel terbatas.** Partikel burst dibatasi maksimal 220 yang hidup, sehingga momen padat (kilau magnet ditambah burst pengantaran dan crash) tidak pernah membesarkan daftar partikel tanpa batas.
+- **Bunyi pendek yang bervariasi.** Bunyi lompat, slide, whoosh, pickup, dan pendaratan kini bervariasi pitch hingga 6 persen per pemutaran, seperti langkah kaki yang sudah lebih dulu melakukannya, sehingga aksi berulang terdengar kurang identik.
+
 ## v1.13.0
 
 Serantau v1.13.0 membuat jempol slider volume mudah digrab dan merapikan flag save tertunda saat reset data. Aturan gameplay tidak berubah.

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.0
+
+Serantau v1.14.0 fades the map gate in like every other distant object, caps particle bursts, and varies short sound pitches. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Fading gate.** The gate posts, banner, and destination name now fade in over the same distance band as obstacles and houses instead of popping into view at the spawn range. Close-up appearance is unchanged.
+- **Capped particles.** Burst particles are capped at 220 alive so dense moments (magnet sparkles plus delivery and crash bursts) can never grow the particle list without bound.
+- **Varied short sounds.** Jump, slide, whoosh, pickup, and landing sounds now vary in pitch by up to 6 percent per play, like footsteps already did, so repeated actions sound less identical.
+
 ## v1.13.0
 
 Serantau v1.13.0 makes the volume slider thumbs easy to grab and tidies the deferred save flag on data reset. Gameplay rules are unchanged.
