@@ -52,6 +52,8 @@ func build_streams() -> void:
 	streams["powerup_magnet"] = _tone_stream([783.99, 659.25, 523.25, 659.25], 0.08, 0.34)
 	streams["whoosh"] = _sweep_stream(950.0, 280.0, 0.16, 0.22)
 	streams["step"] = _noise_stream(0.06, 0.12, 520.0)
+	streams["step_bukittinggi"] = _noise_stream(0.07, 0.10, 380.0)
+	streams["step_jakarta"] = _noise_stream(0.07, 0.13, 850.0)
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)
 	streams["crash"] = _noise_stream(0.35, 0.50, 320.0)
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
@@ -85,7 +87,7 @@ func play(sound_name: String) -> void:
 		if not player.playing:
 			player.stream = streams[sound_name] as AudioStream
 			player.volume_db = linear_to_db(maxf(sfx_volume, 0.001)) if sfx_volume > 0.01 else -80.0
-			player.pitch_scale = randf_range(0.92, 1.08) if sound_name == "step" else 1.0
+			player.pitch_scale = randf_range(0.92, 1.08) if sound_name.begins_with("step") else 1.0
 			player.play()
 			return
 
