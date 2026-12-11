@@ -348,7 +348,7 @@ func advance_simulation(delta: float) -> void:
 				var dust_pos: Vector2 = _player_screen_pos() + Vector2(rng.randf_range(-16.0, 16.0) * _width_scale(_view_size()), 6.0)
 				_spawn_burst(dust_pos, Color(0.92, 0.88, 0.75, 1.0), 2, 45.0, 0.30, 3.0, 120.0)
 				feedback.emit("step")
-		if current_weather_index == 1:
+		if current_weather_index >= 1:
 			_splash_timer -= delta
 			if _splash_timer <= 0.0:
 				_splash_timer = rng.randf_range(0.12, 0.25)
@@ -1562,7 +1562,8 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 		road_points.append(Vector2(_lane_offset_x(edge_z, 1.0, size), _ground_y(edge_z, size)))
 	draw_colored_polygon(road_points, road_color)
 
-	if current_weather_index == 1:
+	if current_weather_index >= 1:
+		var puddle_alpha: float = 0.38 if current_weather_index == 2 else 0.30
 		var puddle_fracs: Array[float] = [-0.75, 0.35, -0.2, 0.75, -0.5, 0.05]
 		var puddle_base: int = int(floor(scroll_distance_total / 11.0))
 		var puddle_offset: float = fmod(scroll_distance_total, 11.0)
@@ -1572,12 +1573,12 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 				continue
 			var pfrac: float = puddle_fracs[(puddle_base + pi) % 6]
 			var ps: float = _width_scale(size) * _scale_for_z(pz)
-			_draw_ellipse(Vector2(_lane_offset_x(pz, pfrac, size), _ground_y(pz, size)), Vector2(30.0 * ps, 8.0 * ps), Color(0.62, 0.78, 0.90, 0.30))
+			_draw_ellipse(Vector2(_lane_offset_x(pz, pfrac, size), _ground_y(pz, size)), Vector2(30.0 * ps, 8.0 * ps), Color(0.62, 0.78, 0.90, puddle_alpha))
 
 	var house: Dictionary = _active_house()
 	if not house.is_empty():
 		var side: int = int(house.get("side", 0))
-		var pulse: float = 0.10 + 0.04 * sin(run_clock * 6.0)
+		var pulse: float = 0.12 if reduce_motion else 0.10 + 0.04 * sin(run_clock * 6.0)
 		var highlight: Color = Color(1.0, 0.82, 0.30, pulse)
 		var z_top: float = clampf(float(house.get("z", GameConfig.VIEW_DISTANCE)), 0.0, GameConfig.VIEW_DISTANCE)
 		var points := PackedVector2Array([

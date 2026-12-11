@@ -38,6 +38,7 @@ func _initialize() -> void:
 		"test_magnet_flyby",
 		"test_airborne_crash",
 		"test_gate_preview_pick",
+		"test_storm_splashes",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -719,5 +720,17 @@ func test_gate_preview_pick() -> bool:
 	for i: int in 6:
 		world.advance_simulation(1.0 / 60.0)
 	expect_eq(world.current_map_index, pending_map, "gate_crossing_uses_pending_map")
+	world.queue_free()
+	return true
+
+
+func test_storm_splashes() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_weather_index = 2
+	world.try_slide()
+	for i: int in 3:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.particles.size() > 0, "storm_spawns_splash_particles")
 	world.queue_free()
 	return true
