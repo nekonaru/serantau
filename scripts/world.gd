@@ -1580,8 +1580,8 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 		road_points.append(Vector2(_lane_offset_x(edge_z, 1.0, size), _ground_y(edge_z, size)))
 	draw_colored_polygon(road_points, road_color)
 
-	if current_weather_index >= 1:
-		var puddle_alpha: float = 0.38 if current_weather_index == 2 else 0.30
+	if _weather_fade > 0.02:
+		var puddle_alpha: float = lerpf(0.30, 0.38, _storm_fade) * _weather_fade
 		var puddle_fracs: Array[float] = [-0.75, 0.35, -0.2, 0.75, -0.5, 0.05]
 		var puddle_base: int = int(floor(scroll_distance_total / 11.0))
 		var puddle_offset: float = fmod(scroll_distance_total, 11.0)
@@ -2262,17 +2262,17 @@ func _draw_weather_overlay(size: Vector2) -> void:
 			draw_line(Vector2(streak_x, streak_y), Vector2(streak_x, streak_y + streak_len), Color(1.0, 1.0, 1.0, streak_alpha), 2.0)
 	if current_weather_index == 0 and _weather_fade <= 0.02:
 		return
-	var line_color: Color = Color(0.85, 0.92, 1.0, (0.55 if current_weather_index == 1 else 0.70) * _weather_fade)
+	var line_color: Color = Color(0.85, 0.92, 1.0, lerpf(0.55, 0.70, _storm_fade) * _weather_fade)
 	var motion_t: float = 0.0 if reduce_motion else run_clock
-	if current_weather_index == 2:
+	if _storm_fade > 0.02:
 		for i: int in 10:
 			var leaf_x: float = fmod(float(i * 211) + motion_t * 320.0, size.x + 40.0) - 20.0
 			var leaf_y: float = fmod(float(i * 149) + motion_t * 140.0, size.y + 40.0) - 20.0
-			_draw_ellipse(Vector2(leaf_x, leaf_y), Vector2(7.0, 3.0), Color(0.45, 0.62, 0.30, 0.70 * _weather_fade))
-	var slant: float = -8.0 if current_weather_index == 1 else -18.0
+			_draw_ellipse(Vector2(leaf_x, leaf_y), Vector2(7.0, 3.0), Color(0.45, 0.62, 0.30, 0.70 * _weather_fade * _storm_fade))
+	var slant: float = lerpf(-8.0, -18.0, _storm_fade)
 	for i: int in 64:
 		var speed_px: float = 620.0 + float(i % 5) * 90.0
-		var x: float = fmod(float(i * 131) + motion_t * (240.0 if current_weather_index == 2 else 60.0), size.x + 80.0) - 40.0
+		var x: float = fmod(float(i * 131) + motion_t * lerpf(60.0, 240.0, _storm_fade), size.x + 80.0) - 40.0
 		var y: float = fmod(float(i * 197) + motion_t * speed_px, size.y + 40.0) - 20.0
 		draw_line(Vector2(x, y), Vector2(x + slant, y + 22.0), line_color, 2.0)
 
