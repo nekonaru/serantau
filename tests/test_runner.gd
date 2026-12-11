@@ -30,6 +30,7 @@ func _initialize() -> void:
 		"test_pattern_pools_and_guided_start",
 		"test_font_coverage",
 		"test_ui_controls",
+		"test_miss_feedback",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -429,6 +430,8 @@ func test_sound_streams() -> bool:
 	expect(streams["powerup_shield"] is AudioStreamOggVorbis, "sound_powerup_shield_is_sample")
 	expect(streams["powerup_magnet"] is AudioStreamOggVorbis, "sound_powerup_magnet_is_sample")
 	expect(streams["jump"] is AudioStreamWAV, "sound_jump_stays_generated")
+	expect(streams.has("miss"), "sound_has_miss")
+	expect(streams["miss"] is AudioStreamWAV, "sound_miss_is_generated")
 	var night_wav: AudioStreamWAV = streams["music_3"] as AudioStreamWAV
 	expect_eq(night_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_night_loop_disabled")
 	inst.free()
@@ -473,4 +476,27 @@ func test_ui_controls() -> bool:
 	if body != null:
 		body.free()
 	inst.free()
+	return true
+
+
+func test_miss_feedback() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	var seen: Array[String] = []
+	world.feedback.connect(func(kind: String) -> void: seen.append(kind))
+	world.add_packages_for_test(3)
+	world.debug_spawn_house(-1, 50.0)
+	world.set_player_lane_for_test(-1)
+	expect(not bool(world.call("_try_deliver", -1)), "miss_early_throw_rejected")
+	expect(seen.has("miss"), "miss_early_throw_plays_miss")
+	seen.clear()
+	world.queue_free()
+	var late_world: GameWorld = _make_world()
+	late_world.start_run()
+	var late_seen: Array[String] = []
+	late_world.feedback.connect(func(kind: String) -> void: late_seen.append(kind))
+	late_world.debug_spawn_house(1, 0.5)
+	late_world.advance_simulation(0.1)
+	expect(late_seen.has("miss"), "miss_passed_house_plays_miss")
+	late_world.queue_free()
 	return true

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.0
+
+Serantau v1.4.0 polishes the world rendering, character poses, HUD icons, and delivery feedback. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Smoother sky and skyline.** The sky gradient now blends through 48 steps instead of 10 visible bands, Jakarta buildings vary subtly in shade, and the Bukittinggi hills gain a shaded facet on one slope.
+- **Clearer jump and slide poses.** Airborne legs now tuck in an asymmetric stride, and sliding feet extend low and wide instead of hiding behind the bag, so both poses read clearly from behind.
+- **Bigger HUD icons.** The coin is now a filled disc with a center dot, and both HUD icons grew from 26 px to 34 px.
+- **Miss feedback sound.** Passing a delivery house without delivering and throwing too early now play a soft descending miss tone. Both cases were silent before.
+
 ## v1.3.1
 
 Serantau v1.3.1 is a small interface polish pass. Gameplay is unchanged.

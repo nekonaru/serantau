@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.0
+
+Serantau v1.4.0 memoles rendering dunia, pose karakter, ikon HUD, dan umpan balik pengantaran. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Langit dan skyline yang lebih halus.** Gradien langit kini bertransisi lewat 48 langkah, bukan lagi 10 band yang terlihat jelas. Gedung Jakarta bervariasi halus dalam shadenya, dan bukit Bukittinggi mendapat faset berbayang pada satu lereng.
+- **Pose lompat dan meluncur yang lebih jelas.** Kaki di udara kini tertekuk dalam langkah asimetris, dan kaki meluncur menjulur rendah dan lebar, tidak lagi tersembunyi di balik tas, sehingga kedua pose terbaca jelas dari belakang.
+- **Ikon HUD yang lebih besar.** Koin kini berupa cakram penuh dengan titik di tengah, dan kedua ikon HUD membesar dari 26 px menjadi 34 px.
+- **Suara umpan balik miss.** Melewati rumah pengantaran tanpa mengantar dan melempar terlalu dini kini membunyikan nada miss turun yang lembut. Kedua kasus itu sebelumnya senyap.
+
 ## v1.3.1
 
 Serantau v1.3.1 adalah pass poles antarmuka kecil. Gameplay tidak berubah.

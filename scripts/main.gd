@@ -330,7 +330,7 @@ func _build_hud() -> void:
 	money_row.add_theme_constant_override("separation", 8)
 	money_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var coin_icon := MenuIcon.new("coin", GameConfig.COL_GOLD, GameConfig.COL_CREAM)
-	coin_icon.custom_minimum_size = Vector2(26.0, 26.0)
+	coin_icon.custom_minimum_size = Vector2(34.0, 34.0)
 	money_row.add_child(coin_icon)
 	money_row.add_child(money_label)
 	top_vbox.add_child(money_row)
@@ -338,7 +338,7 @@ func _build_hud() -> void:
 	package_row.add_theme_constant_override("separation", 8)
 	package_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box_icon := MenuIcon.new("box", GameConfig.COL_BROWN, GameConfig.COL_BROWN_DARK)
-	box_icon.custom_minimum_size = Vector2(26.0, 26.0)
+	box_icon.custom_minimum_size = Vector2(34.0, 34.0)
 	package_row.add_child(box_icon)
 	package_row.add_child(packages_label)
 	top_vbox.add_child(package_row)
@@ -439,7 +439,8 @@ class MenuIcon:
 				]), icon_color)
 			"coin":
 				draw_circle(c, r, icon_color)
-				draw_circle(c, r * 0.55, bg_color)
+				draw_circle(c, r * 0.52, bg_color)
+				draw_circle(c, r * 0.20, icon_color)
 			"box":
 				draw_rect(Rect2(c.x - r * 0.8, c.y - r * 0.62, r * 1.6, r * 1.24), icon_color)
 				draw_line(c + Vector2(0.0, -r * 0.62), c + Vector2(0.0, r * 0.62), bg_color, 2.5)
@@ -1440,6 +1441,8 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("whoosh")
 		"throw":
 			SoundBank.play("whoosh")
+		"miss":
+			SoundBank.play("miss")
 		"shield":
 			SoundBank.play("shield")
 			_vibrate(90)

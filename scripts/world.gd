@@ -479,6 +479,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 			next_house_at = distance_m + rng.randf_range(100.0, 140.0)
 			if state == State.RUNNING:
 				_show_banner("Rumah terlewat. Paket tetap dibawa.", 1.8)
+				feedback.emit("miss")
 		houses[i] = house
 
 	for i: int in range(obstacles.size() - 1, -1, -1):
@@ -939,6 +940,7 @@ func _try_deliver(dir: int) -> bool:
 		return false
 	if z > GameConfig.HOUSE_ZONE_METERS:
 		_show_banner("Tunggu rumah lebih dekat.", 1.2)
+		feedback.emit("miss")
 		return false
 	var amount: int = GameConfig.delivery_money(package_count, current_time_index, current_weather_index)
 	money_run += amount
@@ -1326,7 +1328,7 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 	var top: Color = colors[0] as Color
 	var bottom: Color = colors[1] as Color
 	var night_factor: float = float(colors[2])
-	var bands: int = 10
+	var bands: int = 48
 	for i: int in bands:
 		var y0: float = horizon * float(i) / float(bands)
 		var y1: float = horizon * float(i + 1) / float(bands)
@@ -1381,7 +1383,10 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			var x: float = size.x * float(i) / 14.0
 			var building := Rect2(x, horizon - bh, bw, bh)
 			buildings.append(building)
-			draw_rect(building, silhouette)
+			var shade_hash: float = fposmod(sin(float(i) * 78.233) * 43758.5453, 1.0)
+			var shade_delta: float = shade_hash * 0.14 - 0.04
+			var building_color: Color = silhouette.lightened(shade_delta) if shade_delta > 0.0 else silhouette.darkened(-shade_delta)
+			draw_rect(building, building_color)
 		var landmark_night: float = float(_sky_colors()[2])
 		if landmark_night > 0.05:
 			for bi: int in buildings.size():
@@ -1414,6 +1419,18 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			Vector2(size.x * 0.80, horizon - size.x * 0.15),
 			Vector2(size.x, horizon),
 		]), hill_color)
+		var facet_color: Color = hill_color.darkened(0.14)
+		facet_color.a = 0.45
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(size.x * 0.20, horizon - size.x * 0.13),
+			Vector2(size.x * 0.42, horizon),
+			Vector2(size.x * 0.31, horizon),
+		]), facet_color)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(size.x * 0.58, horizon),
+			Vector2(size.x * 0.69, horizon),
+			Vector2(size.x * 0.80, horizon - size.x * 0.15),
+		]), facet_color)
 		var terrace_color: Color = hill_color.darkened(0.18)
 		terrace_color.a = 0.55
 		draw_line(Vector2(size.x * 0.075, horizon - size.x * 0.045), Vector2(size.x * 0.335, horizon - size.x * 0.045), terrace_color, 3.0)
@@ -1881,13 +1898,13 @@ func _draw_player(size: Vector2) -> void:
 	var leg_lift: float = absf(cos(run_phase)) if grounded else 0.25
 	var left_run_foot: Vector2 = Vector2(feet.x - 22.0 * s + leg_swing * 16.0 * s, feet.y - leg_lift * 14.0 * s)
 	var right_run_foot: Vector2 = Vector2(feet.x + 24.0 * s - leg_swing * 16.0 * s, feet.y - (1.0 - leg_lift) * 12.0 * s)
-	var left_slide_foot: Vector2 = feet + Vector2(-24.0 * s, -112.0 * s)
-	var right_slide_foot: Vector2 = feet + Vector2(22.0 * s, -118.0 * s)
+	var left_slide_foot: Vector2 = feet + Vector2(-38.0 * s, -48.0 * s)
+	var right_slide_foot: Vector2 = feet + Vector2(40.0 * s, -54.0 * s)
 	var left_foot: Vector2
 	var right_foot: Vector2
 	if not grounded and not slide_after_land:
-		left_foot = feet + Vector2(-26.0 * s, -34.0 * s)
-		right_foot = feet + Vector2(28.0 * s, -52.0 * s)
+		left_foot = feet + Vector2(-30.0 * s, -58.0 * s)
+		right_foot = feet + Vector2(34.0 * s, -30.0 * s)
 	else:
 		left_foot = left_run_foot.lerp(left_slide_foot, w)
 		right_foot = right_run_foot.lerp(right_slide_foot, w)
@@ -1895,13 +1912,13 @@ func _draw_player(size: Vector2) -> void:
 	var right_hip: Vector2 = Vector2(feet.x + 16.0 * s, hip_y)
 	var left_knee_run: Vector2 = (left_hip + left_run_foot) * 0.5 + Vector2(leg_swing * 6.0 * s, -(6.0 + leg_lift * 12.0) * s)
 	var right_knee_run: Vector2 = (right_hip + right_run_foot) * 0.5 + Vector2(-leg_swing * 6.0 * s, -(6.0 + (1.0 - leg_lift) * 12.0) * s)
-	var left_knee_slide: Vector2 = (left_hip + left_slide_foot) * 0.5 + Vector2(-8.0 * s, -4.0 * s)
-	var right_knee_slide: Vector2 = (right_hip + right_slide_foot) * 0.5 + Vector2(8.0 * s, -10.0 * s)
+	var left_knee_slide: Vector2 = (left_hip + left_slide_foot) * 0.5 + Vector2(-16.0 * s, -16.0 * s)
+	var right_knee_slide: Vector2 = (right_hip + right_slide_foot) * 0.5 + Vector2(16.0 * s, -18.0 * s)
 	var left_knee: Vector2
 	var right_knee: Vector2
 	if not grounded and not slide_after_land:
-		left_knee = (left_hip + left_foot) * 0.5 + Vector2(-4.0 * s, -16.0 * s)
-		right_knee = (right_hip + right_foot) * 0.5 + Vector2(4.0 * s, -18.0 * s)
+		left_knee = (left_hip + left_foot) * 0.5 + Vector2(-14.0 * s, -20.0 * s)
+		right_knee = (right_hip + right_foot) * 0.5 + Vector2(12.0 * s, -22.0 * s)
 	else:
 		left_knee = left_knee_run.lerp(left_knee_slide, w)
 		right_knee = right_knee_run.lerp(right_knee_slide, w)
