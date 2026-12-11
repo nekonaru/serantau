@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.1
+
+Serantau v1.3.1 is a small interface polish pass. Gameplay is unchanged.
+
+## Improvements
+
+- **Clearer toggles.** Settings checkboxes now draw large filled and outline boxes matched to the text size, with a wider gap before the label, instead of the tiny default theme icons.
+- **Centered collection.** The food collection now sits in the center of the screen like Settings and How to Play, instead of leaving the middle empty. Its unused scroll container was removed because the collection has two foods by design.
+
 ## v1.3.0
 
 Serantau v1.3.0 is a perfection pass over readability and consistency, plus updated build tooling. Gameplay is unchanged.

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.1
+
+Serantau v1.3.1 adalah pass poles antarmuka kecil. Gameplay tidak berubah.
+
+## Peningkatan
+
+- **Toggle yang lebih jelas.** Checkbox Pengaturan kini menggambar kotak terisi dan kotak garis yang besarnya mengikuti ukuran teks, dengan jarak lebih lebar sebelum label, bukan lagi ikon tema bawaan yang kecil.
+- **Koleksi yang terpusat.** Koleksi oleh-oleh kini berada di tengah layar seperti Pengaturan dan Cara Bermain, tidak lagi menyisakan bagian tengah yang kosong. ScrollContainer yang tidak terpakai dihapus karena koleksi memang berisi dua makanan berdasarkan desain.
+
 ## v1.3.0
 
 Serantau v1.3.0 adalah pass penyempurnaan atas keterbacaan dan konsistensi, ditambah tooling build yang diperbarui. Gameplay tidak berubah.
