@@ -1271,6 +1271,8 @@ func _shade(color: Color) -> Color:
 
 func _spawn_burst(pos: Vector2, color: Color, count: int, speed_px: float, life: float, size_px: float, gravity: float) -> void:
 	for i: int in count:
+		if particles.size() >= 220:
+			break
 		var angle: float = rng.randf_range(0.0, TAU)
 		var velocity: Vector2 = Vector2(cos(angle), sin(angle)) * speed_px * rng.randf_range(0.35, 1.0)
 		particles.append({
@@ -2151,19 +2153,28 @@ func _draw_gate(size: Vector2) -> void:
 	var x_right: float = _lane_offset_x(gate_z, 0.98, size)
 	var s: float = _width_scale(size) * _scale_for_z(gate_z)
 	var top_y: float = y - 176.0 * s
+	var view_distance_now: float = GameConfig.NIGHT_VIEW_DISTANCE if current_time_index == 3 else GameConfig.VIEW_DISTANCE
+	var gate_fade: float = clampf((view_distance_now + 4.0 - gate_z) / 16.0, 0.25, 1.0)
 	var post_color: Color = _shade(GameConfig.COL_TEAL_DARK)
+	post_color.a *= gate_fade
 	draw_line(Vector2(x_left, y), Vector2(x_left, top_y), post_color, maxf(2.0, 10.0 * s))
 	draw_line(Vector2(x_right, y), Vector2(x_right, top_y), post_color, maxf(2.0, 10.0 * s))
 	var gate_map: Dictionary = GameConfig.map_data(pending_next_map if pending_next_map >= 0 else current_map_index)
 	var banner := Rect2(x_left, top_y, x_right - x_left, 36.0 * s)
-	draw_rect(banner, _shade(gate_map.get("accent", GameConfig.COL_TEAL) as Color))
-	draw_line(banner.position, banner.position + Vector2(banner.size.x, 0.0), GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
-	draw_line(banner.position + Vector2(0.0, banner.size.y), banner.position + banner.size, GameConfig.COL_GOLD_LIGHT, maxf(2.0, 5.0 * s))
+	var banner_color: Color = _shade(gate_map.get("accent", GameConfig.COL_TEAL) as Color)
+	banner_color.a *= gate_fade
+	draw_rect(banner, banner_color)
+	var trim_color: Color = GameConfig.COL_GOLD_LIGHT
+	trim_color.a *= gate_fade
+	draw_line(banner.position, banner.position + Vector2(banner.size.x, 0.0), trim_color, maxf(2.0, 5.0 * s))
+	draw_line(banner.position + Vector2(0.0, banner.size.y), banner.position + banner.size, trim_color, maxf(2.0, 5.0 * s))
 	var gate_font_size: int = maxi(8, int(20.0 * s))
 	var gate_baseline_y: float = banner.position.y + banner.size.y * 0.5 + float(gate_font_size) * 0.36
 	var gate_text: String = String(gate_map.get("name", ""))
-	draw_string(FONT_GATE, Vector2(banner.position.x, gate_baseline_y + 1.0), gate_text, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, gate_font_size, Color(0.04, 0.13, 0.16, 0.85))
-	draw_string(FONT_GATE, Vector2(banner.position.x, gate_baseline_y), gate_text, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, gate_font_size, GameConfig.COL_CREAM)
+	draw_string(FONT_GATE, Vector2(banner.position.x, gate_baseline_y + 1.0), gate_text, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, gate_font_size, Color(0.04, 0.13, 0.16, 0.85 * gate_fade))
+	var gate_text_color: Color = GameConfig.COL_CREAM
+	gate_text_color.a *= gate_fade
+	draw_string(FONT_GATE, Vector2(banner.position.x, gate_baseline_y), gate_text, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, gate_font_size, gate_text_color)
 
 
 func _spawn_throw_projectiles(count: int, side: int, house_z: float) -> void:

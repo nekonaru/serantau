@@ -90,7 +90,8 @@ func play(sound_name: String) -> void:
 		if not player.playing:
 			player.stream = streams[sound_name] as AudioStream
 			player.volume_db = linear_to_db(maxf(sfx_volume, 0.001)) if sfx_volume > 0.01 else -80.0
-			player.pitch_scale = randf_range(0.92, 1.08) if sound_name.begins_with("step") else 1.0
+			var vary_pitch: bool = sound_name.begins_with("step") or sound_name in ["jump", "slide", "whoosh", "pickup", "land"]
+			player.pitch_scale = randf_range(0.94, 1.06) if vary_pitch else 1.0
 			player.play()
 			return
 

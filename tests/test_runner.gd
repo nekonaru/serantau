@@ -162,6 +162,8 @@ func test_world_run() -> bool:
 		world.advance_simulation(1.0 / 60.0)
 	expect(world.distance_m > 10.0, "world_distance_moves")
 	expect_eq(world.state, GameWorld.State.RUNNING, "world_still_running")
+	world.call("_spawn_burst", Vector2.ZERO, Color.WHITE, 300, 100.0, 0.5, 4.0, 0.0)
+	expect(world.particles.size() <= 220, "particles_capped")
 	world.queue_free()
 	return true
 
