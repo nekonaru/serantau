@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.8.0
+
+Serantau v1.8.0 menghaluskan transisi musik dan memberi bunyi sendiri untuk perubahan cuaca dan gerbang map. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Musik bersilang halus.** Aransemen musik waktu dalam sehari kini memudar keluar dan masuk kembali selama sekitar setengah detik, bukan lagi terpotong seketika saat fase berganti.
+- **Bunyi cuaca.** Peringatan dan kedatangan cuaca kini membunyikan swell noise yang lembut. Dunia sudah melaporkan momen-momen ini; sebelumnya semuanya senyap.
+- **Whoosh gerbang.** Memasuki area baru kini membunyikan whoosh di bawah banner sambutan, menyertai jendela aman yang mengikutinya.
+
 ## v1.7.0
 
 Serantau v1.7.0 menambahkan bunyi pendaratan, mendetailkan tas kurir, menjaga reset data, dan memperbaiki spawn power-up di dalam baris penuh. Aturan gameplay tidak berubah.
