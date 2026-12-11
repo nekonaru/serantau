@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.12.0
+
+Serantau v1.12.0 labels the map gate banner with the area you are about to enter. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Named gate banner.** The gate banner now shows the destination area name in its accent color, so the welcome banner after crossing matches the sign you just ran under. The destination is picked when the gate first becomes visible and crossing uses that same pick.
+- **Gate capture scene.** The QA capture harness gained a gate approach scene so the banner can be visually checked every release.
+
 ## v1.11.0
 
 Serantau v1.11.0 fixes the airborne crash pose and stops volume sliders from rewriting the save file on every drag tick. Gameplay rules are unchanged.
