@@ -37,6 +37,7 @@ func _initialize() -> void:
 		"test_gate_feedback",
 		"test_magnet_flyby",
 		"test_airborne_crash",
+		"test_gate_preview_pick",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -690,5 +691,25 @@ func test_airborne_crash() -> bool:
 	expect_eq(world.state, GameWorld.State.CRASHED, "airborne_crash_happens")
 	expect(world.grounded, "airborne_crash_slams_to_ground")
 	expect_eq(world.jump_height, 0.0, "airborne_crash_height_zeroed")
+	world.queue_free()
+	return true
+
+
+func test_gate_preview_pick() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.distance_m = 430.0
+	world.advance_simulation(1.0 / 60.0)
+	var pending_v: Variant = world.get("pending_next_map")
+	expect(pending_v != null, "gate_pending_map_exists")
+	if pending_v == null:
+		world.queue_free()
+		return true
+	var pending_map: int = int(pending_v)
+	expect(pending_map != world.current_map_index, "gate_pending_map_differs")
+	world.distance_m = 499.9
+	for i: int in 6:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.current_map_index, pending_map, "gate_crossing_uses_pending_map")
 	world.queue_free()
 	return true

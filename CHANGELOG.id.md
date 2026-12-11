@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.12.0
+
+Serantau v1.12.0 memberi label nama area pada banner gerbang map yang akan kamu masuki. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Banner gerbang bernama.** Banner gerbang kini menampilkan nama area tujuan dengan warna aksennya, sehingga banner sambutan sesudah melintas cocok dengan papan yang baru saja kamu lewati. Tujuan dipilih saat gerbang pertama terlihat dan penyeberangan memakai pilihan yang sama.
+- **Adegan capture gerbang.** Harness capture QA mendapat adegan pendekatan gerbang agar banner bisa diperiksa visualnya pada setiap rilis.
+
 ## v1.11.0
 
 Serantau v1.11.0 memperbaiki pose crash di udara dan menghentikan slider volume menulis ulang file save pada setiap tick seretan. Aturan gameplay tidak berubah.
