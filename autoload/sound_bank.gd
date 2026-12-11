@@ -22,6 +22,7 @@ var players: Array[AudioStreamPlayer] = []
 var music_player: AudioStreamPlayer
 var music_started: bool = false
 var _music_fade_tween: Tween
+var _pending_music_stream: AudioStream
 
 
 func _ready() -> void:
@@ -55,6 +56,7 @@ func build_streams() -> void:
 	streams["step_bukittinggi"] = _noise_stream(0.07, 0.10, 380.0)
 	streams["step_jakarta"] = _noise_stream(0.07, 0.13, 850.0)
 	streams["land"] = _noise_stream(0.09, 0.16, 300.0)
+	streams["weather"] = _noise_stream(0.45, 0.20, 600.0)
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)
 	streams["crash"] = _noise_stream(0.35, 0.50, 320.0)
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
@@ -96,6 +98,7 @@ func play(sound_name: String) -> void:
 func apply_volumes() -> void:
 	if music_player == null:
 		return
+	_flush_pending_music()
 	if _music_fade_tween != null and _music_fade_tween.is_valid():
 		_music_fade_tween.kill()
 	var music_volume: float = _setting_float("music_volume", 0.8)
@@ -105,6 +108,7 @@ func apply_volumes() -> void:
 func fade_music(scale_factor: float, duration: float) -> void:
 	if music_player == null:
 		return
+	_flush_pending_music()
 	var music_volume: float = _setting_float("music_volume", 0.8) * scale_factor
 	var target_db: float = linear_to_db(maxf(music_volume, 0.001)) if music_volume > 0.01 else -80.0
 	if _music_fade_tween != null and _music_fade_tween.is_valid():
@@ -117,9 +121,38 @@ func set_music_variant(time_index: int) -> void:
 	var key: String = "music_" + str(clampi(time_index, 0, 3))
 	if not streams.has(key) or music_player == null:
 		return
-	if music_player.stream == (streams[key] as AudioStream):
+	var target: AudioStream = streams[key] as AudioStream
+	if music_player.stream == target:
 		return
-	music_player.stream = streams[key] as AudioStream
+	if not music_started or music_player.stream_paused or not is_inside_tree():
+		music_player.stream = target
+		if music_started and not music_player.stream_paused:
+			music_player.play()
+		return
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	_pending_music_stream = target
+	var base_volume: float = _setting_float("music_volume", 0.8)
+	var base_db: float = linear_to_db(maxf(base_volume, 0.001)) if base_volume > 0.01 else -80.0
+	_music_fade_tween = create_tween()
+	_music_fade_tween.tween_property(music_player, "volume_db", -40.0, 0.22)
+	_music_fade_tween.tween_callback(_switch_music_stream)
+	_music_fade_tween.tween_property(music_player, "volume_db", base_db, 0.35)
+
+
+func _switch_music_stream() -> void:
+	if music_player == null or _pending_music_stream == null:
+		return
+	music_player.stream = _pending_music_stream
+	_pending_music_stream = null
+	music_player.play()
+
+
+func _flush_pending_music() -> void:
+	if _pending_music_stream == null or music_player == null:
+		return
+	music_player.stream = _pending_music_stream
+	_pending_music_stream = null
 	if music_started and not music_player.stream_paused:
 		music_player.play()
 

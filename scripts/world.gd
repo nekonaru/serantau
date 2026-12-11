@@ -1009,6 +1009,7 @@ func _update_map_time_weather(delta: float) -> void:
 				obstacles[i] = obstacle
 		var map: Dictionary = GameConfig.map_data(current_map_index)
 		_show_banner("Selamat datang di " + String(map.get("name", "")), 2.4, 2)
+		feedback.emit("gate")
 
 	var time_segment: int = int(distance_m / GameConfig.TIME_LENGTH_METERS)
 	if time_segment > last_time_segment:

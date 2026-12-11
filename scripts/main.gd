@@ -1474,6 +1474,10 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("step_bukittinggi" if world.current_map_index == 0 else "step_jakarta")
 		"land":
 			SoundBank.play("land")
+		"weather":
+			SoundBank.play("weather")
+		"gate":
+			SoundBank.play("whoosh")
 		"whoosh":
 			SoundBank.play("whoosh")
 		"throw":

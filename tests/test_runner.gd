@@ -34,6 +34,7 @@ func _initialize() -> void:
 		"test_input_buffering",
 		"test_spawn_invariants",
 		"test_powerup_spawn_safety",
+		"test_gate_feedback",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -441,8 +442,12 @@ func test_sound_streams() -> bool:
 	expect(streams.get("step_bukittinggi") is AudioStreamWAV, "sound_step_bukittinggi_generated")
 	expect(streams.get("step_jakarta") is AudioStreamWAV, "sound_step_jakarta_generated")
 	expect(streams.get("land") is AudioStreamWAV, "sound_land_generated")
+	expect(streams.get("weather") is AudioStreamWAV, "sound_weather_generated")
 	var night_wav: AudioStreamWAV = streams["music_3"] as AudioStreamWAV
 	expect_eq(night_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_night_loop_disabled")
+	inst.call("set_music_variant", 2)
+	var switched_player: AudioStreamPlayer = inst.get("music_player") as AudioStreamPlayer
+	expect(switched_player.stream == (streams["music_2"] as AudioStream), "sound_music_variant_switches")
 	inst.free()
 	return true
 
@@ -612,5 +617,18 @@ func test_powerup_spawn_safety() -> bool:
 		var powerup: Dictionary = world.powerups[0] as Dictionary
 		if int(powerup.get("lane", 0)) == 1:
 			expect(absf(float(powerup.get("z", 0.0)) - GameConfig.SPAWN_DISTANCE) >= 7.0, "powerup_avoids_full_barrier")
+	world.queue_free()
+	return true
+
+
+func test_gate_feedback() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	var seen: Array[String] = []
+	world.feedback.connect(func(kind: String) -> void: seen.append(kind))
+	world.distance_m = 499.9
+	for i: int in 6:
+		world.advance_simulation(1.0 / 60.0)
+	expect(seen.has("gate"), "gate_crossing_plays_gate_feedback")
 	world.queue_free()
 	return true
