@@ -453,6 +453,7 @@ func _update_jump(delta: float) -> void:
 		vertical_velocity = 0.0
 		_squash = 1.0
 		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0), Color(0.92, 0.88, 0.75, 1.0), 6, 75.0, 0.35, 4.0, 180.0)
+		feedback.emit("land")
 		if slide_after_land:
 			slide_after_land = false
 			_start_slide()
@@ -741,9 +742,10 @@ func _spawn_house() -> bool:
 
 func _spawn_powerup() -> void:
 	var kind: int = rng.randi_range(0, 2)
+	var lane: int = rng.randi_range(-1, 1)
 	powerups.append({
-		"z": GameConfig.SPAWN_DISTANCE,
-		"lane": rng.randi_range(-1, 1),
+		"z": _avoid_full_barriers(lane, GameConfig.SPAWN_DISTANCE),
+		"lane": lane,
 		"kind": kind,
 		"taken": false,
 	})
@@ -2021,6 +2023,17 @@ func _draw_player(size: Vector2) -> void:
 	draw_rect(bag_rect, _shade(bag_color))
 	draw_rect(Rect2(bag_rect.position, Vector2(bag_rect.size.x, 22.0 * s * squash_scale_y)), _shade(bag_color).darkened(0.18))
 	draw_line(bag_rect.position + Vector2(0.0, 22.0 * s * squash_scale_y), bag_rect.position + Vector2(bag_rect.size.x, 22.0 * s * squash_scale_y), _shade(bag_accent), 4.0 * s)
+	var strap_color: Color = _shade(bag_color).darkened(0.30)
+	var strap_w: float = maxf(2.0, 4.0 * s)
+	draw_line(bag_rect.position + Vector2(bag_rect.size.x * 0.18, bag_rect.size.y * 0.42), bag_rect.position + Vector2(bag_rect.size.x * 0.82, bag_rect.size.y * 0.88), strap_color, strap_w)
+	draw_line(bag_rect.position + Vector2(bag_rect.size.x * 0.82, bag_rect.size.y * 0.42), bag_rect.position + Vector2(bag_rect.size.x * 0.18, bag_rect.size.y * 0.88), strap_color, strap_w)
+	var pocket := Rect2(bag_rect.position + Vector2(bag_rect.size.x * 0.30, bag_rect.size.y * 0.60), Vector2(bag_rect.size.x * 0.40, bag_rect.size.y * 0.30))
+	_draw_polyline(PackedVector2Array([
+		pocket.position,
+		pocket.position + Vector2(pocket.size.x, 0.0),
+		pocket.position + pocket.size,
+		pocket.position + Vector2(0.0, pocket.size.y),
+	]), strap_color, strap_w, true)
 	var package_anchor: Vector2 = _apply_squash(Vector2(shoulder_center.x, shoulder_center.y + 34.0 * s), feet, squash_scale_x, squash_scale_y)
 	_draw_carried_packages(package_anchor, s)
 	var head_bob: float = sin(run_phase * 2.0 - 0.7) * 2.5 * s if grounded and not is_sliding else 0.0

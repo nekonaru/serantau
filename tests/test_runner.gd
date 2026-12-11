@@ -33,6 +33,7 @@ func _initialize() -> void:
 		"test_miss_feedback",
 		"test_input_buffering",
 		"test_spawn_invariants",
+		"test_powerup_spawn_safety",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -439,6 +440,7 @@ func test_sound_streams() -> bool:
 	expect(streams["miss"] is AudioStreamWAV, "sound_miss_is_generated")
 	expect(streams.get("step_bukittinggi") is AudioStreamWAV, "sound_step_bukittinggi_generated")
 	expect(streams.get("step_jakarta") is AudioStreamWAV, "sound_step_jakarta_generated")
+	expect(streams.get("land") is AudioStreamWAV, "sound_land_generated")
 	var night_wav: AudioStreamWAV = streams["music_3"] as AudioStreamWAV
 	expect_eq(night_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_night_loop_disabled")
 	inst.free()
@@ -528,6 +530,8 @@ func test_input_buffering() -> bool:
 	world.queue_free()
 	var expiry_world: GameWorld = _make_world()
 	expiry_world.start_run()
+	var land_seen: Array[String] = []
+	expiry_world.feedback.connect(func(kind: String) -> void: land_seen.append(kind))
 	expiry_world.try_jump()
 	for i: int in 36:
 		expiry_world.advance_simulation(1.0 / 60.0)
@@ -535,6 +539,7 @@ func test_input_buffering() -> bool:
 	for i: int in 20:
 		expiry_world.advance_simulation(1.0 / 60.0)
 	expect(expiry_world.grounded, "buffer_jump_expires_before_late_land")
+	expect(land_seen.has("land"), "landing_plays_land_sound")
 	expiry_world.queue_free()
 	var slide_world: GameWorld = _make_world()
 	slide_world.start_run()
@@ -593,4 +598,19 @@ func test_spawn_invariants() -> bool:
 			expect(row_zs[row_index + 1] - row_zs[row_index] >= 14.9, "soak_row_spacing")
 	expect_eq(soak.state, GameWorld.State.RUNNING, "soak_run_survives")
 	soak.queue_free()
+	return true
+
+
+func test_powerup_spawn_safety() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.FULL, 1, GameConfig.SPAWN_DISTANCE)
+	for seed_value: int in range(1, 51):
+		world.powerups.clear()
+		world.rng.seed = seed_value
+		world.call("_spawn_powerup")
+		var powerup: Dictionary = world.powerups[0] as Dictionary
+		if int(powerup.get("lane", 0)) == 1:
+			expect(absf(float(powerup.get("z", 0.0)) - GameConfig.SPAWN_DISTANCE) >= 7.0, "powerup_avoids_full_barrier")
+	world.queue_free()
 	return true
