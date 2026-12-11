@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.0
+
+Serantau v1.2.0 meningkatkan tipografi antarmuka dan efek suara inti dengan aset bebas berlisensi. Gameplay tidak berubah.
+
+## Peningkatan
+
+- **Tipografi Baloo 2.** Menu, teks HUD, tombol, dan pengaturan kini memakai Baloo 2, SemiBold untuk teks isi dan ExtraBold untuk judul panel. Font disubset ke karakter yang dipakai UI, jadi hanya menambah sekitar 84 KB.
+- **Efek suara dari sample.** Klik, jingle pengantaran dan pembukaan, tiga sweep power-up, dan dentuman tabrak kini memakai sample Kenney di bawah CC0, dikreditkan di `assets/audio/CREDITS.txt`. Musik, langkah kaki, lompatan, dan umpan balik sangat sering lainnya tetap digenerate di kode.
+
 ## v1.1.0
 
 Serantau v1.1.0 adalah poles mendalam atas rasa bermain, dunia, antarmuka, dan audio, tetap dengan fitur yang sama.

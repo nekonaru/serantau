@@ -2,6 +2,13 @@ extends Control
 
 enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO }
 
+# Baloo 2 (SIL OFL 1.1, see assets/fonts/OFL.txt), subsetted to the
+# characters the UI uses. SemiBold is the body font, ExtraBold is
+# reserved for large titles so they read as display type.
+const FONT_BODY: Font = preload("res://assets/fonts/Baloo2-SemiBold.ttf")
+const FONT_DISPLAY: Font = preload("res://assets/fonts/Baloo2-ExtraBold.ttf")
+const DISPLAY_FONT_MIN_SIZE := 36
+
 @onready var world: GameWorld = $World as GameWorld
 @onready var ui_layer: CanvasLayer = $UI as CanvasLayer
 
@@ -67,6 +74,7 @@ var _play_pivot_size: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_apply_fonts()
 	_register_actions()
 	_connect_world()
 	SaveData.data_changed.connect(_on_save_changed)
@@ -214,11 +222,19 @@ func _style(bg: Color, radius: int = 16, border: Color = Color(0, 0, 0, 0), bord
 	return style
 
 
+func _apply_fonts() -> void:
+	var app_theme := Theme.new()
+	app_theme.default_font = FONT_BODY
+	app_theme.default_font_size = 24
+	theme = app_theme
+
+
 func _make_label(text: String, font_size: int, color: Color = GameConfig.COL_INK, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = align
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", FONT_DISPLAY if font_size >= DISPLAY_FONT_MIN_SIZE else FONT_BODY)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	return label
@@ -230,6 +246,7 @@ func _make_button(text: String, min_height: float = 62.0) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(0.0, min_height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_override("font", FONT_BODY)
 	button.add_theme_font_size_override("font_size", 27)
 	button.add_theme_color_override("font_color", GameConfig.COL_WHITE)
 	button.add_theme_color_override("font_hover_color", GameConfig.COL_WHITE)
@@ -907,6 +924,7 @@ func _make_check(text: String, key: String) -> CheckBox:
 	check.text = text
 	check.focus_mode = Control.FOCUS_NONE
 	check.custom_minimum_size = Vector2(0.0, 58.0)
+	check.add_theme_font_override("font", FONT_BODY)
 	check.add_theme_font_size_override("font_size", 26)
 	check.add_theme_color_override("font_color", GameConfig.COL_TEAL_DARK)
 	check.toggled.connect(_on_setting_toggled.bind(key))

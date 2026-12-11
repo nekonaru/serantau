@@ -3,6 +3,20 @@ extends Node
 const MIX_RATE := 22050
 const PLAYER_COUNT := 6
 
+# Kenney CC0 samples (see assets/audio/CREDITS.txt). Each entry replaces
+# the generated stream of the same name when the file is present, so the
+# game keeps a working generated fallback for every sound.
+const SAMPLE_OVERRIDES: Dictionary = {
+	"click": "res://assets/audio/click.ogg",
+	"back": "res://assets/audio/back.ogg",
+	"unlock": "res://assets/audio/unlock.ogg",
+	"delivery": "res://assets/audio/delivery.ogg",
+	"crash": "res://assets/audio/crash.ogg",
+	"powerup_ojek": "res://assets/audio/powerup_ojek.ogg",
+	"powerup_shield": "res://assets/audio/powerup_shield.ogg",
+	"powerup_magnet": "res://assets/audio/powerup_magnet.ogg",
+}
+
 var streams: Dictionary = {}
 var players: Array[AudioStreamPlayer] = []
 var music_player: AudioStreamPlayer
@@ -44,8 +58,20 @@ func build_streams() -> void:
 	streams["unlock"] = _tone_stream([659.25, 783.99, 987.77, 1318.5], 0.09, 0.34)
 	for variant_index: int in 4:
 		streams["music_" + str(variant_index)] = _music_stream_variant(variant_index)
+	_apply_sample_overrides()
 	music_player.stream = streams["music_0"] as AudioStream
 	apply_volumes()
+
+
+func _apply_sample_overrides() -> void:
+	for key_v: Variant in SAMPLE_OVERRIDES.keys():
+		var key: String = String(key_v)
+		var path: String = String(SAMPLE_OVERRIDES[key])
+		if not ResourceLoader.exists(path):
+			continue
+		var sample: AudioStream = load(path) as AudioStream
+		if sample != null:
+			streams[key] = sample
 
 
 func play(sound_name: String) -> void:

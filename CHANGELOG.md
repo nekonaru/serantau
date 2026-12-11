@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.0
+
+Serantau v1.2.0 upgrades the interface typeface and core sound effects with free licensed assets. Gameplay is unchanged.
+
+## Improvements
+
+- **Baloo 2 typeface.** Menus, HUD text, buttons, and settings now use Baloo 2, SemiBold for body text and ExtraBold for panel titles. The fonts are subsetted to the characters the UI uses, so they add only about 84 KB.
+- **Sampled sound effects.** Clicks, the delivery and unlock jingles, the three power-up sweeps, and the crash thud now use Kenney samples under CC0, credited in `assets/audio/CREDITS.txt`. Music, footsteps, jumps, and other very frequent feedback stay generated in code.
+
 ## v1.1.0
 
 Serantau v1.1.0 is a deep polish pass over gameplay feel, world, interface, and audio, still with the same feature set.

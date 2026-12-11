@@ -1,0 +1,22 @@
+Serantau sound samples
+======================
+
+The .ogg files in this folder are trimmed and level-normalized excerpts
+from free CC0 packs by Kenney (www.kenney.nl). Credit is not mandatory
+under CC0; it is given here voluntarily.
+
+License: Creative Commons Zero (CC0), http://creativecommons.org/publicdomain/zero/1.0/
+You may use these assets in personal, educational, and commercial projects.
+
+Source mapping (Serantau file <- Kenney pack file):
+- click.ogg          <- Interface Sounds: Audio/click_001.ogg
+- back.ogg           <- Interface Sounds: Audio/back_001.ogg
+- unlock.ogg         <- Interface Sounds: Audio/confirmation_001.ogg
+- delivery.ogg       <- Music Jingles: Audio/Pizzicato jingles/jingles_PIZZI01.ogg
+- crash.ogg          <- Impact Sounds: Audio/impactWood_heavy_000.ogg
+- powerup_ojek.ogg   <- Digital Audio: Audio/powerUp1.ogg
+- powerup_shield.ogg <- Digital Audio: Audio/powerUp3.ogg
+- powerup_magnet.ogg <- Digital Audio: Audio/powerUp2.ogg
+
+All other sounds and the music are generated procedurally in
+autoload/sound_bank.gd.

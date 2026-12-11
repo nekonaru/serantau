@@ -28,6 +28,7 @@ func _initialize() -> void:
 		"test_projection_consistency",
 		"test_sky_blend_and_banner_queue",
 		"test_pattern_pools_and_guided_start",
+		"test_font_coverage",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -418,7 +419,29 @@ func test_sound_streams() -> bool:
 	expect(streams.has("music_3"), "sound_has_night_variant")
 	expect(streams.has("whoosh"), "sound_has_whoosh")
 	expect(streams.has("step"), "sound_has_step")
+	expect(streams["click"] is AudioStreamOggVorbis, "sound_click_is_sample")
+	expect(streams["back"] is AudioStreamOggVorbis, "sound_back_is_sample")
+	expect(streams["unlock"] is AudioStreamOggVorbis, "sound_unlock_is_sample")
+	expect(streams["delivery"] is AudioStreamOggVorbis, "sound_delivery_is_sample")
+	expect(streams["crash"] is AudioStreamOggVorbis, "sound_crash_is_sample")
+	expect(streams["powerup_ojek"] is AudioStreamOggVorbis, "sound_powerup_ojek_is_sample")
+	expect(streams["powerup_shield"] is AudioStreamOggVorbis, "sound_powerup_shield_is_sample")
+	expect(streams["powerup_magnet"] is AudioStreamOggVorbis, "sound_powerup_magnet_is_sample")
+	expect(streams["jump"] is AudioStreamWAV, "sound_jump_stays_generated")
 	var night_wav: AudioStreamWAV = streams["music_3"] as AudioStreamWAV
 	expect_eq(night_wav.loop_mode, AudioStreamWAV.LOOP_DISABLED, "sound_night_loop_disabled")
 	inst.free()
+	return true
+
+
+func test_font_coverage() -> bool:
+	var sample_text: String = "SERANTAU Kurir Nusantara 0123456789 Rp.,:!?+-/()%"
+	for path: String in ["res://assets/fonts/Baloo2-SemiBold.ttf", "res://assets/fonts/Baloo2-ExtraBold.ttf"]:
+		expect(FileAccess.file_exists(path), "font_exists_" + path.get_file())
+		var font: Font = load(path) as Font
+		expect(font != null, "font_loads_" + path.get_file())
+		if font == null:
+			continue
+		for i: int in sample_text.length():
+			expect(font.has_char(sample_text.unicode_at(i)), "font_glyph_%s_%d" % [path.get_file(), sample_text.unicode_at(i)])
 	return true
