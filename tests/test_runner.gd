@@ -40,6 +40,7 @@ func _initialize() -> void:
 		"test_gate_preview_pick",
 		"test_storm_splashes",
 		"test_weather_shade_blend",
+		"test_time_shade_blend",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -756,5 +757,28 @@ func test_weather_shade_blend() -> bool:
 		world.set("_storm_fade", 1.0)
 	var storm_shade: Color = world.call("_shade", base) as Color
 	expect(absf(storm_shade.r - 0.39) < 0.001 and absf(storm_shade.g - 0.492) < 0.001, "weather_shade_reaches_storm")
+	world.queue_free()
+	return true
+
+
+func test_time_shade_blend() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_weather_index = 0
+	world._weather_fade = 0.0
+	if world.get("_storm_fade") != null:
+		world.set("_storm_fade", 0.0)
+	var base: Color = Color(0.5, 0.6, 0.7, 1.0)
+	var evening_expected: Color = base.lerp(Color(1.0, 0.55, 0.25, 1.0), 0.22)
+	world.current_time_index = 1
+	world.distance_m = 340.0
+	expect_eq(world.call("_shade", base) as Color, base, "time_shade_noon_identity")
+	world.distance_m = 399.0
+	var late_shade: Color = world.call("_shade", base) as Color
+	expect(absf(late_shade.r - evening_expected.r) < 0.01 and absf(late_shade.g - evening_expected.g) < 0.01 and absf(late_shade.b - evening_expected.b) < 0.01, "time_shade_blends_to_evening")
+	world.current_time_index = 2
+	world.distance_m = 400.0
+	var boundary_shade: Color = world.call("_shade", base) as Color
+	expect(absf(boundary_shade.r - late_shade.r) < 0.01 and absf(boundary_shade.g - late_shade.g) < 0.01, "time_shade_continuous_at_boundary")
 	world.queue_free()
 	return true

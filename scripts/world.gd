@@ -1254,15 +1254,23 @@ func _jump_px() -> float:
 	return jump_height * 68.0 * _width_scale(_view_size())
 
 
-func _shade(color: Color) -> Color:
+func _apply_time_shade(color: Color, time_index: int) -> Color:
 	var result: Color = color
-	match current_time_index:
+	match time_index:
 		0:
 			result = result.lerp(Color(1.0, 0.90, 0.76, 1.0), 0.12)
 		2:
 			result = result.lerp(Color(1.0, 0.55, 0.25, 1.0), 0.22)
 		3:
 			result = Color(result.r * 0.42, result.g * 0.52, result.b * 0.70, result.a)
+	return result
+
+
+func _shade(color: Color) -> Color:
+	var result: Color = _apply_time_shade(color, current_time_index)
+	var blend_now: float = _sky_blend()
+	if blend_now > 0.001:
+		result = result.lerp(_apply_time_shade(color, (current_time_index + 1) % 4), blend_now)
 	if _weather_fade > 0.001 or _storm_fade > 0.001:
 		var rain_result: Color = result.lerp(Color(0.55, 0.62, 0.70, result.a), 0.20)
 		var storm_result: Color = Color(result.r * 0.78, result.g * 0.82, result.b * 0.88, result.a)
@@ -1637,13 +1645,9 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 				draw_line(p1, p2, dash_color, width)
 			z += 4.0
 
-	var fog_alpha: float = 0.0
-	if current_time_index == 3:
-		fog_alpha = 0.20
-	if current_weather_index == 1:
-		fog_alpha = maxf(fog_alpha, 0.16)
-	elif current_weather_index == 2:
-		fog_alpha = maxf(fog_alpha, 0.26)
+	var fog_alpha: float = float(_sky_colors()[2]) * 0.20
+	if current_weather_index >= 1:
+		fog_alpha = maxf(fog_alpha, lerpf(0.16, 0.26, _storm_fade) * _weather_fade)
 	if fog_alpha > 0.0:
 		var fog_steps: int = 6
 		var fog_band_h: float = size.y * 0.12
