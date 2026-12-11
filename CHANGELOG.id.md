@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.22.0
+
+Serantau v1.22.0 memperluas pengaturan kurangi gerakan ke dua elemen antarmuka bergerak terakhir. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Tombol menu yang diam.** Tombol MAIN yang berdenyut kini memegang skala dasarnya saat kurangi gerakan aktif, dan kembali berdenyut saat pengaturan mati.
+- **Popup uang yang diam.** Popup uang hasil pengantaran kini memudar di tempat saat kurangi gerakan aktif, bukan lagi naik, sambil tetap mempertahankan waktu fade-nya.
+
 ## v1.21.0
 
 Serantau v1.21.0 memudarkan hujan, genangan, dan daun badai mengikuti cuaca itu sendiri, bukan lagi berganti pada batas cuaca. Aturan gameplay tidak berubah.
