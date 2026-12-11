@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.17.0
+
+Serantau v1.17.0 melembutkan kabut horizon dan menghaluskan transisi bulan menuju malam. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Kabut horizon bergradasi.** Kabut malam dan cuaca kini digambar sebagai enam strip bertumpuk dengan profil alpha parabola, terkuat tepat di garis horizon dan memudar menjadi nol di kedua tepi, bukan lagi satu persegi dengan batas atas dan bawah yang keras.
+- **Bintang berkelip.** Bintang malam kini berkilau lembut dengan fase dan kecepatan per bintang. Kilau berhenti sepenuhnya saat kurangi gerakan aktif.
+- **Sabit yang tumbuh.** Bayangan bulan kini masuk bertahap seiring malam turun, sehingga sabit tumbuh dari bulan penuh dan bukan lagi muncul mendadak pada titik tengah.
+
 ## v1.16.0
 
 Serantau v1.16.0 membuat badai terlihat sebasah hujan dan menenangkan sorotan jalur rumah saat kurangi gerakan. Aturan gameplay tidak berubah.

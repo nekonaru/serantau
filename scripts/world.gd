@@ -1400,13 +1400,16 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 	var glow_color: Color = Color(1.0, 0.80, 0.40, 0.32).lerp(Color(0.90, 0.92, 0.80, 0.16), night_factor)
 	draw_circle(Vector2(sun_x, sun_y), sun_r * 1.3, glow_color)
 	draw_circle(Vector2(sun_x, sun_y), sun_r, body_color)
-	if night_factor > 0.5:
-		draw_circle(Vector2(sun_x + sun_r * 0.45, sun_y - sun_r * 0.18), sun_r * 0.82, top)
+	var eclipse: float = clampf((night_factor - 0.45) / 0.55, 0.0, 1.0)
+	if eclipse > 0.0:
+		draw_circle(Vector2(sun_x + sun_r * lerpf(0.08, 0.45, eclipse), sun_y - sun_r * 0.18), sun_r * 0.82, top)
 	if night_factor > 0.03:
 		for i: int in 42:
 			var star_x: float = fmod(float(i) * 173.3, size.x)
 			var star_y: float = fmod(float(i) * 97.7, horizon * 0.85)
 			var star_alpha: float = night_factor * (0.30 + 0.45 * fmod(float(i) * 0.37, 1.0))
+			if not reduce_motion:
+				star_alpha *= 0.75 + 0.25 * sin(run_clock * (1.5 + fmod(float(i) * 0.37, 1.0) * 1.5) + float(i) * 1.7)
 			draw_circle(Vector2(star_x, star_y), 1.3, Color(1.0, 1.0, 1.0, star_alpha))
 
 	var cloud_color: Color = Color(1.0, 1.0, 1.0, lerpf(0.75, 0.25, night_factor))
@@ -1639,7 +1642,13 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 	elif current_weather_index == 2:
 		fog_alpha = maxf(fog_alpha, 0.26)
 	if fog_alpha > 0.0:
-		draw_rect(Rect2(0.0, horizon - size.y * 0.055, size.x, size.y * 0.12), Color(0.92, 0.95, 1.0, fog_alpha))
+		var fog_steps: int = 6
+		var fog_band_h: float = size.y * 0.12
+		for fog_step: int in fog_steps:
+			var fog_t: float = (float(fog_step) + 0.5) / float(fog_steps)
+			var fog_profile: float = clampf(1.0 - pow(2.0 * fog_t - 1.0, 2.0), 0.0, 1.0)
+			var fog_y: float = horizon - size.y * 0.055 + fog_band_h * float(fog_step) / float(fog_steps)
+			draw_rect(Rect2(0.0, fog_y, size.x, fog_band_h / float(fog_steps) + 1.0), Color(0.92, 0.95, 1.0, fog_alpha * fog_profile))
 
 
 func draw_polygon_outline(points: PackedVector2Array, fill: Color, _outline: Color) -> void:

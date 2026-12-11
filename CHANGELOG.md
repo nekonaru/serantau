@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.17.0
+
+Serantau v1.17.0 softens the horizon fog and smooths the moon transition into night. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Graded horizon fog.** Night and weather fog now draw as six stacked strips with a parabolic alpha profile, strongest at the horizon line and fading to nothing at both edges, instead of one rectangle with hard top and bottom borders.
+- **Twinkling stars.** Night stars gently shimmer with per-star phase and speed. The shimmer stops completely when reduce motion is on.
+- **Growing crescent.** The moon shadow now slides in gradually as night falls, so the crescent grows out of the full moon instead of popping in at the halfway point.
+
 ## v1.16.0
 
 Serantau v1.16.0 makes storms look as wet as rain and stills the house lane highlight under reduce motion. Gameplay rules are unchanged.
