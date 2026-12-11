@@ -1808,7 +1808,7 @@ func _draw_package(package: Dictionary, size: Vector2) -> void:
 	var z: float = float(package.get("z", 0.0))
 	var lane_pos: float = float(package.get("lane_pos", float(package.get("lane", 0))))
 	var base: Vector2 = Vector2(_lane_offset_x(z, lane_pos * 0.64, size), _ground_y(z, size))
-	var bob: float = sin(run_clock * 4.0 + z) * 2.0 * _width_scale(size) * _scale_for_z(z)
+	var bob: float = 0.0 if reduce_motion else sin(run_clock * 4.0 + z) * 2.0 * _width_scale(size) * _scale_for_z(z)
 	base.y += bob
 	var s: float = _width_scale(size) * _scale_for_z(z)
 	var special: bool = bool(package.get("special", false))
@@ -1816,7 +1816,7 @@ func _draw_package(package: Dictionary, size: Vector2) -> void:
 	var front: Color = _shade((map.get("special_color", GameConfig.COL_BROWN) as Color) if special else GameConfig.COL_BROWN)
 	_draw_box(base, 46.0 * s, 42.0 * s, front)
 	if special:
-		var star_angle: float = run_clock * 2.0 + z
+		var star_angle: float = z if reduce_motion else run_clock * 2.0 + z
 		var star_center: Vector2 = base + Vector2(0.0, -56.0 * s)
 		var star_points := PackedVector2Array()
 		for k: int in 4:
@@ -1833,6 +1833,12 @@ func _outline_color() -> Color:
 
 func _outline_width_factor() -> float:
 	return lerpf(1.0, 1.6, maxf(_night_factor(), _storm_fade))
+
+
+func _cart_blink_on(z: float) -> bool:
+	if reduce_flash or reduce_motion:
+		return true
+	return sin(run_clock * 6.0 + z) > 0.0
 
 
 func _draw_box(base: Vector2, w: float, h: float, front: Color) -> void:
@@ -1866,7 +1872,7 @@ func _draw_powerup(powerup: Dictionary, size: Vector2) -> void:
 	var lane: int = int(powerup.get("lane", 0))
 	var base: Vector2 = Vector2(_lane_offset_x(z, float(lane) * 0.64, size), _ground_y(z, size))
 	var s: float = _width_scale(size) * _scale_for_z(z)
-	var bob: float = sin(run_clock * 4.5 + z * 0.7) * 6.0 * s
+	var bob: float = 0.0 if reduce_motion else sin(run_clock * 4.5 + z * 0.7) * 6.0 * s
 	var center: Vector2 = base + Vector2(0.0, -58.0 * s + bob)
 	var kind: int = int(powerup.get("kind", 0))
 	var color: Color = GameConfig.COL_GOLD_LIGHT
@@ -1944,7 +1950,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 			rect.position + rect.size,
 			rect.position + Vector2(0.0, rect.size.y),
 		]), _outline_color(), maxf(2.0, 4.0 * s * _outline_width_factor()), true)
-		var blink_on: bool = sin(run_clock * 6.0 + z) > 0.0
+		var blink_on: bool = _cart_blink_on(z)
 		var blink_color: Color = GameConfig.COL_GOLD_LIGHT if blink_on else _shade(Color(0.55, 0.20, 0.16, 1.0))
 		draw_circle(rect.position + Vector2(12.0 * s, 12.0 * s), 5.0 * s, blink_color)
 		draw_circle(rect.position + Vector2(rect.size.x - 12.0 * s, 12.0 * s), 5.0 * s, blink_color)
