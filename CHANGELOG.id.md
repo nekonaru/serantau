@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.20.0
+
+Serantau v1.20.0 membaurkan jarak pandang malam dan setiap isyarat malam melewati transisi yang sama dengan langit. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Jarak pandang yang membaur.** Jarak pandang efektif kini bertransisi dari 70 m ke jarak malam 55 m mengikuti faktor malam, bukan lagi menyusut 15 m dalam satu frame pada batas segmen. Fade gerbang memakai nilai membaur yang sama.
+- **Isyarat malam yang membaur.** Cahaya tepi jalan, warna dan ketebalan garis rintangan, jendela rumah, halo lampu jalan, dan kerucut lampu kurir kini mengikuti fade malam dan badai, bukan lagi berganti pada batas fase.
+
 ## v1.19.0
 
 Serantau v1.19.0 membaurkan shading objek dan kabut horizon melewati perubahan waktu, bukan lagi menyentak pada batas segmen. Aturan gameplay tidak berubah.

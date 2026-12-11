@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.20.0
+
+Serantau v1.20.0 blends the night view distance and every night cue through the same transitions as the sky. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Blended view distance.** Effective view now lerps from 70 m to the 55 m night distance by the night factor, instead of shrinking 15 m in one frame at the segment boundary. The gate fade uses the same blended value.
+- **Blended night cues.** Road edge glow, obstacle outline color and width, house windows, street lamp halos, and the courier lamp cone now follow the night and storm fades instead of switching at the phase boundary.
+
 ## v1.19.0
 
 Serantau v1.19.0 blends object shading and horizon fog through time-of-day changes instead of snapping at segment boundaries. Gameplay rules are unchanged.
