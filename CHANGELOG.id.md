@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.7.0
+
+Serantau v1.7.0 menambahkan bunyi pendaratan, mendetailkan tas kurir, menjaga reset data, dan memperbaiki spawn power-up di dalam baris penuh. Aturan gameplay tidak berubah.
+
+## Peningkatan
+
+- **Bunyi pendaratan.** Menyentuh tanah setelah lompat kini membunyikan bunyi rendah lembut di bawah debu pendaratan dan squash, sehingga pendaratan terasa berbobot. Bunyi mengikuti volume efek dan pengaturan bisu.
+- **Tas kurir yang detail.** Tas kini menggambar tali bersilang dan garis kantong depan, bukan lagi dua nada datar.
+- **Reset yang tidak bersenjata sendiri.** Reset data dua langkah kini tidak bersenjata sendiri setelah 4 detik, sehingga reset yang bersenjata tidak lagi menunggu tanpa batas di balik layar Pengaturan.
+
+## Perbaikan bug
+
+- **Power-up yang tak terjangkau.** Power-up bisa spawn pada jalur dan jarak yang sama dengan baris penuh, sehingga hanya bisa diambil dengan menabrak. Kini power-up bergeser menjauhi baris penuh persis seperti paket. Ditemukan oleh test keamanan spawn 50 seed.
+
 ## v1.6.0
 
 Serantau v1.6.0 menambahkan pose lemparan pengantaran dan langkah kaki mengikuti permukaan, memperdalam lapisan horizon, dan memperbaiki spacing rintangan sesudah gerbang map yang ditemukan oleh soak test spawn baru. Aturan gameplay tidak berubah.

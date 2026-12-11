@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.7.0
+
+Serantau v1.7.0 adds a landing sound, details the courier bag, guards the data reset, and fixes power-up spawns inside full barriers. Gameplay rules are unchanged.
+
+## Improvements
+
+- **Landing thud.** Touching down from a jump now plays a soft low thud under the landing dust and squash, so landings have weight. It respects the effects volume and mute settings.
+- **Detailed courier bag.** The bag now draws crossed straps and a front pocket outline instead of two flat tones.
+- **Self-disarming reset.** The two-step data reset disarms itself after 4 seconds, so an armed reset can no longer sit waiting indefinitely behind the settings screen.
+
+## Bug fixes
+
+- **Unreachable power-ups.** Power-ups could spawn on the same lane and distance as a full barrier, making them collectible only by crashing. They now shift away from full barriers exactly like packages do. Found by a 50-seed spawn safety test.
+
 ## v1.6.0
 
 Serantau v1.6.0 adds a delivery throw pose and surface footsteps, deepens the horizon layers, and fixes obstacle spacing after map gates found by a new spawn soak test. Gameplay rules are unchanged.
