@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "1.24.0"
+const GAME_VERSION := "2.0.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -46,6 +46,15 @@ const INVINCIBLE_DURATION := 6.0
 const MAGNET_DURATION := 8.0
 const SHIELD_INVINCIBLE_DURATION := 1.0
 
+const CONTAINER_HEIGHT := 1.2
+const CONTAINER_LEN := 12.0
+const CONTAINER_RAMP := 3.0
+const DRONE_HEIGHT := 3.2
+const DRONE_DURATION := 4.0
+const SNEAKERS_DURATION := 6.0
+const SNEAKERS_JUMP_MULT := 1.35
+const STREAK_TIMEOUT := 4.0
+
 const WEATHER_NAMES: Array[String] = ["Cerah", "Hujan", "Badai"]
 const TIME_NAMES: Array[String] = ["Pagi", "Siang", "Sore", "Malam"]
 
@@ -74,6 +83,18 @@ const MAPS: Array = [
 		"accent": Color(0.900, 0.450, 0.250, 1.0),
 		"special_color": Color(0.900, 0.400, 0.300, 1.0),
 	},
+	{
+		"id": "surabaya",
+		"name": "Surabaya",
+		"tagline": "Jembatan Suramadu dan patung Suro Boyo",
+		"special_name": "Rawon",
+		"sky_top": Color(0.360, 0.620, 0.880, 1.0),
+		"sky_bottom": Color(0.820, 0.920, 0.940, 1.0),
+		"ground": Color(0.550, 0.680, 0.520, 1.0),
+		"road": Color(0.320, 0.330, 0.360, 1.0),
+		"accent": Color(0.900, 0.450, 0.200, 1.0),
+		"special_color": Color(0.160, 0.300, 0.280, 1.0),
+	},
 ]
 
 const SHOP_ITEMS: Array = [
@@ -98,6 +119,8 @@ const MISSIONS: Array = [
 	{"id": "paket_100", "metric": "packages", "target": 100, "reward": 60000, "keys": 3, "text": "Kumpulkan 100 paket"},
 	{"id": "lari_3", "metric": "runs", "target": 3, "reward": 10000, "keys": 1, "text": "Selesaikan 3 lari"},
 	{"id": "skor_500", "metric": "best_score", "target": 500, "reward": 15000, "keys": 1, "text": "Capai skor 500"},
+	{"id": "streak_10", "metric": "best_streak", "target": 10, "reward": 15000, "keys": 1, "text": "Capai streak 10"},
+	{"id": "drone_1", "metric": "drone_uses", "target": 1, "reward": 10000, "keys": 1, "text": "Terbang dengan Drone sekali"},
 ]
 
 

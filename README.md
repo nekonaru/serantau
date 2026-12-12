@@ -85,12 +85,16 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | **Ojek Tumpangan** | Ride through obstacles, invincible for 6 seconds |
 | **Jas Hujan** | A raincoat shield that blocks one crash |
 | **Magnet Paket** | Pulls packages from all three lanes for 8 seconds |
+| **Drone Kurir** | Fly over everything for 4 seconds, collecting a line of airborne packages |
+| **Sepatu Lari** | Jump higher and longer for 6 seconds |
+| **Paket Misteri** | A surprise reward: rupiah, a key, or a random power-up |
 
 ### Areas, Time, and Weather
 
 | Feature | Description |
 |---------|-------------|
-| **Two areas** | Bukittinggi with Jam Gadang and Jakarta with Monas, swapping every 500 m through a welcome gate |
+| **Three areas** | Bukittinggi with Jam Gadang, Jakarta with Monas, and Surabaya with the Suramadu bridge, swapping every 500 m through a named welcome gate |
+| **Rideable containers** | Roll up a container ramp or jump onto its roof, run along the top collecting packages, then drop off the far end |
 | **Day cycle** | Morning, noon, evening, and night rotate every 400 m. Evenings pay x1.25, nights shorten view distance |
 | **Weather cycle** | Clear, rain, and storm arrive with a 3 second warning and pay x1, x1.5, and x2. Wind never pushes you into a crash |
 
@@ -99,8 +103,9 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | Feature | Description |
 |---------|-------------|
 | **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, and caps. Cosmetics never change gameplay |
-| **Food collection** | Each area hides a special package. Collect it once to unlock keripik sanjai or kerak telor forever |
-| **Local saves** | Wallet, records, cosmetics, collection, and settings save on your device. No account and no internet |
+| **Food collection** | Each area hides a special package. Collect it once to unlock keripik sanjai, kerak telor, or rawon forever |
+| **Courier missions** | Three rotating missions pay rupiah and keys. Keys revive you once per run from the game over screen |
+| **Local saves** | Wallet, keys, records, cosmetics, collection, missions, and settings save on your device. No account and no internet |
 
 ---
 

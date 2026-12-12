@@ -85,12 +85,16 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | **Ojek Tumpangan** | Melaju menembus rintangan, kebal selama 6 detik |
 | **Jas Hujan** | Perisai jas hujan yang menahan satu tabrakan |
 | **Magnet Paket** | Menarik paket dari ketiga jalur selama 8 detik |
+| **Drone Kurir** | Terbang melewati semua rintangan selama 4 detik, mengumpulkan baris paket udara |
+| **Sepatu Lari** | Melompat lebih tinggi dan lebih lama selama 6 detik |
+| **Paket Misteri** | Hadiah kejutan: rupiah, kunci, atau power-up acak |
 
 ### Daerah, Waktu, dan Cuaca
 
 | Fitur | Keterangan |
 |---------|-------------|
-| **Dua daerah** | Bukittinggi dengan Jam Gadang dan Jakarta dengan Monas, berganti setiap 500 m melalui gapura selamat datang |
+| **Tiga daerah** | Bukittinggi dengan Jam Gadang, Jakarta dengan Monas, dan Surabaya dengan Jembatan Suramadu, berganti setiap 500 m melalui gapura bernama |
+| **Kontainer yang bisa dinaiki** | Naiki ramp kontainer atau lompat ke atapnya, berlari di atasnya mengumpulkan paket, lalu turun dari ujung belakang |
 | **Siklus siang** | Pagi, siang, sore, dan malam berganti setiap 400 m. Sore membayar x1,25, malam mempersingkat jarak pandang |
 | **Siklus cuaca** | Cerah, hujan, dan badai datang dengan peringatan 3 detik dan membayar x1, x1,5, dan x2. Angin tidak pernah mendorongmu menuju tabrakan |
 
@@ -99,8 +103,9 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | Fitur | Keterangan |
 |---------|-------------|
 | **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, dan topi kosmetik. Kosmetik tidak pernah mengubah gameplay |
-| **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial. Kumpulkan sekali untuk membuka keripik sanjai atau kerak telor selamanya |
-| **Simpanan lokal** | Dompet, rekor, kosmetik, koleksi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |
+| **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial. Kumpulkan sekali untuk membuka keripik sanjai, kerak telor, atau rawon selamanya |
+| **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci. Kunci menghidupkanmu sekali per lari dari layar selesai |
+| **Simpanan lokal** | Dompet, kunci, rekor, kosmetik, koleksi, misi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |
 
 ---
 
