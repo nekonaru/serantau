@@ -1936,8 +1936,11 @@ func _draw_sorted_objects(size: Vector2) -> void:
 		var obstacle: Dictionary = obstacle_v as Dictionary
 		if bool(obstacle.get("broken", false)):
 			continue
-		if _object_visible(float(obstacle.get("z", 0.0)), view):
-			entries.append({"z": float(obstacle.get("z", 0.0)), "kind": "obstacle", "data": obstacle})
+		var entry_z: float = float(obstacle.get("z", 0.0))
+		if int(obstacle.get("type", -1)) == ObstacleType.CONTAINER:
+			entry_z -= float(obstacle.get("len", GameConfig.CONTAINER_LEN))
+		if _object_visible(entry_z, view):
+			entries.append({"z": entry_z, "kind": "obstacle", "data": obstacle})
 	entries.sort_custom(Callable(self, "_draw_entry_before"))
 	for entry: Dictionary in entries:
 		var data: Dictionary = entry.get("data", {}) as Dictionary

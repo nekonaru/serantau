@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.4
+
+Serantau v2.0.4 hardens save loading against corrupt mission data and fades containers in from their near end.
+
+## Bug fixes
+
+- **Corrupt missions crash.** A save whose missions field was not an array aborted loading with a cast error. It is now reset to empty and refilled with three missions like any other corrupt field.
+- **Container pop-in.** Containers entered the draw list by their far end, so a 12 m container appeared suddenly a dozen meters later than its front face should. Visibility and fade now use the near end like every other object.
+
 ## v2.0.3
 
 Serantau v2.0.3 fixes streak counting at full capacity and packages left floating when their container breaks.

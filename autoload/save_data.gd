@@ -272,6 +272,8 @@ func _next_mission_id(active_ids: Array) -> String:
 
 
 func _validate_missions() -> void:
+	if not (data.get("missions_active", null) is Array):
+		data["missions_active"] = []
 	var active: Array = data.get("missions_active", []) as Array
 	var cleaned: Array = []
 	for entry_v: Variant in active:
