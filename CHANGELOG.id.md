@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.6
+
+Serantau v2.0.6 membatasi popup uang yang tampil bersamaan dan menyelaraskan dokumen desain dengan sistem yang sudah dirilis.
+
+## Perbaikan bug
+
+- **Batas popup.** Popup uang hasil kini dibatasi maksimal enam label bersamaan, dengan yang terlama disingkirkan lebih dulu, bukan lagi tumbuh tanpa batas pada momen padat.
+
 ## v2.0.5
 
 Serantau v2.0.5 memberi power-up baru ikonnya sendiri dan menggambar drone yang membawamu.
