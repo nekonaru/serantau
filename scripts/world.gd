@@ -843,6 +843,7 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 	vertical_velocity = 0.0
 	slide_after_land = false
 	jump_buffer_left = 0.0
+	obstacle["broken"] = true
 	_crash_elapsed = 0.0
 	crash_left = 0.9
 	crash_speed = speed_mps
@@ -851,6 +852,22 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 	_spawn_burst(_player_screen_pos() + Vector2(0.0, -70.0), GameConfig.COL_RED, 18, 260.0, 0.60, 6.0, 340.0)
 	feedback.emit("crash")
 	crashed.emit()
+
+
+func revive_run() -> void:
+	if state != State.CRASHED:
+		return
+	state = State.RUNNING
+	grounded = true
+	jump_height = 0.0
+	vertical_velocity = 0.0
+	slide_after_land = false
+	jump_buffer_left = 0.0
+	invincible_left = 3.0
+	_crash_elapsed = 0.0
+	crash_left = 0.0
+	crash_emitted = false
+	feedback.emit("revive")
 
 
 func _try_collect_package(package: Dictionary, _index: int) -> void:

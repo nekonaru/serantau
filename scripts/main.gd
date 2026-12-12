@@ -1,6 +1,6 @@
 extends Control
 
-enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO }
+enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO, MISSIONS }
 
 # Baloo 2 (SIL OFL 1.1, see assets/fonts/OFL.txt), subsetted to the
 # characters the UI uses. SemiBold is the body font, ExtraBold is
@@ -63,6 +63,11 @@ var _last_run_stats: Dictionary = {}
 var _gameover_elapsed: float = 0.0
 var _gameover_new_record: bool = false
 var _gameover_done: bool = true
+var revive_button: Button
+var missions_list: VBoxContainer
+var missions_keys_label: Label
+var _revived_this_run: bool = false
+var _checking_missions: bool = false
 var menu_play_button: Button
 var menu_logo_rect: TextureRect
 var menu_wallet_chip: PanelContainer
@@ -91,6 +96,7 @@ func _ready() -> void:
 	_build_gameover()
 	_build_shop()
 	_build_collection()
+	_build_missions()
 	_build_settings()
 	_build_howto()
 	_refresh_settings_controls()
@@ -137,11 +143,33 @@ func _connect_world() -> void:
 
 
 func _on_save_changed() -> void:
+	_check_missions_rewarded()
 	_refresh_menu_labels()
 	if screen == Screen.SHOP:
 		_refresh_shop()
 	if screen == Screen.COLLECTION:
 		_refresh_collection()
+	if screen == Screen.MISSIONS:
+		_refresh_missions()
+
+
+func _check_missions_rewarded() -> void:
+	if _checking_missions:
+		return
+	_checking_missions = true
+	var completed: Array = SaveData.check_missions()
+	_checking_missions = false
+	if completed.is_empty():
+		return
+	var total_money: int = 0
+	var total_keys: int = 0
+	for def_v: Variant in completed:
+		var def: Dictionary = def_v as Dictionary
+		total_money += int(def.get("reward", 0))
+		total_keys += int(def.get("keys", 0))
+	if screen == Screen.PLAYING or screen == Screen.GAMEOVER:
+		_spawn_popup("Misi selesai! +" + GameConfig.format_rupiah(total_money) + " • Kunci +" + str(total_keys))
+		SoundBank.play("unlock")
 
 
 func _notification(what: int) -> void:
@@ -175,7 +203,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Screen.PAUSED:
 				_click()
 				_resume_game()
-			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS:
+			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS, Screen.MISSIONS:
 				_click("back")
 				_show_menu()
 			Screen.HOWTO:
@@ -186,6 +214,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_click("back")
 					_show_menu()
 			Screen.GAMEOVER:
+				_record_run_stats(_last_run_stats)
 				_click("back")
 				_show_menu()
 		get_viewport().set_input_as_handled()
@@ -476,6 +505,10 @@ class MenuIcon:
 					c + Vector2(-r, r * 0.7),
 				]), icon_color)
 				draw_line(c + Vector2(0.0, -r * 0.42), c + Vector2(0.0, r * 0.42), bg_color, 2.5)
+			"mission":
+				draw_arc(c, r * 0.95, 0.0, TAU, 24, icon_color, 3.0)
+				draw_arc(c, r * 0.58, 0.0, TAU, 20, icon_color, 3.0)
+				draw_circle(c, r * 0.22, icon_color)
 			"settings":
 				for i: int in 6:
 					var angle: float = TAU * float(i) / 6.0
@@ -620,7 +653,7 @@ func _build_menu() -> void:
 	menu_secondary_grid.offset_left = -290.0
 	menu_secondary_grid.offset_right = 290.0
 	menu_secondary_grid.offset_top = 444.0
-	menu_secondary_grid.offset_bottom = 556.0
+	menu_secondary_grid.offset_bottom = 632.0
 	menu_secondary_grid.add_theme_constant_override("h_separation", 10)
 	menu_secondary_grid.add_theme_constant_override("v_separation", 10)
 	menu_secondary_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -661,14 +694,23 @@ func _build_menu() -> void:
 	)
 	_connect_press_anim(settings_button, false)
 	menu_secondary_grid.add_child(settings_button)
+	var missions_button: Button = _make_icon_button("Misi", "mission", false, 56.0, 22)
+	missions_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	missions_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	missions_button.pressed.connect(func() -> void:
+		_click()
+		_show_missions()
+	)
+	_connect_press_anim(missions_button, false)
+	menu_secondary_grid.add_child(missions_button)
 	menu_tagline_label = _make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan.  •  v" + GameConfig.GAME_VERSION, 20, GameConfig.COL_CREAM)
 	menu_tagline_label.add_theme_constant_override("outline_size", 6)
 	menu_tagline_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
 	menu_tagline_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	menu_tagline_label.offset_left = -340.0
 	menu_tagline_label.offset_right = 340.0
-	menu_tagline_label.offset_top = 574.0
-	menu_tagline_label.offset_bottom = 610.0
+	menu_tagline_label.offset_top = 650.0
+	menu_tagline_label.offset_bottom = 686.0
 	root.add_child(menu_tagline_label)
 
 
@@ -734,18 +776,40 @@ func _build_gameover() -> void:
 	vbox.add_child(gameover_stats_label)
 	gameover_best_label = _make_label("", 22, Color(0.55, 0.38, 0.10, 1.0))
 	vbox.add_child(gameover_best_label)
+	revive_button = _make_gold_button("Hidupkan Lagi (1 Kunci)", 62.0)
+	revive_button.visible = false
+	revive_button.pressed.connect(_on_revive_pressed)
+	vbox.add_child(revive_button)
 	var again_button: Button = _make_gold_button("Main Lagi", 68.0)
 	again_button.pressed.connect(func() -> void:
+		_record_run_stats(_last_run_stats)
 		_click()
 		_begin_run()
 	)
 	vbox.add_child(again_button)
 	var menu_button: Button = _make_button("Menu Utama")
 	menu_button.pressed.connect(func() -> void:
+		_record_run_stats(_last_run_stats)
 		_click("back")
 		_show_menu()
 	)
 	vbox.add_child(menu_button)
+
+
+func _on_revive_pressed() -> void:
+	if screen != Screen.GAMEOVER:
+		return
+	if not SaveData.spend_key():
+		revive_button.visible = false
+		return
+	_revived_this_run = true
+	revive_button.visible = false
+	SoundBank.set_music_suspended(false)
+	SoundBank.apply_volumes()
+	world.revive_run()
+	screen = Screen.PLAYING
+	hud_root.visible = true
+	_show_only("")
 
 
 class CourierPreview:
@@ -897,6 +961,62 @@ func _build_collection() -> void:
 		_show_menu()
 	)
 	vbox.add_child(back_button)
+
+
+func _build_missions() -> void:
+	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
+	panels["missions"] = panel
+	var vbox: VBoxContainer = _panel_vbox(panel, 12)
+	vbox.add_child(_make_label("Misi Kurir", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
+	missions_keys_label = _make_label("", 23, Color(0.55, 0.38, 0.10, 1.0))
+	vbox.add_child(missions_keys_label)
+	missions_list = VBoxContainer.new()
+	missions_list.add_theme_constant_override("separation", 10)
+	vbox.add_child(missions_list)
+	var back_button: Button = _make_gold_button("Kembali")
+	back_button.pressed.connect(func() -> void:
+		_click("back")
+		_show_menu()
+	)
+	vbox.add_child(back_button)
+
+
+func _refresh_missions() -> void:
+	if missions_list == null:
+		return
+	missions_keys_label.text = "Kunci: " + str(SaveData.get_keys())
+	for child: Node in missions_list.get_children():
+		missions_list.remove_child(child)
+		child.queue_free()
+	var active: Array = SaveData.data.get("missions_active", []) as Array
+	for entry_v: Variant in active:
+		var entry: Dictionary = entry_v as Dictionary
+		var def: Dictionary = GameConfig.mission_def(String(entry.get("id", "")))
+		if def.is_empty():
+			continue
+		var card: PanelContainer = _card()
+		missions_list.add_child(card)
+		var margin := MarginContainer.new()
+		margin.add_theme_constant_override("margin_left", 18)
+		margin.add_theme_constant_override("margin_right", 18)
+		margin.add_theme_constant_override("margin_top", 12)
+		margin.add_theme_constant_override("margin_bottom", 12)
+		card.add_child(margin)
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		margin.add_child(row)
+		row.add_child(_make_label(String(def.get("text", "")), 24, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT))
+		var progress: int = SaveData.mission_progress(entry)
+		var target: int = int(def.get("target", 0))
+		row.add_child(_make_label(str(progress) + "/" + str(target) + "  •  Hadiah " + GameConfig.format_rupiah(int(def.get("reward", 0))) + " • " + str(int(def.get("keys", 0))) + " Kunci", 20, Color(0.30, 0.42, 0.44, 1.0), HORIZONTAL_ALIGNMENT_LEFT))
+
+
+func _show_missions() -> void:
+	screen = Screen.MISSIONS
+	hud_root.visible = false
+	_show_only("missions")
+	_refresh_missions()
 
 
 func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HSlider:
@@ -1176,6 +1296,9 @@ func _record_current_run_if_needed() -> void:
 
 func _begin_run() -> void:
 	_run_recorded = false
+	_revived_this_run = false
+	if revive_button != null:
+		revive_button.visible = false
 	screen = Screen.PLAYING
 	_show_only("")
 	hud_root.visible = true
@@ -1255,10 +1378,10 @@ func _apply_safe_area() -> void:
 		menu_play_button.offset_bottom = 428.0 + insets.y
 	if menu_secondary_grid != null:
 		menu_secondary_grid.offset_top = 444.0 + insets.y
-		menu_secondary_grid.offset_bottom = 556.0 + insets.y
+		menu_secondary_grid.offset_bottom = 632.0 + insets.y
 	if menu_tagline_label != null:
-		menu_tagline_label.offset_top = 574.0 + insets.y
-		menu_tagline_label.offset_bottom = 610.0 + insets.y
+		menu_tagline_label.offset_top = 650.0 + insets.y
+		menu_tagline_label.offset_bottom = 686.0 + insets.y
 
 
 func _set_label_text(label: Label, value: String) -> void:
@@ -1523,6 +1646,9 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("whoosh")
 		"miss":
 			SoundBank.play("miss")
+		"revive":
+			SoundBank.play("unlock")
+			_vibrate(60)
 		"shield":
 			SoundBank.play("shield")
 			_vibrate(90)
@@ -1549,7 +1675,11 @@ func _on_run_finished(stats: Dictionary) -> void:
 	_last_run_stats = stats
 	_gameover_elapsed = 0.0
 	_gameover_done = false
-	_record_run_stats(stats)
+	if not _revived_this_run and SaveData.get_keys() > 0:
+		revive_button.visible = true
+	else:
+		revive_button.visible = false
+		_record_run_stats(stats)
 	SoundBank.fade_music(0.35, 0.8)
 	SoundBank.play("gameover")
 	screen = Screen.GAMEOVER

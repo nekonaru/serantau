@@ -17,11 +17,14 @@ func default_data() -> Dictionary:
 	return {
 		"version": GameConfig.SAVE_VERSION,
 		"wallet": 0,
+		"keys": 0,
 		"best_score": 0,
 		"best_distance": 0,
 		"total_runs": 0,
 		"total_deliveries": 0,
 		"total_packages": 0,
+		"total_distance_m": 0,
+		"missions_active": [],
 		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default"],
 		"equipped": {
 			"uniform": "uniform_default",
@@ -80,6 +83,7 @@ func save_data() -> void:
 func reset_all() -> void:
 	data = default_data()
 	_save_pending = false
+	_validate_missions()
 	save_data()
 	data_changed.emit()
 
@@ -103,6 +107,8 @@ func _sanitize() -> void:
 	data["total_runs"] = maxi(int(data.get("total_runs", 0)), 0)
 	data["total_deliveries"] = maxi(int(data.get("total_deliveries", 0)), 0)
 	data["total_packages"] = maxi(int(data.get("total_packages", 0)), 0)
+	data["keys"] = maxi(int(data.get("keys", 0)), 0)
+	data["total_distance_m"] = maxi(int(data.get("total_distance_m", 0)), 0)
 	if not (data.get("owned_cosmetics", null) is Array):
 		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default"]
 	if not (data.get("equipped", null) is Dictionary):
@@ -113,6 +119,7 @@ func _sanitize() -> void:
 		var settings: Dictionary = default_data()["settings"] as Dictionary
 		data["settings"] = settings
 	_restore_starters_and_validate_nested()
+	_validate_missions()
 
 
 func _restore_starters_and_validate_nested() -> void:
@@ -183,12 +190,124 @@ func spend_money(amount: int) -> bool:
 	return true
 
 
+func get_keys() -> int:
+	return maxi(int(data.get("keys", 0)), 0)
+
+
+func add_keys(amount: int) -> int:
+	data["keys"] = maxi(get_keys() + amount, 0)
+	save_data()
+	data_changed.emit()
+	return get_keys()
+
+
+func spend_key() -> bool:
+	if get_keys() < 1:
+		return false
+	data["keys"] = get_keys() - 1
+	save_data()
+	data_changed.emit()
+	return true
+
+
+func _metric_value(metric: String) -> int:
+	match metric:
+		"distance":
+			return int(data.get("total_distance_m", 0))
+		"deliveries":
+			return int(data.get("total_deliveries", 0))
+		"packages":
+			return int(data.get("total_packages", 0))
+		"runs":
+			return int(data.get("total_runs", 0))
+		"best_score":
+			return int(data.get("best_score", 0))
+	return 0
+
+
+func mission_progress(entry: Dictionary) -> int:
+	var def: Dictionary = GameConfig.mission_def(String(entry.get("id", "")))
+	if def.is_empty():
+		return 0
+	var metric: String = String(def.get("metric", ""))
+	var baseline: int = 0 if metric == "best_score" else int(entry.get("baseline", 0))
+	return maxi(_metric_value(metric) - baseline, 0)
+
+
+func _mission_ids(active: Array) -> Array:
+	var ids: Array = []
+	for entry_v: Variant in active:
+		if typeof(entry_v) == TYPE_DICTIONARY:
+			ids.append(String((entry_v as Dictionary).get("id", "")))
+	return ids
+
+
+func _next_mission_id(active_ids: Array) -> String:
+	for entry_v: Variant in GameConfig.MISSIONS:
+		var def: Dictionary = entry_v as Dictionary
+		var mission_id: String = String(def.get("id", ""))
+		if active_ids.has(mission_id):
+			continue
+		if String(def.get("metric", "")) == "best_score" and _metric_value("best_score") >= int(def.get("target", 0)):
+			continue
+		return mission_id
+	return ""
+
+
+func _validate_missions() -> void:
+	var active: Array = data.get("missions_active", []) as Array
+	var cleaned: Array = []
+	for entry_v: Variant in active:
+		if typeof(entry_v) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = entry_v as Dictionary
+		var mission_id: String = String(entry.get("id", ""))
+		var def: Dictionary = GameConfig.mission_def(mission_id)
+		if def.is_empty() or _mission_ids(cleaned).has(mission_id):
+			continue
+		var metric: String = String(def.get("metric", ""))
+		var baseline: int = 0 if metric == "best_score" else maxi(int(entry.get("baseline", _metric_value(metric))), 0)
+		cleaned.append({"id": mission_id, "baseline": baseline})
+	while cleaned.size() < 3:
+		var next_id: String = _next_mission_id(_mission_ids(cleaned))
+		if next_id == "":
+			break
+		var next_def: Dictionary = GameConfig.mission_def(next_id)
+		var next_metric: String = String(next_def.get("metric", ""))
+		cleaned.append({"id": next_id, "baseline": 0 if next_metric == "best_score" else _metric_value(next_metric)})
+	data["missions_active"] = cleaned
+
+
+func check_missions() -> Array:
+	var completed: Array = []
+	var active: Array = (data.get("missions_active", []) as Array).duplicate(true)
+	var kept: Array = []
+	var changed: bool = false
+	for entry_v: Variant in active:
+		var entry: Dictionary = entry_v as Dictionary
+		var def: Dictionary = GameConfig.mission_def(String(entry.get("id", "")))
+		if not def.is_empty() and mission_progress(entry) >= int(def.get("target", 0)):
+			completed.append(def)
+			data["wallet"] = get_wallet() + maxi(int(def.get("reward", 0)), 0)
+			data["keys"] = get_keys() + maxi(int(def.get("keys", 0)), 0)
+			changed = true
+		else:
+			kept.append(entry)
+	if changed:
+		data["missions_active"] = kept
+		_validate_missions()
+		save_data()
+		data_changed.emit()
+	return completed
+
+
 func record_run(score: int, distance: int, deliveries: int, packages: int) -> void:
 	data["best_score"] = maxi(int(data.get("best_score", 0)), score)
 	data["best_distance"] = maxi(int(data.get("best_distance", 0)), distance)
 	data["total_runs"] = int(data.get("total_runs", 0)) + 1
 	data["total_deliveries"] = int(data.get("total_deliveries", 0)) + deliveries
 	data["total_packages"] = int(data.get("total_packages", 0)) + packages
+	data["total_distance_m"] = int(data.get("total_distance_m", 0)) + distance
 	data["first_run_done"] = true
 	save_data()
 	data_changed.emit()
