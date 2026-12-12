@@ -688,7 +688,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		if new_z < -4.0:
 			powerups.remove_at(i)
 			continue
-		if old_z > 1.1 and new_z <= 1.1 and not bool(powerup.get("taken", false)) and state == State.RUNNING and fly_height <= 2.0:
+		if old_z > 1.1 and new_z <= 1.1 and not bool(powerup.get("taken", false)) and state == State.RUNNING and fly_height <= 2.0 and surface_height < GameConfig.CONTAINER_HEIGHT:
 			if absf(float(powerup.get("lane", 0)) - player_lane_pos) < 0.52:
 				powerup["taken"] = true
 				_collect_powerup(int(powerup.get("kind", 0)))
@@ -1048,6 +1048,8 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 		return
 	var package_surface: float = float(package.get("surface", 0.0))
 	if fly_height > 2.0 and magnet_left <= 0.0 and package_surface < 2.8:
+		return
+	if surface_height >= GameConfig.CONTAINER_HEIGHT and package_surface < GameConfig.CONTAINER_HEIGHT and magnet_left <= 0.0:
 		return
 	if package_surface > 0.0 and magnet_left <= 0.0:
 		var player_total_height: float = jump_height + surface_height + fly_height

@@ -50,6 +50,7 @@ func _initialize() -> void:
 		"test_drone_collect_gates",
 		"test_container_top_collect",
 		"test_container_break_drops_package",
+		"test_container_collect_gates",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1040,5 +1041,23 @@ func test_container_break_drops_package() -> bool:
 	expect(not world.shield_active, "container_break_consumes_shield")
 	var top_package: Dictionary = world.packages[0] as Dictionary
 	expect_eq(float(top_package.get("surface", -1.0)), 0.0, "broken_container_drops_top_package")
+	world.queue_free()
+	return true
+
+
+func test_container_collect_gates() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("debug_spawn_obstacle", 3, 0, 14.0)
+	for i: int in 63:
+		world.advance_simulation(1.0 / 60.0)
+	expect(absf(float(world.get("surface_height")) - 1.2) < 0.01, "roof_gate_setup_on_top")
+	world.packages.append({"z": 2.0, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false, "surface": 0.0})
+	world.powerups.append({"z": 2.0, "lane": 0, "kind": 0, "taken": false})
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.package_count, 0, "roof_skips_ground_package")
+	expect_eq(world.invincible_left, 0.0, "roof_skips_ground_powerup")
 	world.queue_free()
 	return true
