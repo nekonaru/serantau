@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.8
+
+Serantau v2.0.8 menampilkan jumlah kunci pada heads-up display.
+
+## Peningkatan
+
+- **Penghitung kunci di HUD.** Panel kiri atas kini menampilkan baris kunci dengan ikonnya sendiri di samping jarak, uang lari, dan paket, sehingga sumber daya revive terlihat sebelum layar selesai.
+
 ## v2.0.7
 
 Serantau v2.0.7 memperbaiki koleksi tingkat tanah yang bocor menembus atap kontainer.

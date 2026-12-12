@@ -22,6 +22,7 @@ var hud_root: Control
 var distance_label: Label
 var money_label: Label
 var packages_label: Label
+var keys_label: Label
 var map_label: Label
 var powerup_label: Label
 var delivery_label: Label
@@ -393,6 +394,15 @@ func _build_hud() -> void:
 	package_row.add_child(box_icon)
 	package_row.add_child(packages_label)
 	top_vbox.add_child(package_row)
+	keys_label = _make_label("Kunci 0", 21, Color(0.55, 0.38, 0.10, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
+	var key_row := HBoxContainer.new()
+	key_row.add_theme_constant_override("separation", 8)
+	key_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var key_icon := MenuIcon.new("key", GameConfig.COL_GOLD, GameConfig.COL_CREAM)
+	key_icon.custom_minimum_size = Vector2(34.0, 26.0)
+	key_row.add_child(key_icon)
+	key_row.add_child(keys_label)
+	top_vbox.add_child(key_row)
 
 	map_label = _make_label("", 20, GameConfig.COL_CREAM)
 	map_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -510,6 +520,11 @@ class MenuIcon:
 					c + Vector2(-r, r * 0.7),
 				]), icon_color)
 				draw_line(c + Vector2(0.0, -r * 0.42), c + Vector2(0.0, r * 0.42), bg_color, 2.5)
+			"key":
+				draw_arc(c + Vector2(-r * 0.45, 0.0), r * 0.52, 0.0, TAU, 20, icon_color, 3.5)
+				draw_line(c + Vector2(-r * 0.05, 0.0), c + Vector2(r * 1.05, 0.0), icon_color, 3.5)
+				draw_line(c + Vector2(r * 0.55, 0.0), c + Vector2(r * 0.55, r * 0.42), icon_color, 3.5)
+				draw_line(c + Vector2(r * 0.9, 0.0), c + Vector2(r * 0.9, r * 0.42), icon_color, 3.5)
 			"mission":
 				draw_arc(c, r * 0.95, 0.0, TAU, 24, icon_color, 3.0)
 				draw_arc(c, r * 0.58, 0.0, TAU, 20, icon_color, 3.0)
@@ -1409,6 +1424,7 @@ func _refresh_hud() -> void:
 		var mult: float = GameConfig.stack_multiplier(count)
 		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
 	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
+	_set_label_text(keys_label, "Kunci " + str(SaveData.get_keys()))
 	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
 	var variant_index: int = int(hud.get("time_index", 0))
 	if variant_index != _last_music_variant:

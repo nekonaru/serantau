@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.8
+
+Serantau v2.0.8 shows the key count in the heads-up display.
+
+## Improvements
+
+- **Key counter in HUD.** The top-left panel now shows a key row with its own icon next to distance, run money, and packages, so the revive resource is visible before the game over screen.
+
 ## v2.0.7
 
 Serantau v2.0.7 fixes ground-level collection leaking through container roofs.
