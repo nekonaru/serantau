@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.0.0
+
+Serantau v2.0.0 membawa sistem gaya surfer ke rumah: kontainer yang bisa dinaiki, drone pengantar, sepatu lari, paket misteri, pengali streak, hadiah harian, dan kota ketiga. Semuanya orisinal untuk game ini dan tetap sepenuhnya offline.
+
+## Fitur baru
+
+- **Kontainer yang bisa dinaiki.** Naiki ramp kontainer atau lompat ke atapnya, berlari di atasnya mengumpulkan paket yang ditempatkan di sana, lalu turun dari ujung belakang.
+- **Drone Kurir.** Terbang melewati semua rintangan selama 4 detik sementara barisan paket udara lewat.
+- **Sepatu Lari.** Enam detik lompatan lebih tinggi dan lebih lama.
+- **Paket Misteri.** Paket kejutan yang membayar rupiah, kunci, atau power-up acak.
+- **Pengali streak.** Paket beruntun, nyaris tabrakan, dan pengantaran beruntun membangun streak yang mengalikan bayaran pengantaran sampai x2. Streak menurun setelah 4 detik tanpa aksi.
+- **Hadiah harian.** Lari pertama setiap hari memberi kunci dalam siklus 7 hari, dilacak offline berdasarkan tanggal.
+- **Surabaya.** Area ketiga dengan skyline Jembatan Suramadu dan rawon sebagai makanan spesialnya, bergilir dengan Bukittinggi dan Jakarta setiap 500 m.
+
 ## v1.24.0
 
 Serantau v1.24.0 menambahkan sistem misi offline dengan kunci dan revive sekali per lari, diadaptasi sebagai fitur orisinal untuk game ini. Semuanya tetap offline tanpa pembelian.

@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.0.0
+
+Serantau v2.0.0 brings the surfer-style systems home: rideable containers, a delivery drone, super shoes, mystery packages, a streak multiplier, daily rewards, and a third city. Everything is original to this game and stays fully offline.
+
+## New features
+
+- **Rideable containers.** Roll up a container ramp or jump onto its roof, run along the top collecting packages placed there, and drop off the far end.
+- **Drone Kurir.** Fly over every obstacle for 4 seconds while a line of airborne packages streams past.
+- **Sepatu Lari.** Six seconds of higher, longer jumps.
+- **Paket Misteri.** A surprise package that pays rupiah, a key, or a random power-up.
+- **Streak multiplier.** Consecutive pickups, near misses, and deliveries build a streak that multiplies delivery pay up to x2. It decays after 4 idle seconds.
+- **Daily rewards.** The first run of each day grants keys on a 7-day cycle, tracked offline by date.
+- **Surabaya.** A third area with the Suramadu bridge skyline and rawon as its special food, rotating with Bukittinggi and Jakarta every 500 m.
+
 ## v1.24.0
 
 Serantau v1.24.0 adds an offline missions system with keys and a one-per-run revive, adapted as original features for this game. Everything stays offline with no purchases.
