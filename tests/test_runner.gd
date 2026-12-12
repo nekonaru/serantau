@@ -571,7 +571,15 @@ func test_ui_controls() -> bool:
 	var popup_y_before: float = popup_label.position.y
 	inst.call("_update_popups", 0.1)
 	expect_eq(popup_label.position.y, popup_y_before, "popup_static_under_reduce_motion")
+	popups_arr.remove_at(0)
 	popup_label.free()
+	var popup_layer_node := Control.new()
+	inst.set("popup_layer", popup_layer_node)
+	inst.set("_reduce_motion_on", false)
+	for i: int in 8:
+		inst.call("_spawn_popup", "+Rp1.000")
+	expect((inst.get("popups") as Array).size() <= 6, "popups_capped")
+	popup_layer_node.free()
 	inst.free()
 	return true
 

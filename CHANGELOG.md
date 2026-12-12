@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.6
+
+Serantau v2.0.6 caps concurrent money popups and syncs the design document with the shipped systems.
+
+## Bug fixes
+
+- **Popup cap.** Earned-money popups are now capped at six concurrent labels, with the oldest dismissed first, instead of growing without bound in dense moments.
+
 ## v2.0.5
 
 Serantau v2.0.5 gives the new power-ups their own icons and draws the drone carrying you.

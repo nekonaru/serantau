@@ -40,18 +40,19 @@ Swipes use the dominant axis. One swipe performs one action. Jump input is buffe
 
 - Start speed is 8 meters per second.
 - Speed rises by 0.5 every 200 meters, up to 18 meters per second.
-- One crash ends the run unless a shield or invincibility effect is active.
+- One crash ends the run unless a shield or invincibility effect is active, or the courier spends one key to revive once per run.
 - Every obstacle pattern must leave at least one valid solution.
 - The first 40 meters of a run contain no obstacles.
 - Pause is automatic when the app loses focus.
 
 ## Obstacles
 
-There are only three logical obstacle types:
+There are four logical obstacle types:
 
 - **Low:** jump over it.
 - **High:** slide under it.
 - **Full:** change lane.
+- **Container:** roll up its front ramp or jump onto its roof, run along the top, and drop off the far end. Entering its side at ground level crashes.
 
 Patterns are picked from checked templates. The gap between patterns scales with current speed so the player always has reaction time. Random single obstacles are never spawned without a pattern check.
 
@@ -71,7 +72,7 @@ Delivery money is calculated at the moment of delivery:
 
 `1000 x package count x stack multiplier x time multiplier x weather multiplier`
 
-Stack multiplier is x1 for 1 to 3 packages, x1.5 for 4 to 6 packages, and x2 for 7 to 10 packages. The result is rounded to the nearest 100 rupiah.
+Stack multiplier is x1 for 1 to 3 packages, x1.5 for 4 to 6 packages, and x2 for 7 to 10 packages. A streak multiplier from consecutive pickups, near misses, and deliveries multiplies the result further, from x1 up to x2, decaying after 4 idle seconds. The result is rounded to the nearest 100 rupiah.
 
 Score is run distance in meters plus earned money divided by 100. Delivered money stays in the wallet even if the run later ends. Undelivered packages are lost when the run ends.
 
@@ -80,13 +81,17 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Ojek Tumpangan:** invincible for 6 seconds.
 - **Jas Hujan:** blocks one crash and remains active until used.
 - **Magnet Paket:** pulls packages from all lanes for 8 seconds.
+- **Drone Kurir:** flies over every obstacle for 4 seconds, gathering a spawned line of airborne packages. Ground pickups are skipped while high, unless the magnet is active.
+- **Sepatu Lari:** jumps at 1.35 times the normal velocity for 6 seconds.
+- **Paket Misteri:** pays a random reward of rupiah, one key, or a random other power-up.
 
-## Maps in version 1
+## Maps
 
 - **Bukittinggi:** Jam Gadang silhouette, green hills, keripik sanjai as the special package.
 - **Jakarta:** Monas and city skyline, kerak telor as the special package.
+- **Surabaya:** Suramadu bridge silhouette, rawon as the special package.
 
-The map changes every 500 meters through a welcome gate. The first 45 meters after a gate are obstacle free and show the area name. In version 1 the two maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
+The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
 Eight more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch.
 
@@ -104,9 +109,9 @@ Lightning flashes can be reduced in settings.
 
 ## Screens and save data
 
-Screens are the main menu, how to play, shop, collection, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, delivery guidance, and the pause button.
+Screens are the main menu, how to play, shop, collection, missions, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, streak multiplier, delivery guidance, and the pause button.
 
-Local save data holds wallet money, best score, best distance, owned and equipped cosmetics, collected regional foods, lifetime stats, and settings for music, sound effects, vibration, and reduced flashes. Save data uses a versioned JSON file under `user://` and is validated on load.
+Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, owned and equipped cosmetics, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; keys revive once per run. The first play session of each day grants a daily key reward on a 7-day cycle.
 
 The shop sells cosmetics only, paid with earned in-game money. Prices live in config and are tuned after measured runs.
 
@@ -126,6 +131,7 @@ The shop sells cosmetics only, paid with earned in-game money. Prices live in co
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
+8. Post-launch systems: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, and a third area.
 
 ## Zero cost release notes
 
