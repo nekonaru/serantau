@@ -101,6 +101,18 @@ func test_save_roundtrip() -> bool:
 	expect(not bool(inst.call("spend_money", 999999)), "save_wallet_no_overdraft")
 	expect(bool(inst.call("unlock_food", "rendang")), "save_unlock_food")
 	expect(not bool(inst.call("unlock_food", "rendang")), "save_unlock_food_once")
+	expect_eq(int(inst.call("get_keys")), 0, "keys_start_zero")
+	inst.call("add_keys", 2)
+	expect_eq(int(inst.call("get_keys")), 2, "keys_added")
+	expect(bool(inst.call("spend_key")), "keys_spend_one")
+	expect_eq(int(inst.call("get_keys")), 1, "keys_after_spend")
+	inst.call("record_run", 100, 600, 1, 3)
+	expect_eq(int((inst.get("data") as Dictionary).get("total_distance_m", 0)), 600, "total_distance_recorded")
+	var completed_missions: Array = inst.call("check_missions") as Array
+	expect_eq(completed_missions.size(), 2, "missions_completed_two")
+	expect_eq(int(inst.call("get_wallet")), 23000, "missions_reward_wallet")
+	expect_eq(int(inst.call("get_keys")), 3, "missions_reward_keys")
+	expect_eq(((inst.get("data") as Dictionary).get("missions_active", []) as Array).size(), 3, "missions_refilled_three")
 	expect(inst.has_method("flush_pending_save"), "save_flush_method_exists")
 	if inst.has_method("flush_pending_save"):
 		inst.call("set_setting_float", "music_volume", 0.3, true)
@@ -189,6 +201,15 @@ func test_world_crash() -> bool:
 	for i: int in 12:
 		world.advance_simulation(1.0 / 60.0)
 	expect_eq(world.state, GameWorld.State.CRASHED, "world_crash_on_obstacle")
+	var hit_broken: bool = false
+	for obstacle_v: Variant in world.obstacles:
+		if bool((obstacle_v as Dictionary).get("broken", false)):
+			hit_broken = true
+	expect(hit_broken, "world_crash_obstacle_marked_broken")
+	world.call("revive_run")
+	expect_eq(world.state, GameWorld.State.RUNNING, "world_revived_running")
+	expect(world.grounded, "world_revived_grounded")
+	expect(world.invincible_left > 0.0, "world_revived_invincible")
 	world.queue_free()
 	return true
 

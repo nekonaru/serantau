@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "1.23.0"
+const GAME_VERSION := "1.24.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -88,6 +88,26 @@ const SHOP_ITEMS: Array = [
 	{"id": "cap_cream", "category": "cap", "name": "Topi Krim", "price": 20000, "color_a": Color(0.976, 0.953, 0.902, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Topi krem yang lembut."},
 	{"id": "cap_red", "category": "cap", "name": "Topi Merah", "price": 50000, "color_a": Color(0.850, 0.270, 0.220, 1.0), "color_b": Color(0.976, 0.953, 0.902, 1.0), "desc": "Topi merah yang mudah terlihat."},
 ]
+
+const MISSIONS: Array = [
+	{"id": "jarak_500", "metric": "distance", "target": 500, "reward": 15000, "keys": 1, "text": "Lari sejauh 500 m"},
+	{"id": "jarak_2000", "metric": "distance", "target": 2000, "reward": 40000, "keys": 2, "text": "Lari sejauh 2.000 m"},
+	{"id": "antar_1", "metric": "deliveries", "target": 1, "reward": 5000, "keys": 1, "text": "Antarkan 1 rumah"},
+	{"id": "antar_5", "metric": "deliveries", "target": 5, "reward": 25000, "keys": 2, "text": "Antarkan 5 rumah"},
+	{"id": "paket_25", "metric": "packages", "target": 25, "reward": 20000, "keys": 1, "text": "Kumpulkan 25 paket"},
+	{"id": "paket_100", "metric": "packages", "target": 100, "reward": 60000, "keys": 3, "text": "Kumpulkan 100 paket"},
+	{"id": "lari_3", "metric": "runs", "target": 3, "reward": 10000, "keys": 1, "text": "Selesaikan 3 lari"},
+	{"id": "skor_500", "metric": "best_score", "target": 500, "reward": 15000, "keys": 1, "text": "Capai skor 500"},
+]
+
+
+static func mission_def(mission_id: String) -> Dictionary:
+	for entry_v: Variant in MISSIONS:
+		var entry: Dictionary = entry_v as Dictionary
+		if String(entry.get("id", "")) == mission_id:
+			return entry.duplicate(true)
+	return {}
+
 
 static func speed_for_distance(distance_m: float) -> float:
 	var steps: float = floorf(maxf(distance_m, 0.0) / SPEED_STEP_EVERY_METERS)

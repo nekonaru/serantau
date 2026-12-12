@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.24.0
+
+Serantau v1.24.0 menambahkan sistem misi offline dengan kunci dan revive sekali per lari, diadaptasi sebagai fitur orisinal untuk game ini. Semuanya tetap offline tanpa pembelian.
+
+## Fitur baru
+
+- **Misi Kurir.** Tiga misi aktif (jarak, pengantaran, paket, lari, skor terbaik) melacak progres lintas lari dari pool delapan misi bergilir. Menyelesaikan satu misi memberi hadiah rupiah dan kunci, dan misi pengganti masuk otomatis. Progres ada di panel Misi pada menu utama.
+- **Kunci dan revive.** Misi memberi kunci. Saat crash dengan minimal satu kunci, layar selesai menawarkan "Hidupkan Lagi (1 Kunci)": habiskan kunci untuk melanjutkan lari yang sama sekali, menembus rintangan yang menjatuhkanmu dengan invincibility 3 detik. Statistik lari dicatat sekali, saat lari benar-benar berakhir.
+
 ## v1.23.0
 
 Serantau v1.23.0 menenangkan pickup beranimasi terakhir dan lampu kedip gerobak pada pengaturan aksesibilitas. Aturan gameplay tidak berubah.
