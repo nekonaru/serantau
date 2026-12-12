@@ -669,7 +669,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		if new_z < -4.0:
 			powerups.remove_at(i)
 			continue
-		if old_z > 1.1 and new_z <= 1.1 and not bool(powerup.get("taken", false)) and state == State.RUNNING:
+		if old_z > 1.1 and new_z <= 1.1 and not bool(powerup.get("taken", false)) and state == State.RUNNING and fly_height <= 2.0:
 			if absf(float(powerup.get("lane", 0)) - player_lane_pos) < 0.52:
 				powerup["taken"] = true
 				_collect_powerup(int(powerup.get("kind", 0)))
@@ -1028,6 +1028,8 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 	if lane_diff >= 0.52 and magnet_left <= 0.0:
 		return
 	var package_surface: float = float(package.get("surface", 0.0))
+	if fly_height > 2.0 and magnet_left <= 0.0 and package_surface < 2.8:
+		return
 	if package_surface > 0.0 and magnet_left <= 0.0:
 		var player_total_height: float = jump_height + surface_height + fly_height
 		if player_total_height < package_surface - 0.4:
@@ -2469,7 +2471,7 @@ func _draw_gate(size: Vector2) -> void:
 func _spawn_throw_projectiles(count: int, side: int, house_z: float) -> void:
 	var size: Vector2 = _view_size()
 	var s: float = _width_scale(size)
-	var start_pos: Vector2 = _player_screen_pos() + Vector2(0.0, -150.0 * s)
+	var start_pos: Vector2 = _player_screen_pos() + Vector2(0.0, -150.0 * s) - Vector2(0.0, _jump_px())
 	var target_pos: Vector2 = Vector2(_lane_offset_x(house_z, float(side) * 1.30, size), _ground_y(house_z, size) - 70.0 * s)
 	for i: int in count:
 		var jitter: Vector2 = Vector2(rng.randf_range(-12.0, 12.0) * s, rng.randf_range(-6.0, 6.0) * s)

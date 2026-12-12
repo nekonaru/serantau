@@ -47,6 +47,8 @@ func _initialize() -> void:
 		"test_mystery_rewards",
 		"test_streak_multiplier",
 		"test_daily_reward",
+		"test_drone_collect_gates",
+		"test_container_top_collect",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -967,4 +969,35 @@ func test_daily_reward() -> bool:
 		expect_eq(int(inst.call("claim_daily_reward")), 0, "daily_same_day_none")
 		expect_eq(int(inst.call("get_keys")), 1, "daily_keys_granted")
 	inst.free()
+	return true
+
+
+func test_drone_collect_gates() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("_collect_powerup", 3)
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	expect(float(world.get("fly_height")) > 2.0, "drone_gate_setup_high")
+	world.packages.append({"z": 2.0, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false, "surface": 0.0})
+	world.powerups.append({"z": 2.0, "lane": 0, "kind": 3, "taken": false})
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.package_count, 0, "drone_skips_ground_package")
+	expect(float(world.get("fly_left")) < 3.9, "drone_skips_ground_powerup")
+	world.queue_free()
+	return true
+
+
+func test_container_top_collect() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("debug_spawn_obstacle", 3, 0, 14.0)
+	world.packages.append({"z": 8.0, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false, "surface": 1.2})
+	for i: int in 90:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.package_count, 1, "container_top_package_collected")
+	world.queue_free()
 	return true
