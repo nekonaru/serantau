@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.24.0
+
+Serantau v1.24.0 adds an offline missions system with keys and a one-per-run revive, adapted as original features for this game. Everything stays offline with no purchases.
+
+## New features
+
+- **Courier missions.** Three active missions (distance, deliveries, packages, runs, best score) track progress across runs from a rotating pool of eight. Completing one pays rupiah and keys, and a replacement mission rolls in automatically. Progress lives in the Misi panel on the main menu.
+- **Keys and revive.** Missions award keys. On a crash with at least one key, the game over screen offers "Hidupkan Lagi (1 Kunci)": spend the key to resume the same run once, breaking through the obstacle that felled you with 3 seconds of invincibility. Run stats are recorded once, when the run truly ends.
+
 ## v1.23.0
 
 Serantau v1.23.0 stills the last animated pickups and the cart blink lights under the accessibility settings. Gameplay rules are unchanged.
