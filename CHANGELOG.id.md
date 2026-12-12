@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.1
+
+Serantau v2.0.1 adalah patch keandalan CI tanpa perubahan gameplay.
+
+## Perbaikan bug
+
+- **False positive gerbang smoke.** Langkah smoke CI gagal pada laporan shutdown Godot "resources still in use at exit" untuk font UI yang dimuat di awal. Satu baris jinak yang dikenal itu kini dikecualikan; semua error lain tetap menggagalkan build.
+
 ## v2.0.0
 
 Serantau v2.0.0 membawa sistem gaya surfer ke rumah: kontainer yang bisa dinaiki, drone pengantar, sepatu lari, paket misteri, pengali streak, hadiah harian, dan kota ketiga. Semuanya orisinal untuk game ini dan tetap sepenuhnya offline.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.1
+
+Serantau v2.0.1 is a CI reliability patch with no gameplay changes.
+
+## Bug fixes
+
+- **Smoke gate false positive.** The CI smoke step failed on Godot's shutdown-time "resources still in use at exit" report for the preloaded UI fonts. That single known-benign line is now excluded; every other error still fails the build.
+
 ## v2.0.0
 
 Serantau v2.0.0 brings the surfer-style systems home: rideable containers, a delivery drone, super shoes, mystery packages, a streak multiplier, daily rewards, and a third city. Everything is original to this game and stays fully offline.
