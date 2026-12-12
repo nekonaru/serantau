@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.5
+
+Serantau v2.0.5 memberi power-up baru ikonnya sendiri dan menggambar drone yang membawamu.
+
+## Peningkatan
+
+- **Ikon power-up yang berbeda.** Pickup drone, sepatu lari, dan paket misteri kini menggambar simbolnya sendiri (kuadkopter, sepatu, kotak kado) dengan warna berbeda, bukan lagi memakai ikon magnet.
+- **Drone yang terlihat.** Saat terbang, kuadkopter kecil dengan blur rotor berputar melayang di atas kurir dengan tali pengikat, bergoyang lembut (statis saat kurangi gerakan).
+- **Sepatu menyala.** Sepatu kurir menjadi emas muda terang saat Sepatu Lari aktif, sehingga boost terbaca sekilas.
+
 ## v2.0.4
 
 Serantau v2.0.4 memperkuat pemuatan save terhadap data misi korup dan memudarkan kontainer masuk dari ujung dekatnya.

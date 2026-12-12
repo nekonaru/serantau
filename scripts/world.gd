@@ -2134,6 +2134,12 @@ func _draw_powerup(powerup: Dictionary, size: Vector2) -> void:
 		color = Color(0.45, 0.80, 1.0, 1.0)
 	elif kind == PowerKind.MAGNET:
 		color = Color(0.95, 0.45, 0.35, 1.0)
+	elif kind == PowerKind.DRONE:
+		color = Color(0.20, 0.75, 0.85, 1.0)
+	elif kind == PowerKind.SNEAKERS:
+		color = Color(0.98, 0.55, 0.20, 1.0)
+	elif kind == PowerKind.MYSTERY:
+		color = Color(0.65, 0.40, 0.90, 1.0)
 	draw_circle(center, 34.0 * s, Color(color.r, color.g, color.b, 0.28))
 	draw_circle(center, 26.0 * s, color)
 	draw_circle(center, 19.0 * s, Color(1.0, 1.0, 1.0, 0.92))
@@ -2151,6 +2157,32 @@ func _draw_powerup(powerup: Dictionary, size: Vector2) -> void:
 			center + Vector2(-8.0 * s, 6.0 * s),
 			center + Vector2(-10.0 * s, -8.0 * s),
 		]), Color(0.30, 0.65, 0.95, 1.0))
+	elif kind == PowerKind.DRONE:
+		for rotor_x: float in [-18.0, 18.0]:
+			for rotor_y: float in [-12.0, 12.0]:
+				var rotor_pos: Vector2 = center + Vector2(rotor_x * s, rotor_y * s)
+				draw_line(center, rotor_pos, GameConfig.COL_TEAL_DARK, 3.0 * s)
+				_draw_ellipse(rotor_pos, Vector2(9.0 * s, 3.5 * s), Color(GameConfig.COL_TEAL_DARK, 0.75))
+		draw_rect(Rect2(center + Vector2(-14.0 * s, -8.0 * s), Vector2(28.0 * s, 16.0 * s)), GameConfig.COL_TEAL_DARK)
+		draw_circle(center + Vector2(0.0, 4.0 * s), 4.0 * s, GameConfig.COL_GOLD_LIGHT)
+	elif kind == PowerKind.SNEAKERS:
+		draw_colored_polygon(PackedVector2Array([
+			center + Vector2(-18.0 * s, 10.0 * s),
+			center + Vector2(-18.0 * s, -4.0 * s),
+			center + Vector2(-6.0 * s, -10.0 * s),
+			center + Vector2(2.0 * s, -8.0 * s),
+			center + Vector2(10.0 * s, 0.0 * s),
+			center + Vector2(19.0 * s, 10.0 * s),
+		]), GameConfig.COL_TEAL_DARK)
+		draw_rect(Rect2(center + Vector2(-19.0 * s, 7.0 * s), Vector2(38.0 * s, 6.0 * s)), GameConfig.COL_GOLD)
+		draw_line(center + Vector2(-10.0 * s, -2.0 * s), center + Vector2(-2.0 * s, -2.0 * s), Color.WHITE, 2.5 * s)
+		draw_line(center + Vector2(-8.0 * s, 2.0 * s), center + Vector2(0.0, 2.0 * s), Color.WHITE, 2.5 * s)
+	elif kind == PowerKind.MYSTERY:
+		draw_rect(Rect2(center + Vector2(-15.0 * s, -11.0 * s), Vector2(30.0 * s, 26.0 * s)), Color(0.45, 0.25, 0.70, 1.0))
+		draw_rect(Rect2(center + Vector2(-17.0 * s, -15.0 * s), Vector2(34.0 * s, 8.0 * s)), Color(0.58, 0.35, 0.88, 1.0))
+		draw_rect(Rect2(center + Vector2(-3.5 * s, -15.0 * s), Vector2(7.0 * s, 30.0 * s)), GameConfig.COL_GOLD_LIGHT)
+		draw_circle(center + Vector2(-8.0 * s, -16.0 * s), 5.0 * s, GameConfig.COL_GOLD_LIGHT)
+		draw_circle(center + Vector2(8.0 * s, -16.0 * s), 5.0 * s, GameConfig.COL_GOLD_LIGHT)
 	else:
 		draw_line(center + Vector2(-9.0 * s, -10.0 * s), center + Vector2(-9.0 * s, 4.0 * s), Color(0.85, 0.25, 0.20, 1.0), 6.0 * s)
 		draw_line(center + Vector2(9.0 * s, -10.0 * s), center + Vector2(9.0 * s, 4.0 * s), Color(0.85, 0.25, 0.20, 1.0), 6.0 * s)
@@ -2395,6 +2427,18 @@ func _draw_player(size: Vector2) -> void:
 	var head_center: Vector2 = _apply_squash(Vector2(shoulder_center.x + tilt_px * 0.3 + look_x, shoulder_center.y - 28.0 * s + head_bob), feet, squash_scale_x, squash_scale_y)
 	draw_circle(head_center, 25.0 * s, skin)
 	_draw_cap(head_center + Vector2(0.0, -10.0 * s), s)
+	if fly_height > 0.1:
+		var drone_bob: float = 0.0 if reduce_motion else sin(run_clock * 11.0) * 2.0 * s
+		var drone_pos: Vector2 = feet + Vector2(0.0, -248.0 * s + drone_bob)
+		for rotor_x: float in [-26.0, 26.0]:
+			for rotor_y: float in [-10.0, 10.0]:
+				var rotor_pos: Vector2 = drone_pos + Vector2(rotor_x * s, rotor_y * s)
+				draw_line(drone_pos, rotor_pos, GameConfig.COL_TEAL_DARK, 3.0 * s)
+				_draw_ellipse(rotor_pos, Vector2(13.0 * s, 4.5 * s), Color(1.0, 1.0, 1.0, 0.55))
+		draw_rect(Rect2(drone_pos + Vector2(-15.0 * s, -9.0 * s), Vector2(30.0 * s, 18.0 * s)), GameConfig.COL_TEAL_DARK)
+		draw_circle(drone_pos + Vector2(0.0, 10.0 * s), 4.5 * s, GameConfig.COL_GOLD_LIGHT)
+		draw_line(drone_pos + Vector2(-10.0 * s, 9.0 * s), shoulder_left + Vector2(0.0, 6.0 * s), Color(1.0, 1.0, 1.0, 0.5), 2.0 * s)
+		draw_line(drone_pos + Vector2(10.0 * s, 9.0 * s), shoulder_right + Vector2(0.0, 6.0 * s), Color(1.0, 1.0, 1.0, 0.5), 2.0 * s)
 	if invincible_left > 0.0:
 		for i: int in 6:
 			var angle: float = run_clock * 3.0 + float(i) * TAU / 6.0
@@ -2422,12 +2466,13 @@ func _draw_fallen_player(feet: Vector2, s: float) -> void:
 func _draw_leg(hip: Vector2, knee: Vector2, foot: Vector2, s: float, pants: Color) -> void:
 	draw_line(hip, knee, pants, 15.0 * s)
 	draw_line(knee, foot, pants, 13.0 * s)
+	var shoe_color: Color = _shade(GameConfig.COL_GOLD_LIGHT if sneakers_left > 0.0 else GameConfig.COL_GOLD)
 	draw_colored_polygon(PackedVector2Array([
 		foot + Vector2(-10.0 * s, -2.0 * s),
 		foot + Vector2(16.0 * s, -2.0 * s),
 		foot + Vector2(12.0 * s, -12.0 * s),
 		foot + Vector2(-8.0 * s, -12.0 * s),
-	]), _shade(GameConfig.COL_GOLD))
+	]), shoe_color)
 
 
 func _draw_cap(center: Vector2, s: float) -> void:
