@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.4
+
+Serantau v2.0.4 memperkuat pemuatan save terhadap data misi korup dan memudarkan kontainer masuk dari ujung dekatnya.
+
+## Perbaikan bug
+
+- **Crash misi korup.** Save yang field misinya bukan array menggagalkan pemuatan dengan error cast. Kini field itu direset kosong dan diisi ulang tiga misi seperti field korup lainnya.
+- **Kontainer muncul mendadak.** Kontainer masuk daftar gambar berdasarkan ujung jauhnya, sehingga kontainer 12 m muncul tiba-tiba belasan meter lebih lambat dari seharusnya pada wajah depannya. Visibilitas dan fade kini memakai ujung dekat seperti objek lainnya.
+
 ## v2.0.3
 
 Serantau v2.0.3 memperbaiki hitungan streak pada kapasitas penuh dan paket yang melayang saat kontainernya hancur.
