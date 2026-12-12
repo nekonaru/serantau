@@ -216,6 +216,7 @@ The Windows result is at `build/windows/serantau-windows.exe`. The Android resul
 - Stack packages to 4 or 7 for bigger delivery bonuses, then aim for the highlighted outer lane
 - Spend delivered rupiah on uniforms, bags, and caps in the shop
 - Hunt the special package in each area to complete the food collection
+- Complete courier missions for rupiah and keys; spend a key to revive once per run after a crash
 - In Settings, toggle music, sound effects, vibration, lightning flashes, and motion, and set music and effects volume separately
 
 ---

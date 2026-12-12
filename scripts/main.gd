@@ -1715,6 +1715,12 @@ func _on_run_finished(stats: Dictionary) -> void:
 
 
 func _spawn_popup(text: String) -> void:
+	while popups.size() >= 6:
+		var oldest: Dictionary = popups[0] as Dictionary
+		var old_label: Label = oldest.get("label", null) as Label
+		if old_label != null:
+			old_label.queue_free()
+		popups.remove_at(0)
 	var label := _make_label(text, 32, GameConfig.COL_GOLD_LIGHT)
 	label.add_theme_constant_override("outline_size", 8)
 	label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.92))
