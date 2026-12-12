@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.3
+
+Serantau v2.0.3 memperbaiki hitungan streak pada kapasitas penuh dan paket yang melayang saat kontainernya hancur.
+
+## Perbaikan bug
+
+- **Streak pada tumpukan penuh.** Paket yang dikumpulkan saat sudah membawa 10 tidak lagi membangun streak, karena tidak menambah muatan. Pickup terhitung dan paket spesial tetap melakukannya.
+- **Paket atap melayang.** Saat kontainer hancur (misalnya lewat tabrakan samping perisai), paket yang berada di atapnya kini jatuh ke tingkat tanah, bukan lagi melayang di ketinggian atap di udara.
+
 ## v2.0.2
 
 Serantau v2.0.2 memperbaiki aturan koleksi drone agar penerbangan tinggi hanya mengumpulkan paket udara.
