@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.7
+
+Serantau v2.0.7 fixes ground-level collection leaking through container roofs.
+
+## Bug fixes
+
+- **Roof collection gates.** While running on a container roof, ground packages and ground power-ups passing underneath are no longer collected through the container. Roof packages and magnet collection still work from the top.
+
 ## v2.0.6
 
 Serantau v2.0.6 caps concurrent money popups and syncs the design document with the shipped systems.
