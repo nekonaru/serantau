@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.7
+
+Serantau v2.0.7 memperbaiki koleksi tingkat tanah yang bocor menembus atap kontainer.
+
+## Perbaikan bug
+
+- **Gerbang koleksi atap.** Saat berlari di atap kontainer, paket tanah dan power-up tanah yang lewat di bawahnya tidak lagi terkumpul menembus kontainer. Paket atap dan koleksi magnet tetap bekerja dari atas.
+
 ## v2.0.6
 
 Serantau v2.0.6 membatasi popup uang yang tampil bersamaan dan menyelaraskan dokumen desain dengan sistem yang sudah dirilis.
