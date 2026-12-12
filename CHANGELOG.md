@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.5
+
+Serantau v2.0.5 gives the new power-ups their own icons and draws the drone carrying you.
+
+## Improvements
+
+- **Distinct power-up icons.** Drone, running shoes, and mystery package pickups now draw their own symbols (quadcopter, shoe, gift box) in distinct colors instead of reusing the magnet icon.
+- **Visible drone.** While flying, a small quadcopter with spinning rotor blur hovers above the courier on tethers, bobbing gently (static under reduce motion).
+- **Glowing sneakers.** The courier's shoes brighten to light gold while Sepatu Lari is active, so the boost reads at a glance.
+
 ## v2.0.4
 
 Serantau v2.0.4 hardens save loading against corrupt mission data and fades containers in from their near end.
