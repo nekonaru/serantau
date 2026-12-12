@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.3
+
+Serantau v2.0.3 fixes streak counting at full capacity and packages left floating when their container breaks.
+
+## Bug fixes
+
+- **Streak at full stack.** Packages collected while already carrying 10 no longer build streak, since they add nothing to the load. Counted pickups and special packages still do.
+- **Floating roof packages.** When a container breaks (for example through a shield side hit), packages resting on its roof now drop to ground level instead of floating at roof height in mid-air.
+
 ## v2.0.2
 
 Serantau v2.0.2 fixes drone collection rules so high flight only gathers airborne packages.

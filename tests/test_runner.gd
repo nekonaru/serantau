@@ -49,6 +49,7 @@ func _initialize() -> void:
 		"test_daily_reward",
 		"test_drone_collect_gates",
 		"test_container_top_collect",
+		"test_container_break_drops_package",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -955,6 +956,15 @@ func test_streak_multiplier() -> bool:
 	expect(bool(world.call("_try_deliver", -1)), "streak_delivery_works")
 	expect_eq(world.money_run, 15000, "streak_delivery_doubled")
 	world.queue_free()
+	var cap_world: GameWorld = _make_world()
+	cap_world.start_run()
+	cap_world.set_player_lane_for_test(0)
+	cap_world.add_packages_for_test(GameConfig.MAX_PACKAGES)
+	cap_world.packages.append({"z": 2.0, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false, "surface": 0.0})
+	for i: int in 12:
+		cap_world.advance_simulation(1.0 / 60.0)
+	expect_eq(int(cap_world.get("streak_count")), 0, "streak_not_bumped_at_cap")
+	cap_world.queue_free()
 	return true
 
 
@@ -999,5 +1009,21 @@ func test_container_top_collect() -> bool:
 	for i: int in 90:
 		world.advance_simulation(1.0 / 60.0)
 	expect_eq(world.package_count, 1, "container_top_package_collected")
+	world.queue_free()
+	return true
+
+
+func test_container_break_drops_package() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("_collect_powerup", GameWorld.PowerKind.SHIELD)
+	world.call("debug_spawn_obstacle", 3, 0, 2.0)
+	world.packages.append({"z": 1.5, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false, "surface": 1.2})
+	for i: int in 3:
+		world.advance_simulation(1.0 / 60.0)
+	expect(not world.shield_active, "container_break_consumes_shield")
+	var top_package: Dictionary = world.packages[0] as Dictionary
+	expect_eq(float(top_package.get("surface", -1.0)), 0.0, "broken_container_drops_top_package")
 	world.queue_free()
 	return true
