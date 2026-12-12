@@ -42,6 +42,11 @@ func _initialize() -> void:
 		"test_weather_shade_blend",
 		"test_time_shade_blend",
 		"test_night_view_blend",
+		"test_container_surface",
+		"test_drone_and_sneakers",
+		"test_mystery_rewards",
+		"test_streak_multiplier",
+		"test_daily_reward",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -68,6 +73,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
+	expect_eq(GameConfig.map_count(), 3, "map_count_three")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -836,4 +842,129 @@ func test_night_view_blend() -> bool:
 	world.distance_m = 10.0
 	expect_eq(float(world.call("_effective_view")), GameConfig.NIGHT_VIEW_DISTANCE, "view_night_full")
 	world.queue_free()
+	return true
+
+
+func test_container_surface() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("debug_spawn_obstacle", 3, 0, 14.0)
+	for i: int in 90:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.grounded, "container_ramp_leaves_player_grounded")
+	var surface_v: Variant = world.get("surface_height")
+	expect(surface_v != null, "container_surface_exists")
+	if surface_v != null:
+		expect(absf(float(surface_v) - 1.2) < 0.01, "container_top_height")
+	for i: int in 40:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.grounded, "container_drop_lands_grounded")
+	if surface_v != null:
+		expect_eq(float(world.get("surface_height")), 0.0, "container_surface_back_to_zero")
+	world.queue_free()
+	var side_world: GameWorld = _make_world()
+	side_world.start_run()
+	side_world.set_player_lane_for_test(0)
+	side_world.call("debug_spawn_obstacle", 3, 0, 2.0)
+	for i: int in 4:
+		side_world.advance_simulation(1.0 / 60.0)
+	expect_eq(side_world.state, GameWorld.State.CRASHED, "container_side_entry_crashes")
+	side_world.queue_free()
+	return true
+
+
+func test_drone_and_sneakers() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("_collect_powerup", 3)
+	var fly_v: Variant = world.get("fly_left")
+	expect(fly_v != null, "drone_fly_left_exists")
+	if fly_v == null:
+		world.queue_free()
+		return true
+	expect(float(fly_v) > 0.0, "drone_active")
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	expect(float(world.get("fly_height")) > 2.0, "drone_rises_high")
+	world.call("debug_spawn_obstacle", GameWorld.ObstacleType.FULL, 0, 0.8)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.RUNNING, "drone_flies_over_full")
+	world.queue_free()
+	var shoe_world: GameWorld = _make_world()
+	shoe_world.start_run()
+	shoe_world.call("_collect_powerup", 4)
+	var shoe_v: Variant = shoe_world.get("sneakers_left")
+	expect(shoe_v != null, "sneakers_left_exists")
+	if shoe_v != null:
+		expect(float(shoe_v) > 0.0, "sneakers_active")
+		shoe_world.try_jump()
+		expect(shoe_world.vertical_velocity > GameConfig.JUMP_VELOCITY, "sneakers_jump_higher")
+	shoe_world.queue_free()
+	return true
+
+
+func test_mystery_rewards() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	var key_seen: Array = []
+	if world.has_signal("key_gained"):
+		world.key_gained.connect(func(amount: int) -> void: key_seen.append(amount))
+	var outcomes: Dictionary = {}
+	for seed_value: int in range(1, 31):
+		world.rng.seed = seed_value * 7 + 1
+		world.invincible_left = 0.0
+		world.shield_active = false
+		world.magnet_left = 0.0
+		world.money_run = 0
+		key_seen.clear()
+		world.call("_collect_powerup", 5)
+		if world.money_run > 0:
+			outcomes["money"] = true
+		elif not key_seen.is_empty():
+			outcomes["key"] = true
+		elif world.invincible_left > 0.0 or world.shield_active or world.magnet_left > 0.0:
+			outcomes["power"] = true
+	expect(outcomes.size() >= 2, "mystery_outcomes_vary")
+	world.queue_free()
+	return true
+
+
+func test_streak_multiplier() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.packages.append({"z": 2.0, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false})
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.package_count, 1, "streak_setup_package_collected")
+	var streak_v: Variant = world.get("streak_count")
+	expect(streak_v != null, "streak_count_exists")
+	if streak_v == null:
+		world.queue_free()
+		return true
+	expect_eq(int(streak_v), 1, "streak_first_pickup")
+	world.set("streak_count", 20)
+	world.add_packages_for_test(5)
+	world.debug_spawn_house(-1, 30.0)
+	world.set_player_lane_for_test(-1)
+	expect(bool(world.call("_try_deliver", -1)), "streak_delivery_works")
+	expect_eq(world.money_run, 15000, "streak_delivery_doubled")
+	world.queue_free()
+	return true
+
+
+func test_daily_reward() -> bool:
+	var script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.set("save_path", "user://test_serantau_daily.json")
+	inst.call("reset_all")
+	expect(inst.has_method("claim_daily_reward"), "daily_method_exists")
+	if inst.has_method("claim_daily_reward"):
+		expect_eq(int(inst.call("claim_daily_reward")), 1, "daily_first_claim")
+		expect_eq(int(inst.call("claim_daily_reward")), 0, "daily_same_day_none")
+		expect_eq(int(inst.call("get_keys")), 1, "daily_keys_granted")
+	inst.free()
 	return true

@@ -108,6 +108,10 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_apply_safe_area)
 	call_deferred("_apply_safe_area")
 	_show_menu()
+	var daily_reward: int = SaveData.claim_daily_reward()
+	if daily_reward > 0:
+		_spawn_popup("Hadiah harian: +" + str(daily_reward) + " Kunci")
+		SoundBank.play("unlock")
 
 
 func _register_actions() -> void:
@@ -138,6 +142,7 @@ func _connect_world() -> void:
 	world.delivery_made.connect(_on_delivery_made)
 	world.food_collected.connect(_on_food_collected)
 	world.bonus_money.connect(_on_bonus_money)
+	world.key_gained.connect(_on_key_gained)
 	world.feedback.connect(_on_world_feedback)
 	world.run_finished.connect(_on_run_finished)
 
@@ -1286,7 +1291,7 @@ func _record_run_stats(stats: Dictionary) -> void:
 	if _run_recorded:
 		return
 	_run_recorded = true
-	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)))
+	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)))
 
 
 func _record_current_run_if_needed() -> void:
@@ -1416,6 +1421,13 @@ func _refresh_hud() -> void:
 		bits.append("Ojek " + str(int(ceilf(float(hud.get("invincible_left", 0.0))))) + " dtk")
 	if float(hud.get("magnet_left", 0.0)) > 0.0:
 		bits.append("Magnet " + str(int(ceilf(float(hud.get("magnet_left", 0.0))))) + " dtk")
+	if float(hud.get("fly_left", 0.0)) > 0.0:
+		bits.append("Drone " + str(int(ceilf(float(hud.get("fly_left", 0.0))))) + " dtk")
+	if float(hud.get("sneakers_left", 0.0)) > 0.0:
+		bits.append("Sepatu " + str(int(ceilf(float(hud.get("sneakers_left", 0.0))))) + " dtk")
+	var streak_mult: float = float(hud.get("streak_mult", 1.0))
+	if streak_mult > 1.01:
+		bits.append("Streak x" + str(streak_mult).replace(".", ","))
 	_set_label_text(powerup_label, "  |  ".join(PackedStringArray(bits)))
 	var side: int = int(hud.get("house_side", 0))
 	if side != 0:
@@ -1608,6 +1620,10 @@ func _on_bonus_money(amount: int) -> void:
 	_spawn_popup("+" + GameConfig.format_rupiah(amount))
 
 
+func _on_key_gained(amount: int) -> void:
+	SaveData.add_keys(amount)
+
+
 func _on_food_collected(food_id: String) -> void:
 	if SaveData.unlock_food(food_id):
 		SoundBank.play("unlock")
@@ -1631,6 +1647,15 @@ func _on_world_feedback(kind: String) -> void:
 			_vibrate(35)
 		"powerup_magnet":
 			SoundBank.play("powerup_magnet")
+			_vibrate(35)
+		"powerup_drone":
+			SoundBank.play("powerup_drone")
+			_vibrate(35)
+		"powerup_sneakers":
+			SoundBank.play("powerup_sneakers")
+			_vibrate(35)
+		"powerup_mystery":
+			SoundBank.play("powerup_mystery")
 			_vibrate(35)
 		"step":
 			SoundBank.play("step_bukittinggi" if world.current_map_index == 0 else "step_jakarta")

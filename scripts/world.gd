@@ -4,16 +4,17 @@ extends Node2D
 signal delivery_made(amount: int, package_count: int)
 signal food_collected(food_id: String)
 signal bonus_money(amount: int)
+signal key_gained(amount: int)
 signal powerup_collected(kind: String)
 signal feedback(kind: String)
 signal crashed
 signal run_finished(stats: Dictionary)
 
 enum State { IDLE, RUNNING, PAUSED, CRASHED }
-enum ObstacleType { LOW, HIGH, FULL }
-enum PowerKind { OJEK, SHIELD, MAGNET }
+enum ObstacleType { LOW, HIGH, FULL, CONTAINER }
+enum PowerKind { OJEK, SHIELD, MAGNET, DRONE, SNEAKERS, MYSTERY }
 
-const POWER_NAMES: Array[String] = ["Ojek Tumpangan", "Jas Hujan", "Magnet Paket"]
+const POWER_NAMES: Array[String] = ["Ojek Tumpangan", "Jas Hujan", "Magnet Paket", "Drone Kurir", "Sepatu Lari", "Paket Misteri"]
 const FONT_GATE: Font = preload("res://assets/fonts/Baloo2-SemiBold.ttf")
 
 var state: int = State.IDLE
@@ -72,6 +73,15 @@ var grounded: bool = true
 var slide_left: float = 0.0
 var jump_buffer_left: float = 0.0
 var slide_after_land: bool = false
+var surface_height: float = 0.0
+var fly_left: float = 0.0
+var fly_height: float = 0.0
+var sneakers_left: float = 0.0
+var streak_count: int = 0
+var streak_left: float = 0.0
+var run_best_streak: int = 0
+var run_drone_uses: int = 0
+var _drone_spawn_left: float = 0.0
 var throw_pose_left: float = 0.0
 var throw_side: int = 0
 var run_phase: float = 0.0
@@ -168,6 +178,12 @@ func set_idle_mode() -> void:
 	is_sliding = false
 	throw_pose_left = 0.0
 	throw_side = 0
+	surface_height = 0.0
+	fly_left = 0.0
+	fly_height = 0.0
+	sneakers_left = 0.0
+	streak_count = 0
+	streak_left = 0.0
 	hint_text = ""
 	banner_text = ""
 	queue_redraw()
@@ -197,6 +213,15 @@ func start_run() -> void:
 	slide_after_land = false
 	throw_pose_left = 0.0
 	throw_side = 0
+	surface_height = 0.0
+	fly_left = 0.0
+	fly_height = 0.0
+	sneakers_left = 0.0
+	streak_count = 0
+	streak_left = 0.0
+	run_best_streak = 0
+	run_drone_uses = 0
+	_drone_spawn_left = 0.0
 	current_map_index = _random_start_map()
 	current_time_index = 0
 	current_weather_index = 0
@@ -276,6 +301,9 @@ func get_hud_state() -> Dictionary:
 		"shield": shield_active,
 		"invincible_left": invincible_left,
 		"magnet_left": magnet_left,
+		"fly_left": fly_left,
+		"sneakers_left": sneakers_left,
+		"streak_mult": streak_multiplier(),
 		"house_side": side,
 		"house_zone": zone,
 		"hint": hint_text,
@@ -393,6 +421,8 @@ func get_run_stats() -> Dictionary:
 		"deliveries": deliveries_made,
 		"packages_delivered": packages_delivered,
 		"carried": package_count,
+		"best_streak": run_best_streak,
+		"drone_uses": run_drone_uses,
 	}
 
 
@@ -423,6 +453,43 @@ func _update_timers(delta: float) -> void:
 	_storm_fade = move_toward(_storm_fade, 1.0 if current_weather_index == 2 else 0.0, delta * 0.8)
 	shake_left = maxf(shake_left - delta, 0.0)
 	flash_left = maxf(flash_left - delta, 0.0)
+	fly_left = maxf(fly_left - delta, 0.0)
+	if fly_left > 0.0:
+		fly_height = move_toward(fly_height, GameConfig.DRONE_HEIGHT, delta * 7.0)
+		if fly_height > 2.5:
+			_drone_spawn_left -= delta
+			if _drone_spawn_left <= 0.0:
+				_drone_spawn_left = 1.1
+				_spawn_air_packages()
+	sneakers_left = maxf(sneakers_left - delta, 0.0)
+	if streak_left > 0.0:
+		streak_left -= delta
+		if streak_left <= 0.0:
+			streak_count = 0
+
+
+func _spawn_air_packages() -> void:
+	var air_lane: int = rng.randi_range(-1, 1)
+	for i: int in 5:
+		packages.append({
+			"z": 26.0 - float(i) * 4.0,
+			"lane": air_lane,
+			"lane_pos": float(air_lane),
+			"special": false,
+			"taken": false,
+			"flying": false,
+			"surface": GameConfig.DRONE_HEIGHT,
+		})
+
+
+func _bump_streak(amount: int) -> void:
+	streak_count = mini(streak_count + amount, 99)
+	streak_left = GameConfig.STREAK_TIMEOUT
+	run_best_streak = maxi(run_best_streak, streak_count)
+
+
+func streak_multiplier() -> float:
+	return 1.0 + float(mini(streak_count, 20)) * 0.05
 
 
 func _update_lane(delta: float) -> void:
@@ -446,16 +513,70 @@ func _update_lane(delta: float) -> void:
 			pending_lane = 999
 
 
+func _surface_container() -> Dictionary:
+	var lane_here: int = clampi(int(round(player_lane_pos)), -1, 1)
+	for obstacle_v: Variant in obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("type", -1)) != ObstacleType.CONTAINER or bool(obstacle.get("broken", false)):
+			continue
+		if int(obstacle.get("lane", 99)) != lane_here:
+			continue
+		var far_z: float = float(obstacle.get("z", 0.0))
+		var near_z: float = far_z - float(obstacle.get("len", GameConfig.CONTAINER_LEN))
+		if 0.0 >= near_z and 0.0 <= far_z:
+			return obstacle
+	return {}
+
+
+func _surface_height_at_player() -> float:
+	var container: Dictionary = _surface_container()
+	if container.is_empty():
+		return 0.0
+	var far_z: float = float(container.get("z", 0.0))
+	var length_now: float = float(container.get("len", GameConfig.CONTAINER_LEN))
+	var rel: float = length_now - far_z
+	if rel < GameConfig.CONTAINER_RAMP:
+		return GameConfig.CONTAINER_HEIGHT * clampf(rel / GameConfig.CONTAINER_RAMP, 0.0, 1.0)
+	return GameConfig.CONTAINER_HEIGHT
+
+
 func _update_jump(delta: float) -> void:
-	if grounded:
+	var surf: float = _surface_height_at_player()
+	if fly_left > 0.0:
+		surface_height = surf
+		grounded = false
 		jump_height = 0.0
+		vertical_velocity = 0.0
 		return
+	if fly_height > 0.02:
+		jump_height += fly_height
+		fly_height = 0.0
+		grounded = false
+		vertical_velocity = 0.0
+		surface_height = surf
+	if grounded:
+		if surf < surface_height - 0.001:
+			grounded = false
+			jump_height = surface_height - surf
+			surface_height = surf
+			vertical_velocity = 0.0
+		elif surf > surface_height + 0.5:
+			var container: Dictionary = _surface_container()
+			if not container.is_empty():
+				_hit_obstacle(container)
+				return
+			surface_height = surf
+		else:
+			surface_height = surf
+			jump_height = 0.0
+			return
 	vertical_velocity -= GameConfig.GRAVITY * delta
 	jump_height += vertical_velocity * delta
 	if jump_height <= 0.0:
 		jump_height = 0.0
 		grounded = true
 		vertical_velocity = 0.0
+		surface_height = surf
 		_squash = 1.0
 		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0), Color(0.92, 0.88, 0.75, 1.0), 6, 75.0, 0.35, 4.0, 180.0)
 		feedback.emit("land")
@@ -631,7 +752,8 @@ func _avoid_full_barriers(lane: int, start_z: float) -> float:
 	var adjusted: float = start_z
 	for obstacle_v: Variant in obstacles:
 		var obstacle: Dictionary = obstacle_v as Dictionary
-		if int(obstacle.get("lane", 99)) == lane and int(obstacle.get("type", -1)) == ObstacleType.FULL:
+		var obstacle_type: int = int(obstacle.get("type", -1))
+		if int(obstacle.get("lane", 99)) == lane and (obstacle_type == ObstacleType.FULL or obstacle_type == ObstacleType.CONTAINER):
 			if absf(float(obstacle.get("z", 0.0)) - adjusted) < 7.0:
 				adjusted += 8.0
 	return adjusted
@@ -662,6 +784,7 @@ func _spawn_obstacle_pattern() -> void:
 			"type": obstacle_type,
 			"passed": false,
 			"broken": false,
+			"len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0,
 		})
 
 
@@ -669,6 +792,7 @@ func _pattern_pool() -> Array:
 	var low: int = ObstacleType.LOW
 	var high: int = ObstacleType.HIGH
 	var full: int = ObstacleType.FULL
+	var container: int = ObstacleType.CONTAINER
 	var free: int = -1
 	if distance_m < 250.0:
 		return [
@@ -689,6 +813,8 @@ func _pattern_pool() -> Array:
 			[free, low, full],
 			[high, free, full],
 			[full, free, low],
+			[container, low, free],
+			[free, container, high],
 		]
 	return [
 		[low, high, full],
@@ -699,10 +825,32 @@ func _pattern_pool() -> Array:
 		[low, low, high],
 		[high, full, full],
 		[full, high, high],
+		[container, full, low],
+		[high, container, free],
 	]
 
 
 func _spawn_package_group() -> void:
+	var containers: Array = []
+	for obstacle_v: Variant in obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("type", -1)) == ObstacleType.CONTAINER and not bool(obstacle.get("broken", false)):
+			containers.append(obstacle)
+	if not containers.is_empty() and rng.randf() < 0.35:
+		var container: Dictionary = containers[rng.randi_range(0, containers.size() - 1)] as Dictionary
+		var top_lane: int = int(container.get("lane", 0))
+		var far_z: float = float(container.get("z", 0.0))
+		for i: int in 4:
+			packages.append({
+				"z": far_z - 1.5 - float(i) * 2.2,
+				"lane": top_lane,
+				"lane_pos": float(top_lane),
+				"special": false,
+				"taken": false,
+				"flying": false,
+				"surface": GameConfig.CONTAINER_HEIGHT,
+			})
+		return
 	var lane: int = rng.randi_range(-1, 1)
 	var start_z: float = _avoid_full_barriers(lane, GameConfig.SPAWN_DISTANCE)
 	for i: int in 4:
@@ -713,6 +861,7 @@ func _spawn_package_group() -> void:
 			"special": false,
 			"taken": false,
 			"flying": false,
+			"surface": 0.0,
 		})
 
 
@@ -758,7 +907,7 @@ func _spawn_house() -> bool:
 
 
 func _spawn_powerup() -> void:
-	var kind: int = rng.randi_range(0, 2)
+	var kind: int = rng.randi_range(0, 5)
 	var lane: int = rng.randi_range(-1, 1)
 	powerups.append({
 		"z": _avoid_full_barriers(lane, GameConfig.SPAWN_DISTANCE),
@@ -789,12 +938,15 @@ func _update_house_hud() -> void:
 func _handle_obstacle_crossing(obstacle: Dictionary) -> void:
 	if bool(obstacle.get("broken", false)):
 		return
-	var lane: int = int(obstacle.get("lane", 0))
 	var obstacle_type: int = int(obstacle.get("type", ObstacleType.LOW))
+	if obstacle_type == ObstacleType.CONTAINER or fly_height > 2.0:
+		return
+	var lane: int = int(obstacle.get("lane", 0))
 	var cleared: bool = false
-	if obstacle_type == ObstacleType.LOW and jump_height > 0.55:
+	var total_height: float = jump_height + surface_height + fly_height
+	if obstacle_type == ObstacleType.LOW and total_height > 0.55:
 		cleared = true
-	if obstacle_type == ObstacleType.HIGH and is_sliding and jump_height < 0.30:
+	if obstacle_type == ObstacleType.HIGH and is_sliding and total_height < 0.30:
 		cleared = true
 	var lane_diff: float = absf(float(lane) - player_lane_pos)
 	if lane_diff >= 0.42:
@@ -807,7 +959,7 @@ func _handle_obstacle_crossing(obstacle: Dictionary) -> void:
 		_spawn_burst(_screen_pos_for(lane, float(obstacle.get("z", 0.0))), GameConfig.COL_GOLD, 10, 190.0, 0.45, 5.0, 260.0)
 	if cleared:
 		if state == State.RUNNING and invincible_left <= 0.0:
-			if obstacle_type == ObstacleType.LOW and jump_height < 0.95:
+			if obstacle_type == ObstacleType.LOW and total_height < 0.95:
 				_near_miss_feedback(obstacle)
 			elif obstacle_type == ObstacleType.HIGH:
 				_near_miss_feedback(obstacle)
@@ -819,6 +971,7 @@ func _near_miss_feedback(obstacle: Dictionary) -> void:
 	if _near_miss_cooldown > 0.0 or state != State.RUNNING:
 		return
 	_near_miss_cooldown = 0.30
+	_bump_streak(1)
 	feedback.emit("whoosh")
 	var lane: int = int(obstacle.get("lane", 0))
 	_spawn_burst(_screen_pos_for(lane, float(obstacle.get("z", 0.0))) + Vector2(0.0, -30.0), Color(1.0, 0.98, 0.92, 1.0), 3, 60.0, 0.25, 3.0, 0.0)
@@ -874,7 +1027,13 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 	var lane_diff: float = absf(float(package.get("lane_pos", float(package.get("lane", 0)))) - player_lane_pos)
 	if lane_diff >= 0.52 and magnet_left <= 0.0:
 		return
+	var package_surface: float = float(package.get("surface", 0.0))
+	if package_surface > 0.0 and magnet_left <= 0.0:
+		var player_total_height: float = jump_height + surface_height + fly_height
+		if player_total_height < package_surface - 0.4:
+			return
 	package["taken"] = true
+	_bump_streak(1)
 	var special: bool = bool(package.get("special", false))
 	var map: Dictionary = GameConfig.map_data(current_map_index)
 	if special:
@@ -888,8 +1047,7 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 		feedback.emit("unlock")
 
 
-func _collect_powerup(kind: int) -> void:
-	var kind_name: String = POWER_NAMES[clampi(kind, 0, 2)]
+func _apply_powerup_effect(kind: int) -> void:
 	if kind == PowerKind.OJEK:
 		invincible_left = GameConfig.INVINCIBLE_DURATION
 	elif kind == PowerKind.SHIELD:
@@ -900,9 +1058,40 @@ func _collect_powerup(kind: int) -> void:
 			shield_active = true
 	elif kind == PowerKind.MAGNET:
 		magnet_left = GameConfig.MAGNET_DURATION
+	elif kind == PowerKind.DRONE:
+		fly_left = GameConfig.DRONE_DURATION
+		_drone_spawn_left = 0.0
+		run_drone_uses += 1
+	elif kind == PowerKind.SNEAKERS:
+		sneakers_left = GameConfig.SNEAKERS_DURATION
+
+
+func _collect_powerup(kind: int) -> void:
+	var kind_name: String = POWER_NAMES[clampi(kind, 0, POWER_NAMES.size() - 1)]
+	if kind == PowerKind.MYSTERY:
+		_collect_mystery()
+		powerup_collected.emit("paket misteri")
+		feedback.emit("powerup_mystery")
+		return
+	_apply_powerup_effect(kind)
 	_show_banner(kind_name + "!", 1.6)
 	powerup_collected.emit(kind_name.to_lower())
-	feedback.emit("powerup_" + str(["ojek", "shield", "magnet"][clampi(kind, 0, 2)]))
+	feedback.emit("powerup_" + str(["ojek", "shield", "magnet", "drone", "sneakers"][clampi(kind, 0, 4)]))
+
+
+func _collect_mystery() -> void:
+	var roll: float = rng.randf()
+	if roll < 0.4:
+		money_run += 5000
+		bonus_money.emit(5000)
+		_show_banner("Paket Misteri: +Rp5.000!", 1.6)
+	elif roll < 0.7:
+		key_gained.emit(1)
+		_show_banner("Paket Misteri: +1 Kunci!", 1.6)
+	else:
+		var reward_kind: int = rng.randi_range(0, 2)
+		_apply_powerup_effect(reward_kind)
+		_show_banner("Paket Misteri: " + POWER_NAMES[reward_kind] + "!", 1.6)
 
 
 func try_move_left() -> void:
@@ -938,7 +1127,7 @@ func _start_lane_change(target: int) -> void:
 
 
 func try_jump() -> void:
-	if state != State.RUNNING:
+	if state != State.RUNNING or fly_left > 0.0:
 		return
 	hint_jumped = true
 	if grounded:
@@ -954,13 +1143,13 @@ func _start_jump() -> void:
 	slide_left = 0.0
 	slide_after_land = false
 	_stretch = 1.0
-	vertical_velocity = GameConfig.JUMP_VELOCITY
+	vertical_velocity = GameConfig.JUMP_VELOCITY * (GameConfig.SNEAKERS_JUMP_MULT if sneakers_left > 0.0 else 1.0)
 	jump_height = 0.02
 	feedback.emit("jump")
 
 
 func try_slide() -> void:
-	if state != State.RUNNING:
+	if state != State.RUNNING or fly_left > 0.0:
 		return
 	hint_slid = true
 	if not grounded:
@@ -992,10 +1181,11 @@ func _try_deliver(dir: int) -> bool:
 		_show_banner("Tunggu rumah lebih dekat.", 1.2)
 		feedback.emit("miss")
 		return false
-	var amount: int = GameConfig.delivery_money(package_count, current_time_index, current_weather_index)
+	var amount: int = int(round(float(GameConfig.delivery_money(package_count, current_time_index, current_weather_index)) * streak_multiplier() / 100.0)) * 100
 	money_run += amount
 	deliveries_made += 1
 	packages_delivered += package_count
+	_bump_streak(2)
 	var delivered_count: int = package_count
 	_spawn_throw_projectiles(delivered_count, side, z)
 	package_count = 0
@@ -1272,7 +1462,7 @@ func _width_scale(size: Vector2) -> float:
 
 
 func _jump_px() -> float:
-	return jump_height * 68.0 * _width_scale(_view_size())
+	return (jump_height + surface_height + fly_height) * 68.0 * _width_scale(_view_size())
 
 
 func _apply_time_shade(color: Color, time_index: int) -> Color:
@@ -1338,7 +1528,7 @@ func add_packages_for_test(count: int) -> void:
 
 
 func debug_spawn_obstacle(obstacle_type: int, lane: int, z: float) -> void:
-	obstacles.append({"z": z, "lane": lane, "type": obstacle_type, "passed": false, "broken": false})
+	obstacles.append({"z": z, "lane": lane, "type": obstacle_type, "passed": false, "broken": false, "len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0})
 
 
 func debug_spawn_house(side: int, z: float) -> void:
@@ -1501,6 +1691,25 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			Vector2(monas_x - size.x * 0.005, monas_top + size.x * 0.045),
 		]), silhouette)
 		draw_circle(Vector2(monas_x, monas_top + size.x * 0.018), size.x * 0.016, GameConfig.COL_GOLD_LIGHT)
+	elif map_id == "surabaya":
+		var deck_y: float = horizon - size.x * 0.015
+		var deck_h: float = maxf(3.0, size.x * 0.006)
+		draw_rect(Rect2(0.0, deck_y, size.x, deck_h), silhouette)
+		for pylon_frac: float in [0.30, 0.70]:
+			var pylon_x: float = size.x * pylon_frac
+			var pylon_top: float = horizon - size.x * 0.13
+			draw_rect(Rect2(pylon_x - size.x * 0.006, pylon_top, size.x * 0.012, deck_y + deck_h - pylon_top), silhouette)
+			for cable_i: int in range(-2, 3):
+				if cable_i == 0:
+					continue
+				var anchor_x: float = pylon_x + float(cable_i) * size.x * 0.09
+				draw_line(Vector2(pylon_x, pylon_top + size.x * 0.01), Vector2(anchor_x, deck_y), silhouette, 2.0)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(size.x * 0.13, horizon),
+			Vector2(size.x * 0.17, horizon - size.x * 0.05),
+			Vector2(size.x * 0.21, horizon),
+		]), silhouette)
+		draw_circle(Vector2(size.x * 0.225, horizon - size.x * 0.035), size.x * 0.012, silhouette)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
@@ -1827,6 +2036,9 @@ func _draw_package(package: Dictionary, size: Vector2) -> void:
 	var base: Vector2 = Vector2(_lane_offset_x(z, lane_pos * 0.64, size), _ground_y(z, size))
 	var bob: float = 0.0 if reduce_motion else sin(run_clock * 4.0 + z) * 2.0 * _width_scale(size) * _scale_for_z(z)
 	base.y += bob
+	var package_surface: float = float(package.get("surface", 0.0))
+	if package_surface > 0.0:
+		base.y -= package_surface * 68.0 * _width_scale(size) * _scale_for_z(z)
 	var s: float = _width_scale(size) * _scale_for_z(z)
 	var special: bool = bool(package.get("special", false))
 	var map: Dictionary = GameConfig.map_data(current_map_index)
@@ -1957,6 +2169,8 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 			Vector2(cx + 11.0 * s, cy + 22.0 * s),
 			Vector2(cx, cy + 34.0 * s),
 		]), GameConfig.COL_GOLD_LIGHT)
+	elif obstacle_type == ObstacleType.CONTAINER:
+		_draw_container(obstacle, size, accent)
 	else:
 		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(70.0 * s, 11.0 * s), Color(0.0, 0.0, 0.0, 0.20))
 		var rect := Rect2(base.x - 54.0 * s, base.y - 158.0 * s, 108.0 * s, 158.0 * s)
@@ -1984,6 +2198,38 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		]), GameConfig.COL_GOLD_LIGHT)
 
 
+func _container_point(size: Vector2, z: float, xoff: float, height_m: float) -> Vector2:
+	return Vector2(_lane_offset_x(z, xoff, size), _ground_y(z, size) - height_m * 68.0 * _width_scale(size) * _scale_for_z(z))
+
+
+func _draw_container(obstacle: Dictionary, size: Vector2, accent: Color) -> void:
+	var far_z: float = float(obstacle.get("z", 0.0))
+	var length_now: float = float(obstacle.get("len", GameConfig.CONTAINER_LEN))
+	var near_z: float = far_z - length_now
+	var ramp_z: float = near_z + GameConfig.CONTAINER_RAMP
+	var center_off: float = float(int(obstacle.get("lane", 0))) * 0.64
+	var half_w: float = 0.42
+	var height_now: float = GameConfig.CONTAINER_HEIGHT
+	var near_scale: float = _width_scale(size) * _scale_for_z(near_z)
+	_draw_ellipse(Vector2(_lane_offset_x(near_z, center_off, size), _ground_y(near_z, size) + 2.0 * near_scale), Vector2(78.0 * near_scale, 10.0 * near_scale), Color(0.0, 0.0, 0.0, 0.20))
+	var nl: Vector2 = _container_point(size, near_z, center_off - half_w, 0.0)
+	var nr: Vector2 = _container_point(size, near_z, center_off + half_w, 0.0)
+	var rtl: Vector2 = _container_point(size, ramp_z, center_off - half_w, height_now)
+	var rtr: Vector2 = _container_point(size, ramp_z, center_off + half_w, height_now)
+	var ftl: Vector2 = _container_point(size, far_z, center_off - half_w, height_now)
+	var ftr: Vector2 = _container_point(size, far_z, center_off + half_w, height_now)
+	var fbr: Vector2 = _container_point(size, far_z, center_off + half_w, 0.0)
+	draw_colored_polygon(PackedVector2Array([nr, fbr, ftr, rtr]), accent.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([nl, nr, rtr, rtl]), _shade(GameConfig.COL_GOLD).darkened(0.08))
+	draw_colored_polygon(PackedVector2Array([rtl, rtr, ftr, ftl]), accent.lightened(0.18))
+	for stripe_i: int in range(1, 3):
+		var stripe_frac: float = float(stripe_i) / 3.0
+		var stripe_z: float = near_z + GameConfig.CONTAINER_RAMP * stripe_frac
+		var stripe_h: float = height_now * stripe_frac
+		draw_line(_container_point(size, stripe_z, center_off - half_w, stripe_h), _container_point(size, stripe_z, center_off + half_w, stripe_h), _shade(GameConfig.COL_TEAL_DARK), maxf(1.5, 3.0 * near_scale))
+	_draw_polyline(PackedVector2Array([rtl, rtr, ftr, ftl]), _outline_color(), maxf(2.0, 4.0 * near_scale * _outline_width_factor()), true)
+
+
 func _apply_squash(point: Vector2, feet: Vector2, scale_x: float, scale_y: float) -> Vector2:
 	return Vector2(feet.x + (point.x - feet.x) * scale_x, feet.y - (feet.y - point.y) * scale_y)
 
@@ -1996,8 +2242,9 @@ func _draw_player(size: Vector2) -> void:
 		shake_offset = Vector2(sin(run_clock * 91.0) * shake_power, cos(run_clock * 83.0) * shake_power * 0.6) * s * (0.35 if reduce_motion else 1.0)
 	var feet: Vector2 = ground_pos + shake_offset
 	feet.y -= _jump_px()
-	var shadow_alpha: float = clampf(0.28 - jump_height * 0.08, 0.08, 0.28)
-	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s), Vector2(62.0 * s * (1.0 - jump_height * 0.12), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
+	var total_height_now: float = jump_height + surface_height + fly_height
+	var shadow_alpha: float = clampf(0.28 - total_height_now * 0.08, 0.08, 0.28)
+	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s), Vector2(62.0 * s * maxf(1.0 - total_height_now * 0.12, 0.35), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
 	var lamp_night_now: float = _night_factor()
 	if lamp_night_now > 0.02:
 		var lamp_points := PackedVector2Array([

@@ -24,6 +24,10 @@ func default_data() -> Dictionary:
 		"total_deliveries": 0,
 		"total_packages": 0,
 		"total_distance_m": 0,
+		"best_streak": 0,
+		"drone_uses": 0,
+		"daily_last_date": "",
+		"daily_streak": 0,
 		"missions_active": [],
 		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default"],
 		"equipped": {
@@ -109,6 +113,11 @@ func _sanitize() -> void:
 	data["total_packages"] = maxi(int(data.get("total_packages", 0)), 0)
 	data["keys"] = maxi(int(data.get("keys", 0)), 0)
 	data["total_distance_m"] = maxi(int(data.get("total_distance_m", 0)), 0)
+	data["best_streak"] = maxi(int(data.get("best_streak", 0)), 0)
+	data["drone_uses"] = maxi(int(data.get("drone_uses", 0)), 0)
+	data["daily_streak"] = maxi(int(data.get("daily_streak", 0)), 0)
+	if not (data.get("daily_last_date", null) is String):
+		data["daily_last_date"] = ""
 	if not (data.get("owned_cosmetics", null) is Array):
 		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default"]
 	if not (data.get("equipped", null) is Dictionary):
@@ -222,7 +231,15 @@ func _metric_value(metric: String) -> int:
 			return int(data.get("total_runs", 0))
 		"best_score":
 			return int(data.get("best_score", 0))
+		"best_streak":
+			return int(data.get("best_streak", 0))
+		"drone_uses":
+			return int(data.get("drone_uses", 0))
 	return 0
+
+
+func _baseline_zero_metric(metric: String) -> bool:
+	return metric == "best_score" or metric == "best_streak"
 
 
 func mission_progress(entry: Dictionary) -> int:
@@ -230,7 +247,7 @@ func mission_progress(entry: Dictionary) -> int:
 	if def.is_empty():
 		return 0
 	var metric: String = String(def.get("metric", ""))
-	var baseline: int = 0 if metric == "best_score" else int(entry.get("baseline", 0))
+	var baseline: int = 0 if _baseline_zero_metric(metric) else int(entry.get("baseline", 0))
 	return maxi(_metric_value(metric) - baseline, 0)
 
 
@@ -248,7 +265,7 @@ func _next_mission_id(active_ids: Array) -> String:
 		var mission_id: String = String(def.get("id", ""))
 		if active_ids.has(mission_id):
 			continue
-		if String(def.get("metric", "")) == "best_score" and _metric_value("best_score") >= int(def.get("target", 0)):
+		if _baseline_zero_metric(String(def.get("metric", ""))) and _metric_value(String(def.get("metric", ""))) >= int(def.get("target", 0)):
 			continue
 		return mission_id
 	return ""
@@ -266,7 +283,7 @@ func _validate_missions() -> void:
 		if def.is_empty() or _mission_ids(cleaned).has(mission_id):
 			continue
 		var metric: String = String(def.get("metric", ""))
-		var baseline: int = 0 if metric == "best_score" else maxi(int(entry.get("baseline", _metric_value(metric))), 0)
+		var baseline: int = 0 if _baseline_zero_metric(metric) else maxi(int(entry.get("baseline", _metric_value(metric))), 0)
 		cleaned.append({"id": mission_id, "baseline": baseline})
 	while cleaned.size() < 3:
 		var next_id: String = _next_mission_id(_mission_ids(cleaned))
@@ -274,7 +291,7 @@ func _validate_missions() -> void:
 			break
 		var next_def: Dictionary = GameConfig.mission_def(next_id)
 		var next_metric: String = String(next_def.get("metric", ""))
-		cleaned.append({"id": next_id, "baseline": 0 if next_metric == "best_score" else _metric_value(next_metric)})
+		cleaned.append({"id": next_id, "baseline": 0 if _baseline_zero_metric(next_metric) else _metric_value(next_metric)})
 	data["missions_active"] = cleaned
 
 
@@ -301,13 +318,15 @@ func check_missions() -> Array:
 	return completed
 
 
-func record_run(score: int, distance: int, deliveries: int, packages: int) -> void:
+func record_run(score: int, distance: int, deliveries: int, packages: int, best_streak: int = 0, drone_uses: int = 0) -> void:
 	data["best_score"] = maxi(int(data.get("best_score", 0)), score)
 	data["best_distance"] = maxi(int(data.get("best_distance", 0)), distance)
 	data["total_runs"] = int(data.get("total_runs", 0)) + 1
 	data["total_deliveries"] = int(data.get("total_deliveries", 0)) + deliveries
 	data["total_packages"] = int(data.get("total_packages", 0)) + packages
 	data["total_distance_m"] = int(data.get("total_distance_m", 0)) + distance
+	data["best_streak"] = maxi(int(data.get("best_streak", 0)), best_streak)
+	data["drone_uses"] = int(data.get("drone_uses", 0)) + maxi(drone_uses, 0)
 	data["first_run_done"] = true
 	save_data()
 	data_changed.emit()
@@ -418,6 +437,23 @@ func flush_pending_save() -> void:
 	_save_pending = false
 	save_data()
 	data_changed.emit()
+
+
+func claim_daily_reward() -> int:
+	var today: String = Time.get_date_string_from_system()
+	var last: String = String(data.get("daily_last_date", ""))
+	if last == today:
+		return 0
+	var yesterday: String = Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
+	var streak: int = int(data.get("daily_streak", 0)) + 1 if last == yesterday else 1
+	var rewards: Array[int] = [1, 1, 2, 2, 3, 3, 5]
+	var reward: int = rewards[(streak - 1) % 7]
+	data["daily_streak"] = streak
+	data["daily_last_date"] = today
+	data["keys"] = get_keys() + reward
+	save_data()
+	data_changed.emit()
+	return reward
 
 
 func is_first_run() -> bool:
