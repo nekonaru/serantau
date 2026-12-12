@@ -540,6 +540,22 @@ func _surface_height_at_player() -> float:
 	return GameConfig.CONTAINER_HEIGHT
 
 
+func _container_under_package(package: Dictionary) -> bool:
+	var lane_here: int = int(package.get("lane", 0))
+	var package_z: float = float(package.get("z", 0.0))
+	for obstacle_v: Variant in obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("type", -1)) != ObstacleType.CONTAINER or bool(obstacle.get("broken", false)):
+			continue
+		if int(obstacle.get("lane", 99)) != lane_here:
+			continue
+		var far_z: float = float(obstacle.get("z", 0.0))
+		var near_z: float = far_z - float(obstacle.get("len", GameConfig.CONTAINER_LEN))
+		if package_z >= near_z and package_z <= far_z:
+			return true
+	return false
+
+
 func _update_jump(delta: float) -> void:
 	var surf: float = _surface_height_at_player()
 	if fly_left > 0.0:
@@ -635,6 +651,9 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		var extra: float = travelled * 2.4 if bool(package.get("flying", false)) else travelled
 		var new_z: float = old_z - extra
 		package["z"] = new_z
+		if is_equal_approx(float(package.get("surface", 0.0)), GameConfig.CONTAINER_HEIGHT) and not bool(package.get("flying", false)):
+			if not _container_under_package(package):
+				package["surface"] = 0.0
 		if bool(package.get("flying", false)):
 			package["lane_pos"] = lerpf(float(package.get("lane_pos", float(package.get("lane", 0)))), player_lane_pos, clampf(delta * 7.0, 0.0, 1.0))
 			if rng.randf() < 0.25:
@@ -1035,7 +1054,6 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 		if player_total_height < package_surface - 0.4:
 			return
 	package["taken"] = true
-	_bump_streak(1)
 	var special: bool = bool(package.get("special", false))
 	var map: Dictionary = GameConfig.map_data(current_map_index)
 	if special:
@@ -1044,8 +1062,10 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 		_show_banner("Oleh-oleh: " + String(map.get("special_name", "")), 2.0)
 	if package_count < GameConfig.MAX_PACKAGES:
 		package_count += 1
+		_bump_streak(1)
 		feedback.emit("pickup")
 	elif special:
+		_bump_streak(1)
 		feedback.emit("unlock")
 
 
