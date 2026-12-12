@@ -170,6 +170,13 @@ func test_corrupt_save() -> bool:
 	inst.call("load_data")
 	expect_eq(float(inst.call("setting_float", "music_volume", 0.8)), 1.0, "corrupt_save_volume_clamped")
 	expect(not bool(inst.call("setting_enabled", "reduce_motion")), "corrupt_save_reduce_motion_default")
+	var bad_file5: FileAccess = FileAccess.open("user://test_serantau_corrupt.json", FileAccess.WRITE)
+	bad_file5.store_string(JSON.stringify({"version": 1, "missions_active": "rusak", "keys": "banyak", "total_distance_m": "jauh", "daily_last_date": 123, "best_streak": -5, "drone_uses": "x"}))
+	bad_file5.close()
+	inst.call("load_data")
+	expect_eq(int(inst.call("get_keys")), 0, "corrupt_save_keys_default")
+	expect_eq(((inst.get("data") as Dictionary).get("missions_active", []) as Array).size(), 3, "corrupt_save_missions_refilled")
+	expect_eq(String((inst.get("data") as Dictionary).get("daily_last_date", "x")), "", "corrupt_save_daily_date_default")
 	inst.free()
 	return true
 
