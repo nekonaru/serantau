@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.2
+
+Serantau v2.0.2 fixes drone collection rules so high flight only gathers airborne packages.
+
+## Bug fixes
+
+- **Drone collection gates.** While flying high, ground packages and ground power-ups are no longer collected from the air; only airborne packages (and anything the magnet pulls in) are gathered. Delivery throws also now start from the courier's actual elevated position on containers and during flight.
+
 ## v2.0.1
 
 Serantau v2.0.1 is a CI reliability patch with no gameplay changes.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.2
+
+Serantau v2.0.2 memperbaiki aturan koleksi drone agar penerbangan tinggi hanya mengumpulkan paket udara.
+
+## Perbaikan bug
+
+- **Gerbang koleksi drone.** Saat terbang tinggi, paket tanah dan power-up tanah tidak lagi terkumpul dari udara; hanya paket udara (dan apa pun yang ditarik magnet) yang dikumpulkan. Lemparan pengantaran juga kini mulai dari posisi elevasi kurir yang sebenarnya di kontainer dan saat terbang.
+
 ## v2.0.1
 
 Serantau v2.0.1 adalah patch keandalan CI tanpa perubahan gameplay.
