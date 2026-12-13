@@ -1649,6 +1649,9 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 		var y1: float = horizon * float(i + 1) / float(bands)
 		var color: Color = top.lerp(bottom, float(i) / float(bands - 1))
 		draw_rect(Rect2(0.0, y0, size.x, y1 - y0 + 1.0), color)
+	if _weather_fade > 0.01:
+		var sky_tint_alpha: float = lerpf(0.16, 0.28, _storm_fade) * _weather_fade
+		draw_rect(Rect2(0.0, 0.0, size.x, horizon), Color(0.32, 0.38, 0.48, sky_tint_alpha))
 
 	var celestial_positions: Array = [
 		Vector2(0.24, 0.72),
@@ -1661,6 +1664,7 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 	var sun_y: float = horizon * celestial.y
 	var sun_r: float = size.x * 0.055
 	var body_color: Color = Color(1.0, 0.85, 0.45, 1.0).lerp(Color(0.95, 0.95, 0.88, 1.0), night_factor)
+	body_color = body_color.lerp(Color(0.55, 0.55, 0.55, 1.0), _weather_fade * 0.45)
 	var glow_color: Color = Color(1.0, 0.80, 0.40, 0.32).lerp(Color(0.90, 0.92, 0.80, 0.16), night_factor)
 	draw_circle(Vector2(sun_x, sun_y), sun_r * 1.3, glow_color)
 	draw_circle(Vector2(sun_x, sun_y), sun_r, body_color)
@@ -1674,6 +1678,7 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 			var star_alpha: float = night_factor * (0.30 + 0.45 * fmod(float(i) * 0.37, 1.0))
 			if not reduce_motion:
 				star_alpha *= 0.75 + 0.25 * sin(run_clock * (1.5 + fmod(float(i) * 0.37, 1.0) * 1.5) + float(i) * 1.7)
+			star_alpha *= 1.0 - 0.7 * _weather_fade
 			draw_circle(Vector2(star_x, star_y), 1.3, Color(1.0, 1.0, 1.0, star_alpha))
 
 	var cloud_color: Color = Color(1.0, 1.0, 1.0, lerpf(0.75, 0.25, night_factor))
@@ -2702,6 +2707,18 @@ func _draw_particles() -> void:
 func _draw_weather_overlay(size: Vector2) -> void:
 	if flash_left > 0.0 and not reduce_flash:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 1.0, 1.0, 0.30))
+		if flash_left > 0.05:
+			var bolt_seed: float = float(int(run_clock * 10.0))
+			var bolt_hash: float = fposmod(sin(bolt_seed * 12.9898) * 43758.5453, 1.0)
+			var bolt_x: float = size.x * (0.15 + 0.7 * bolt_hash)
+			var bolt_horizon: float = _horizon_y(size)
+			var bolt_points := PackedVector2Array()
+			var bolt_segments: int = 6
+			for bolt_i: int in bolt_segments + 1:
+				var bolt_jitter: float = fposmod(sin(bolt_seed * 78.233 + float(bolt_i) * 37.7) * 12543.0, 1.0) * 36.0 - 18.0
+				bolt_points.append(Vector2(bolt_x + bolt_jitter + float(bolt_i) * 7.0, bolt_horizon * float(bolt_i) / float(bolt_segments)))
+			_draw_polyline(bolt_points, Color(1.0, 1.0, 1.0, 0.35), 7.0, false)
+			_draw_polyline(bolt_points, Color(1.0, 1.0, 1.0, 0.95), 3.0, false)
 	if state != State.RUNNING:
 		return
 	if not reduce_motion and (invincible_left > 0.0 or speed_mps > 14.0):
