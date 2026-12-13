@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.6.0
+
+Serantau v2.6.0 adds oncoming trucks, coupled freight cars, and shaped package routes.
+
+## New features
+
+- **Moving trucks.** Container trucks drive toward the player and must be dodged by lane. A horn warns when one spawns, and passing beside one counts as a near miss.
+- **Coupled freight cars.** Two roofable freight cars spawn in one lane with a small gap, so the run continues from one roof to the next.
+- **Shaped package routes.** Packages now spawn in zigzag, diagonal, jump arc, and straight patterns guided by lane changes and jumps.
+
+## Bug fixes
+
+- **Row spacing with fast rows.** Truck patterns wait until the closing gap is safe, and schedules account for freight length, keeping the verified minimum row spacing.
+
 ## v2.5.0
 
 Serantau v2.5.0 starts every run with a depot guard chase and adds a rechargeable Courier board.

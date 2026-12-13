@@ -170,5 +170,12 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _save_shot(out_dir, "22-board-break")
+	main.call("_begin_run")
+	world.call("debug_spawn_obstacle", 4, -1, 34.0)
+	world.call("_spawn_freight_lane", 1, 34.0)
+	_advance(world, 24)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "23-truck-freight")
 	print("matrix done -> ", out_dir)
 	quit(0)

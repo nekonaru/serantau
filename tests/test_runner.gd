@@ -54,6 +54,7 @@ func _initialize() -> void:
 		"test_prop_variety",
 		"test_container_skill_streaks",
 		"test_opening_chase_and_board",
+		"test_moving_truck_and_freight_patterns",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1148,4 +1149,66 @@ func test_opening_chase_and_board() -> bool:
 		escape_world.advance_simulation(1.0 / 60.0)
 	expect(escape_world.get("chase_active") != true, "chase_ends_after_safe_distance")
 	escape_world.queue_free()
+	return true
+
+
+func test_moving_truck_and_freight_patterns() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("board_ready", false)
+	world.set_player_lane_for_test(0)
+	world.debug_spawn_obstacle(4, 1, 20.0)
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	var truck_z: float = 20.0
+	for obstacle_v: Variant in world.obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("type", -1)) == 4:
+			truck_z = float(obstacle.get("z", 20.0))
+	expect(truck_z <= 13.6, "truck_moves_toward_player")
+	world.debug_spawn_obstacle(4, 0, 2.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.CRASHED, "truck_same_lane_crashes")
+	world.queue_free()
+	var freight_world: GameWorld = _make_world()
+	freight_world.start_run()
+	if freight_world.has_method("_spawn_freight_lane"):
+		freight_world.call("_spawn_freight_lane", 0, GameConfig.SPAWN_DISTANCE)
+	var far_zs: Array[float] = []
+	for obstacle_v: Variant in freight_world.obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if int(obstacle.get("type", -1)) == GameWorld.ObstacleType.CONTAINER and int(obstacle.get("lane", 99)) == 0:
+			far_zs.append(float(obstacle.get("z", 0.0)))
+	far_zs.sort()
+	expect_eq(far_zs.size(), 2, "freight_lane_has_two_cars")
+	if far_zs.size() == 2:
+		expect(absf(far_zs[1] - far_zs[0] - (GameConfig.CONTAINER_LEN + GameConfig.FREIGHT_GAP_METERS)) < 0.01, "freight_cars_have_small_gap")
+	freight_world.queue_free()
+	var shape_world: GameWorld = _make_world()
+	shape_world.start_run()
+	shape_world.rng.seed = 4242
+	var shaped_found: bool = false
+	for attempt: int in 40:
+		shape_world.obstacles.clear()
+		shape_world.packages.clear()
+		shape_world.call("_spawn_package_group")
+		for package_v: Variant in shape_world.packages:
+			var package: Dictionary = package_v as Dictionary
+			var lane_pos: float = float(package.get("lane_pos", 0.0))
+			var surface: float = float(package.get("surface", 0.0))
+			if absf(lane_pos - roundf(lane_pos)) > 0.01 or (surface > 0.2 and surface < 1.1):
+				shaped_found = true
+	expect(shaped_found, "package_groups_include_shaped_routes")
+	shape_world.queue_free()
+	var pool_world: GameWorld = _make_world()
+	pool_world.start_run()
+	pool_world.distance_m = 900.0
+	var pool_values: Array = []
+	for pattern_v: Variant in pool_world.call("_pattern_pool") as Array:
+		for value_v: Variant in pattern_v as Array:
+			pool_values.append(int(value_v))
+	expect(pool_values.has(4), "late_pool_includes_truck")
+	expect(pool_values.has(5), "late_pool_includes_freight")
+	pool_world.queue_free()
 	return true

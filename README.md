@@ -77,6 +77,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | Feature | Description |
 |---------|-------------|
 | **Package stacks** | Carry up to 10 packages. Stacks of 4+ pay x1.5 and stacks of 7+ pay x2, but heavy stacks change lanes slower |
+| **Shaped package routes** | Straight, zigzag, diagonal, and jump arc groups guide lane changes and jumps |
 | **House deliveries** | Houses appear with an arrow and a highlighted lane. Reach the outer lane, then swipe outward to throw your load |
 | **Forgiving misses** | Miss a house and your packages stay on your back for the next one, while delivered rupiah stays in your wallet |
 
@@ -97,6 +98,8 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 |---------|-------------|
 | **Three areas** | Bukittinggi with Jam Gadang, Jakarta with Monas, and Surabaya with the Suramadu bridge, swapping every 500 m through a named welcome gate |
 | **Rideable containers** | Roll up a container ramp or jump onto its roof, run along the top collecting packages, then drop off the far end |
+| **Moving trucks** | Oncoming container trucks drive toward you with a horn warning. Change lane or pass beside one for a near miss |
+| **Coupled freight cars** | Two roofable freight cars in one lane with a small gap, so you can keep running from roof to roof |
 | **Day cycle** | Morning, noon, evening, and night rotate every 400 m. Evenings pay x1.25, nights shorten view distance |
 | **Weather cycle** | Clear, rain, and storm arrive with a 3 second warning and pay x1, x1.5, and x2. Wind never pushes you into a crash |
 
