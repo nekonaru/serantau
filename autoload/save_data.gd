@@ -31,6 +31,7 @@ func default_data() -> Dictionary:
 		"completed_missions": 0,
 		"tour_best_score": 0,
 		"tour_week": 0,
+		"tour_best_by_area": {},
 		"area_best_distance": {},
 		"upgrade_levels": {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1},
 		"missions_active": [],
@@ -126,6 +127,17 @@ func _sanitize() -> void:
 	data["completed_missions"] = maxi(int(data.get("completed_missions", 0)), 0)
 	data["tour_best_score"] = maxi(int(data.get("tour_best_score", 0)), 0)
 	data["tour_week"] = maxi(int(data.get("tour_week", 0)), 0)
+	if not (data.get("tour_best_by_area", null) is Dictionary):
+		data["tour_best_by_area"] = {}
+	else:
+		var cleaned_tour_bests: Dictionary = {}
+		var raw_tour_bests: Dictionary = data.get("tour_best_by_area", {}) as Dictionary
+		for tour_key_v: Variant in raw_tour_bests.keys():
+			var tour_entry: Variant = raw_tour_bests[tour_key_v]
+			if tour_entry is Dictionary:
+				var tour_entry_dict: Dictionary = tour_entry as Dictionary
+				cleaned_tour_bests[String(tour_key_v)] = {"week": maxi(int(tour_entry_dict.get("week", 0)), 0), "score": maxi(int(tour_entry_dict.get("score", 0)), 0)}
+		data["tour_best_by_area"] = cleaned_tour_bests
 	if not (data.get("area_best_distance", null) is Dictionary):
 		data["area_best_distance"] = {}
 	else:
@@ -269,15 +281,31 @@ func tour_map_index() -> int:
 	return int(posmod(float(tour_week_number()), float(GameConfig.map_count())))
 
 
-func record_tour_run(score: int) -> void:
+func record_tour_run(score: int, area_id: String = "") -> void:
 	var week: int = tour_week_number()
 	if int(data.get("tour_week", 0)) != week:
 		data["tour_best_score"] = maxi(score, 0)
 	else:
 		data["tour_best_score"] = maxi(int(data.get("tour_best_score", 0)), score)
 	data["tour_week"] = week
+	if area_id != "":
+		var by_area: Dictionary = (data.get("tour_best_by_area", {}) as Dictionary).duplicate()
+		var existing: Dictionary = by_area.get(area_id, {}) as Dictionary
+		var best_score: int = maxi(score, 0)
+		if int(existing.get("week", -1)) == week:
+			best_score = maxi(int(existing.get("score", 0)), best_score)
+		by_area[area_id] = {"week": week, "score": best_score}
+		data["tour_best_by_area"] = by_area
 	save_data()
 	data_changed.emit()
+
+
+func tour_best_for_area(area_id: String) -> int:
+	var by_area: Dictionary = data.get("tour_best_by_area", {}) as Dictionary
+	var entry: Dictionary = by_area.get(area_id, {}) as Dictionary
+	if int(entry.get("week", -1)) != tour_week_number():
+		return 0
+	return maxi(int(entry.get("score", 0)), 0)
 
 
 func get_keys() -> int:

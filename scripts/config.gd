@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.21.0"
+const GAME_VERSION := "2.22.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -184,6 +184,18 @@ const MAPS: Array = [
 		"road": Color(0.330, 0.340, 0.350, 1.0),
 		"accent": Color(0.160, 0.500, 0.420, 1.0),
 		"special_color": Color(0.700, 0.350, 0.180, 1.0),
+	},
+	{
+		"id": "medan",
+		"name": "Medan",
+		"tagline": "Istana Maimun dan kubah emas",
+		"special_name": "Bika Ambon",
+		"sky_top": Color(0.470, 0.690, 0.860, 1.0),
+		"sky_bottom": Color(0.940, 0.890, 0.740, 1.0),
+		"ground": Color(0.440, 0.640, 0.430, 1.0),
+		"road": Color(0.330, 0.340, 0.360, 1.0),
+		"accent": Color(0.850, 0.650, 0.250, 1.0),
+		"special_color": Color(0.880, 0.630, 0.260, 1.0),
 	},
 ]
 

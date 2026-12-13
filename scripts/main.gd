@@ -918,7 +918,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok", "medan"]
 
 
 	func _draw() -> void:
@@ -1027,6 +1027,18 @@ class FoodIcon:
 				draw_circle(c + Vector2((float(sambal_i) - 1.5) * u * 0.10, u * 0.10), u * 0.030, Color(0.82, 0.24, 0.16, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
 			for greens_i: int in 3:
 				draw_circle(c + Vector2(-u * 0.18 + float(greens_i) * u * 0.07, u * 0.12), u * 0.038, Color(0.40, 0.66, 0.32, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
+		elif kind == "medan":
+			draw_set_transform(c + Vector2(0.0, u * 0.16), 0.0, Vector2(u * 0.44, u * 0.17))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.92, 0.90, 0.84, 1.0) if not dim else Color(0.68, 0.66, 0.62, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(c + Vector2(0.0, -u * 0.02), 0.0, Vector2(u * 0.32, u * 0.20))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.90, 0.66, 0.28, 1.0) if not dim else Color(0.74, 0.72, 0.68, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for hole_row: int in 3:
+				for hole_col: int in 5:
+					var hole_pos: Vector2 = c + Vector2((float(hole_col) - 2.0) * u * 0.11, -u * 0.10 + float(hole_row) * u * 0.08)
+					if absf(hole_pos.x - c.x) < u * 0.30 and absf(hole_pos.y - c.y) < u * 0.16:
+						draw_circle(hole_pos, u * 0.026, Color(0.62, 0.40, 0.16, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -1199,8 +1211,9 @@ func _refresh_missions() -> void:
 	missions_keys_label.text = "Kunci: " + str(SaveData.get_keys()) + "  •  Pengganda Kurir x" + str(perm_mult).trim_suffix(".0").replace(".", ",") + "  •  Misi selesai " + str(int(SaveData.data.get("completed_missions", 0))) + ("  •  " + daily_text if daily_text != "" else "")
 	var tour_area_name: String = String(GameConfig.map_data(SaveData.tour_map_index()).get("name", ""))
 	if tour_label != null:
-		var tour_has_record: bool = int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0
-		tour_label.text = _tour_label_text(tour_has_record, int(SaveData.data.get("tour_best_score", 0)), tour_area_name)
+		var tour_area_id: String = String(GameConfig.map_data(SaveData.tour_map_index()).get("id", ""))
+		var tour_best: int = SaveData.tour_best_for_area(tour_area_id)
+		tour_label.text = _tour_label_text(tour_best > 0, tour_best, tour_area_name)
 	if tour_button != null:
 		tour_button.text = "Mulai Tur Nusantara: " + tour_area_name
 	for child: Node in missions_list.get_children():
@@ -1523,7 +1536,8 @@ func _record_run_stats(stats: Dictionary) -> void:
 	_run_recorded = true
 	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)), stats.get("area_distances", {}) as Dictionary)
 	if bool(stats.get("tour_mode", false)):
-		SaveData.record_tour_run(int(stats.get("score", 0)))
+		var tour_area_id: String = String(GameConfig.map_data(int(stats.get("map_index", SaveData.tour_map_index()))).get("id", ""))
+		SaveData.record_tour_run(int(stats.get("score", 0)), tour_area_id)
 
 
 func _record_current_run_if_needed() -> void:
@@ -2072,6 +2086,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_bali"
 		"lombok":
 			return "step_lombok"
+		"medan":
+			return "step_medan"
 	return "step_jakarta"
 
 
@@ -2089,8 +2105,11 @@ func _update_gameover_labels(progress: float) -> void:
 		stats_text += "\nTur Nusantara: " + String(_last_run_stats.get("map_name", "Yogyakarta"))
 	gameover_stats_label.text = stats_text
 	var best_text: String = ("Rekor baru " if _gameover_new_record else "Rekor ") + str(int(SaveData.data.get("best_score", 0)))
-	if bool(_last_run_stats.get("tour_mode", false)) and int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0:
-		best_text += "  •  Rekor tur " + str(int(SaveData.data.get("tour_best_score", 0)))
+	if bool(_last_run_stats.get("tour_mode", false)):
+		var tour_stats_area_id: String = String(GameConfig.map_data(int(_last_run_stats.get("map_index", SaveData.tour_map_index()))).get("id", ""))
+		var tour_stats_best: int = SaveData.tour_best_for_area(tour_stats_area_id)
+		if tour_stats_best > 0:
+			best_text += "  •  Rekor tur " + str(tour_stats_best)
 	gameover_best_label.text = best_text + "  •  Dompet " + GameConfig.format_rupiah(SaveData.get_wallet())
 
 

@@ -2295,6 +2295,34 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			for village_i: int in 6:
 				draw_circle(Vector2(size.x * (0.14 + float(village_i) * 0.13), horizon - size.x * 0.018), maxf(2.0, size.x * 0.004), lombok_light)
 			draw_circle(Vector2(peak_x, peak_y + size.x * 0.010), maxf(2.0, size.x * 0.004), lombok_light)
+	elif map_id == "medan":
+		var palace_y: float = horizon - size.x * 0.085
+		draw_rect(Rect2(size.x * 0.14, palace_y, size.x * 0.72, size.x * 0.085), silhouette)
+		draw_circle(Vector2(size.x * 0.50, palace_y + size.x * 0.008), size.x * 0.085, silhouette)
+		draw_circle(Vector2(size.x * 0.30, palace_y + size.x * 0.012), size.x * 0.052, silhouette.lightened(0.05))
+		draw_circle(Vector2(size.x * 0.70, palace_y + size.x * 0.012), size.x * 0.052, silhouette.lightened(0.05))
+		draw_line(Vector2(size.x * 0.50, palace_y - size.x * 0.082), Vector2(size.x * 0.50, palace_y - size.x * 0.108), silhouette.darkened(0.15), 3.0)
+		draw_circle(Vector2(size.x * 0.50, palace_y - size.x * 0.112), size.x * 0.007, _shade(GameConfig.COL_GOLD))
+		for palace_side: float in [-1.0, 1.0]:
+			var palace_tower_x: float = size.x * 0.5 + palace_side * size.x * 0.395
+			draw_rect(Rect2(palace_tower_x - size.x * 0.022, palace_y - size.x * 0.045, size.x * 0.044, size.x * 0.130), silhouette.darkened(0.08))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(palace_tower_x - size.x * 0.034, palace_y - size.x * 0.042),
+				Vector2(palace_tower_x, palace_y - size.x * 0.085),
+				Vector2(palace_tower_x + size.x * 0.034, palace_y - size.x * 0.042),
+			]), silhouette.darkened(0.18))
+		var palace_sky: Color = _sky_colors()[1] as Color
+		for arch_i: int in 7:
+			var arch_x: float = size.x * (0.20 + float(arch_i) * 0.095)
+			draw_rect(Rect2(arch_x, horizon - size.x * 0.042, size.x * 0.042, size.x * 0.042), palace_sky)
+			draw_circle(Vector2(arch_x + size.x * 0.021, horizon - size.x * 0.042), size.x * 0.021, palace_sky)
+		var medan_night: float = _night_factor()
+		if medan_night > 0.05:
+			var medan_light: Color = Color(1.0, 0.84, 0.42, medan_night * 0.9)
+			for dome_light_i: int in 5:
+				draw_circle(Vector2(size.x * (0.30 + float(dome_light_i) * 0.10), palace_y - size.x * 0.018), maxf(2.0, size.x * 0.004), medan_light)
+			for arch_light_i: int in 7:
+				draw_circle(Vector2(size.x * (0.221 + float(arch_light_i) * 0.095), horizon - size.x * 0.024), maxf(2.0, size.x * 0.004), medan_light)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
