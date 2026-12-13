@@ -1541,7 +1541,7 @@ func test_semarang_milestones_and_daily_label() -> bool:
 	expect_eq(String(main_inst.call("_step_sound_for_map", 5)), "step_semarang", "step_sound_semarang")
 	expect(main_inst.has_method("_daily_streak_label"), "daily_label_helper_exists")
 	if main_inst.has_method("_daily_streak_label"):
-		expect_eq(String(main_inst.call("_daily_streak_label", 3)), "Harian hari ke 3", "daily_label_day_three")
+		expect_eq(String(main_inst.call("_daily_streak_label", 3)), "Streak harian: 3 hari", "daily_label_day_three")
 		expect_eq(String(main_inst.call("_daily_streak_label", 0)), "", "daily_label_empty_zero")
 	main_inst.free()
 	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
@@ -1555,5 +1555,11 @@ func test_semarang_milestones_and_daily_label() -> bool:
 	world.set("distance_m", 1000.0)
 	world.call("_update_map_time_weather", 0.016)
 	expect(String(world.get("banner_text")).contains("1000"), "milestone_banner_1000m")
+	expect(String(world.get("banner_text")).contains("Selamat datang"), "milestone_combines_gate_banner")
+	expect(world.has_method("_area_tint"), "area_tint_helper_exists")
+	if world.has_method("_area_tint"):
+		world.current_map_index = 5
+		var tinted: Color = world.call("_area_tint", Color(0.42, 0.44, 0.50, 1.0), 0.5) as Color
+		expect(tinted.r != 0.42 or tinted.g != 0.44, "area_tint_changes_color")
 	world.queue_free()
 	return true

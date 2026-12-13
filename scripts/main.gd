@@ -1121,7 +1121,7 @@ func _mission_progress_fraction(progress: int, target: int) -> float:
 func _daily_streak_label(streak: int) -> String:
 	if streak <= 0:
 		return ""
-	return "Harian hari ke " + str(streak)
+	return "Streak harian: " + str(streak) + " hari"
 
 
 func _refresh_missions() -> void:
