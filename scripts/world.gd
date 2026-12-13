@@ -85,6 +85,8 @@ var run_best_streak: int = 0
 var run_drone_uses: int = 0
 var chase_active: bool = false
 var caught: bool = false
+var tour_mode: bool = false
+var tour_seed: int = 0
 var board_ready: bool = false
 var board_charge: int = 0
 var board_breaks: int = 0
@@ -190,6 +192,11 @@ func set_permanent_score_multiplier(value: float) -> void:
 	permanent_score_multiplier = maxf(value, 1.0)
 
 
+func set_tour_mode(enabled: bool, seed_value: int = 0) -> void:
+	tour_mode = enabled
+	tour_seed = seed_value
+
+
 func set_board_cosmetic(board: Color, accent: Color) -> void:
 	board_color = board
 	board_accent = accent
@@ -230,6 +237,7 @@ func set_idle_mode() -> void:
 	streak_left = 0.0
 	chase_active = false
 	caught = false
+	tour_mode = false
 	board_ready = false
 	board_charge = 0
 	board_breaks = 0
@@ -284,6 +292,9 @@ func start_run() -> void:
 	_board_break_left = 0.0
 	_drone_spawn_left = 0.0
 	current_map_index = _random_start_map()
+	if tour_mode:
+		current_map_index = clampi(GameConfig.TOUR_MAP_INDEX, 0, GameConfig.map_count() - 1)
+		rng.seed = tour_seed
 	current_time_index = 0
 	current_weather_index = 0
 	run_clock = 0.0
@@ -373,6 +384,7 @@ func get_hud_state() -> Dictionary:
 		"streak_mult": streak_multiplier(),
 		"chase": chase_active,
 		"caught": caught,
+		"tour_mode": tour_mode,
 		"board_ready": board_ready,
 		"board_charge": board_charge,
 		"board_needed": board_needed(),
@@ -502,6 +514,7 @@ func get_run_stats() -> Dictionary:
 		"drone_uses": run_drone_uses,
 		"caught": caught,
 		"board_breaks": board_breaks,
+		"tour_mode": tour_mode,
 	}
 
 
@@ -1473,7 +1486,9 @@ func _update_map_time_weather(delta: float) -> void:
 	var segment: int = int(distance_m / GameConfig.MAP_LENGTH_METERS)
 	if segment > last_map_segment:
 		last_map_segment = segment
-		if pending_next_map >= 0 and pending_next_map != current_map_index:
+		if tour_mode:
+			current_map_index = clampi(GameConfig.TOUR_MAP_INDEX, 0, GameConfig.map_count() - 1)
+		elif pending_next_map >= 0 and pending_next_map != current_map_index:
 			current_map_index = pending_next_map % GameConfig.map_count()
 		else:
 			var next_map: int = current_map_index
@@ -1508,7 +1523,7 @@ func _update_map_time_weather(delta: float) -> void:
 		current_time_index = (current_time_index + 1) % GameConfig.TIME_NAMES.size()
 		_show_banner(GameConfig.TIME_NAMES[current_time_index] + " hari", 1.6)
 
-	if pending_next_map < 0 and GameConfig.map_count() > 1:
+	if pending_next_map < 0 and GameConfig.map_count() > 1 and not tour_mode:
 		var gate_zone_m: float = float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS - distance_m
 		if gate_zone_m >= 0.0 and gate_zone_m <= GameConfig.SPAWN_DISTANCE:
 			pending_next_map = current_map_index
@@ -1989,6 +2004,39 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			Vector2(size.x * 0.21, horizon),
 		]), silhouette)
 		draw_circle(Vector2(size.x * 0.225, horizon - size.x * 0.035), size.x * 0.012, silhouette)
+	elif map_id == "yogyakarta":
+		var roof_rng := RandomNumberGenerator.new()
+		roof_rng.seed = 55
+		for i: int in 12:
+			var roof_w: float = size.x * roof_rng.randf_range(0.05, 0.10)
+			var roof_h: float = size.x * roof_rng.randf_range(0.025, 0.060)
+			var roof_x: float = size.x * float(i) / 12.0 + size.x * 0.015
+			draw_rect(Rect2(roof_x, horizon - roof_h, roof_w, roof_h), silhouette.lightened(0.08))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(roof_x - roof_w * 0.08, horizon - roof_h),
+				Vector2(roof_x + roof_w * 0.5, horizon - roof_h - size.x * 0.018),
+				Vector2(roof_x + roof_w * 1.08, horizon - roof_h),
+			]), silhouette.darkened(0.15))
+		var tugu_x: float = size.x * 0.50
+		var tugu_base: float = horizon
+		var tugu_top: float = horizon - size.x * 0.25
+		draw_rect(Rect2(tugu_x - size.x * 0.045, tugu_base - size.x * 0.035, size.x * 0.09, size.x * 0.035), silhouette)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(tugu_x - size.x * 0.028, tugu_base - size.x * 0.030),
+			Vector2(tugu_x + size.x * 0.028, tugu_base - size.x * 0.030),
+			Vector2(tugu_x + size.x * 0.010, tugu_top + size.x * 0.055),
+			Vector2(tugu_x - size.x * 0.010, tugu_top + size.x * 0.055),
+		]), silhouette)
+		draw_rect(Rect2(tugu_x - size.x * 0.030, tugu_top + size.x * 0.045, size.x * 0.060, size.x * 0.016), silhouette.lightened(0.12))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(tugu_x - size.x * 0.012, tugu_top + size.x * 0.045),
+			Vector2(tugu_x + size.x * 0.012, tugu_top + size.x * 0.045),
+			Vector2(tugu_x, tugu_top),
+		]), _shade(GameConfig.COL_GOLD))
+		for tree_x_frac: float in [0.16, 0.30, 0.70, 0.84]:
+			var tree_x: float = size.x * tree_x_frac
+			draw_line(Vector2(tree_x, horizon), Vector2(tree_x, horizon - size.x * 0.045), silhouette, 3.0)
+			draw_circle(Vector2(tree_x, horizon - size.x * 0.062), size.x * 0.026, silhouette.lightened(0.10))
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90

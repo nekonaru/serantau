@@ -29,6 +29,8 @@ func default_data() -> Dictionary:
 		"daily_last_date": "",
 		"daily_streak": 0,
 		"completed_missions": 0,
+		"tour_best_score": 0,
+		"tour_week": 0,
 		"upgrade_levels": {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1},
 		"missions_active": [],
 		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default", "board_default", "courier_default"],
@@ -121,6 +123,8 @@ func _sanitize() -> void:
 	data["drone_uses"] = maxi(int(data.get("drone_uses", 0)), 0)
 	data["daily_streak"] = maxi(int(data.get("daily_streak", 0)), 0)
 	data["completed_missions"] = maxi(int(data.get("completed_missions", 0)), 0)
+	data["tour_best_score"] = maxi(int(data.get("tour_best_score", 0)), 0)
+	data["tour_week"] = maxi(int(data.get("tour_week", 0)), 0)
 	if not (data.get("upgrade_levels", null) is Dictionary):
 		data["upgrade_levels"] = {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1}
 	else:
@@ -242,6 +246,25 @@ func buy_upgrade(upgrade_id: String) -> bool:
 
 func get_score_multiplier() -> float:
 	return 1.0 + float(mini(int(data.get("completed_missions", 0)), 40)) / 10.0
+
+
+func tour_week_number() -> int:
+	return int(Time.get_unix_time_from_system() / 604800.0)
+
+
+func tour_seed() -> int:
+	return tour_week_number() * 9973 + 17
+
+
+func record_tour_run(score: int) -> void:
+	var week: int = tour_week_number()
+	if int(data.get("tour_week", 0)) != week:
+		data["tour_best_score"] = maxi(score, 0)
+	else:
+		data["tour_best_score"] = maxi(int(data.get("tour_best_score", 0)), score)
+	data["tour_week"] = week
+	save_data()
+	data_changed.emit()
 
 
 func get_keys() -> int:

@@ -56,6 +56,7 @@ func _initialize() -> void:
 		"test_opening_chase_and_board",
 		"test_moving_truck_and_freight_patterns",
 		"test_courier_upgrades_and_multiplier",
+		"test_yogyakarta_and_tour",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -82,7 +83,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 3, "map_count_three")
+	expect_eq(GameConfig.map_count(), 4, "map_count_four")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1273,4 +1274,57 @@ func test_courier_upgrades_and_multiplier() -> bool:
 	else:
 		expect(false, "permanent_score_multiplier_exists")
 	world.queue_free()
+	return true
+
+
+func test_yogyakarta_and_tour() -> bool:
+	var map: Dictionary = GameConfig.map_data(3)
+	expect_eq(String(map.get("id", "")), "yogyakarta", "yogyakarta_map_id")
+	expect_eq(String(map.get("special_name", "")), "Gudeg", "yogyakarta_special_food")
+	var script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.set("save_path", "user://test_serantau_tour.json")
+	inst.call("reset_all")
+	expect(inst.has_method("record_tour_run"), "tour_record_exists")
+	if inst.has_method("record_tour_run"):
+		inst.call("record_tour_run", 1234)
+		expect_eq(int((inst.get("data") as Dictionary).get("tour_best_score", 0)), 1234, "tour_best_recorded")
+		inst.call("record_tour_run", 1000)
+		expect_eq(int((inst.get("data") as Dictionary).get("tour_best_score", 0)), 1234, "tour_best_kept_same_week")
+		var week_now: int = int(inst.call("tour_week_number"))
+		(inst.get("data") as Dictionary)["tour_week"] = week_now - 1
+		inst.call("record_tour_run", 500)
+		expect_eq(int((inst.get("data") as Dictionary).get("tour_best_score", 0)), 500, "tour_best_resets_new_week")
+	inst.free()
+	var world: GameWorld = _make_world()
+	expect(world.has_method("set_tour_mode"), "world_tour_mode_exists")
+	if world.has_method("set_tour_mode"):
+		world.call("set_tour_mode", true, 12345)
+	world.start_run()
+	expect(world.get("tour_mode") == true, "tour_mode_active")
+	expect_eq(world.current_map_index, 3, "tour_starts_yogyakarta")
+	world.queue_free()
+	var first: GameWorld = _make_world()
+	if first.has_method("set_tour_mode"):
+		first.call("set_tour_mode", true, 777)
+	first.start_run()
+	first.set("tutorial_enabled", false)
+	first.obstacles.clear()
+	first.call("_spawn_obstacle_pattern")
+	var first_types: Array = []
+	for obstacle_v: Variant in first.obstacles:
+		first_types.append(int((obstacle_v as Dictionary).get("type", -1)) * 10 + int((obstacle_v as Dictionary).get("lane", 0)) + 5)
+	first.queue_free()
+	var second: GameWorld = _make_world()
+	if second.has_method("set_tour_mode"):
+		second.call("set_tour_mode", true, 777)
+	second.start_run()
+	second.set("tutorial_enabled", false)
+	second.obstacles.clear()
+	second.call("_spawn_obstacle_pattern")
+	var second_types: Array = []
+	for obstacle_v: Variant in second.obstacles:
+		second_types.append(int((obstacle_v as Dictionary).get("type", -1)) * 10 + int((obstacle_v as Dictionary).get("lane", 0)) + 5)
+	expect_eq(second_types, first_types, "tour_seed_deterministic_pattern")
+	second.queue_free()
 	return true

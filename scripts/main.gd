@@ -67,6 +67,7 @@ var _gameover_done: bool = true
 var revive_button: Button
 var missions_list: VBoxContainer
 var missions_keys_label: Label
+var tour_label: Label
 var _revived_this_run: bool = false
 var _checking_missions: bool = false
 var menu_play_button: Button
@@ -917,6 +918,14 @@ class FoodIcon:
 			draw_arc(c + Vector2(0.0, -u * 0.06), u * 0.11, PI, TAU, 16, mystery, 3.5)
 			draw_line(c + Vector2(u * 0.11, -u * 0.06), c + Vector2(0.0, u * 0.05), mystery, 3.5)
 			draw_circle(c + Vector2(0.0, u * 0.13), u * 0.035, mystery)
+		elif kind == "yogyakarta":
+			draw_set_transform(c + Vector2(0.0, u * 0.10), 0.0, Vector2(u * 0.42, u * 0.24))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.30, 0.20, 0.16, 1.0) if not dim else Color(0.65, 0.62, 0.58, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for chunk_i: int in 5:
+				var chunk_center: Vector2 = c + Vector2((float(chunk_i) - 2.0) * u * 0.13, -u * 0.08 + float(chunk_i % 2) * u * 0.07)
+				draw_circle(chunk_center, u * 0.085, Color(0.78, 0.48, 0.20, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0))
+			draw_circle(c + Vector2(u * 0.20, -u * 0.10), u * 0.10, Color(0.98, 0.94, 0.82, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -1012,6 +1021,14 @@ func _build_missions() -> void:
 	missions_list = VBoxContainer.new()
 	missions_list.add_theme_constant_override("separation", 10)
 	vbox.add_child(missions_list)
+	tour_label = _make_label("", 21, GameConfig.COL_TEAL_DARK)
+	vbox.add_child(tour_label)
+	var tour_button: Button = _make_gold_button("Mulai Tur Nusantara: Yogyakarta")
+	tour_button.pressed.connect(func() -> void:
+		_click()
+		_begin_run(true)
+	)
+	vbox.add_child(tour_button)
 	var back_button: Button = _make_gold_button("Kembali")
 	back_button.pressed.connect(func() -> void:
 		_click("back")
@@ -1025,6 +1042,11 @@ func _refresh_missions() -> void:
 		return
 	var perm_mult: float = SaveData.get_score_multiplier()
 	missions_keys_label.text = "Kunci: " + str(SaveData.get_keys()) + "  •  Pengganda Kurir x" + str(perm_mult).trim_suffix(".0").replace(".", ",") + "  •  Misi selesai " + str(int(SaveData.data.get("completed_missions", 0)))
+	if tour_label != null:
+		if int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0:
+			tour_label.text = "Tur minggu ini: rekor " + str(int(SaveData.data.get("tour_best_score", 0)))
+		else:
+			tour_label.text = "Tur minggu ini: belum ada rekor"
 	for child: Node in missions_list.get_children():
 		missions_list.remove_child(child)
 		child.queue_free()
@@ -1328,6 +1350,8 @@ func _record_run_stats(stats: Dictionary) -> void:
 		return
 	_run_recorded = true
 	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)))
+	if bool(stats.get("tour_mode", false)):
+		SaveData.record_tour_run(int(stats.get("score", 0)))
 
 
 func _record_current_run_if_needed() -> void:
@@ -1335,7 +1359,7 @@ func _record_current_run_if_needed() -> void:
 		_record_run_stats(world.get_run_stats())
 
 
-func _begin_run() -> void:
+func _begin_run(tour: bool = false) -> void:
 	_run_recorded = false
 	_revived_this_run = false
 	if revive_button != null:
@@ -1348,6 +1372,7 @@ func _begin_run() -> void:
 	_apply_cosmetics()
 	world.set_upgrade_levels(SaveData.data.get("upgrade_levels", {}) as Dictionary)
 	world.set_permanent_score_multiplier(SaveData.get_score_multiplier())
+	world.set_tour_mode(tour, SaveData.tour_seed() if tour else 0)
 	world.start_run()
 	SoundBank.set_music_suspended(false)
 	if SaveData.setting_enabled("music"):

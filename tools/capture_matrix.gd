@@ -187,5 +187,10 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _save_shot(out_dir, "25-courier-sari")
+	main.call("_begin_run", true)
+	_advance(world, 30)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "26-yogyakarta-tour")
 	print("matrix done -> ", out_dir)
 	quit(0)
