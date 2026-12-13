@@ -1677,6 +1677,15 @@ func _draw_sky(size: Vector2, horizon: float) -> void:
 		var w: float = 70.0 + float((i * 37) % 50)
 		_draw_ellipse(Vector2(x, y), Vector2(w, w * 0.32), cloud_color)
 		_draw_ellipse(Vector2(x + w * 0.35, y - w * 0.14), Vector2(w * 0.55, w * 0.30), cloud_color)
+	if night_factor < 0.5:
+		var bird_t: float = 0.0 if reduce_motion else run_clock
+		for bird_i: int in 3:
+			var bird_x: float = fmod(float(bird_i) * 260.0 + bird_t * 34.0, size.x + 90.0) - 45.0
+			var bird_y: float = 58.0 + float(bird_i) * 26.0 + sin(bird_t * 2.0 + float(bird_i) * 1.7) * 4.0
+			var flap: float = 0.0 if reduce_motion else sin(bird_t * 9.0 + float(bird_i) * 1.3) * 5.0
+			var bird_color: Color = Color(0.16, 0.22, 0.26, 0.75)
+			draw_line(Vector2(bird_x - 13.0, bird_y - flap), Vector2(bird_x, bird_y), bird_color, 2.5)
+			draw_line(Vector2(bird_x, bird_y), Vector2(bird_x + 13.0, bird_y - flap), bird_color, 2.5)
 
 
 func _draw_landmark(size: Vector2, horizon: float) -> void:
@@ -1852,6 +1861,17 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 		var speck_s: float = _width_scale(size) * _scale_for_z(speck_z)
 		var speck_color: Color = Color(0.0, 0.0, 0.0, 0.10) if (speck_base + speck_i) % 2 == 0 else Color(1.0, 1.0, 1.0, 0.08)
 		_draw_ellipse(Vector2(_lane_offset_x(speck_z, speck_frac, size), _ground_y(speck_z, size)), Vector2(16.0 * speck_s, 4.0 * speck_s), speck_color)
+
+	var cloud_shadow_fracs: Array[float] = [-0.5, 0.45, -0.15, 0.7]
+	var cloud_shadow_base: int = int(floor(scroll_distance_total * 0.55 / 30.0))
+	var cloud_shadow_offset: float = fmod(scroll_distance_total * 0.55, 30.0)
+	for cloud_i: int in 4:
+		var cloud_z: float = float(cloud_i) * 30.0 - cloud_shadow_offset + 10.0
+		if cloud_z < 2.0 or cloud_z > 68.0:
+			continue
+		var cloud_frac: float = cloud_shadow_fracs[(cloud_shadow_base + cloud_i) % 4]
+		var cloud_s: float = _width_scale(size) * _scale_for_z(cloud_z)
+		_draw_ellipse(Vector2(_lane_offset_x(cloud_z, cloud_frac, size), _ground_y(cloud_z, size)), Vector2(90.0 * cloud_s, 18.0 * cloud_s), Color(0.0, 0.0, 0.0, 0.09))
 
 	if _weather_fade > 0.02:
 		var puddle_alpha: float = lerpf(0.30, 0.38, _storm_fade) * _weather_fade

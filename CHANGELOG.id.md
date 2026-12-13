@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.3.0
+
+Serantau v2.3.0 menambahkan bayangan awan melayang dan burung siang hari ke dunia.
+
+## Peningkatan
+
+- **Bayangan awan.** Elips gelap lembut melayang melintasi tanah dan jalan pada setengah kecepatan dunia, sehingga awan yang ada akhirnya memberi naungan yang terlihat.
+- **Burung siang hari.** Tiga burung kecil mengepak melintasi langit saat cuaca cerah, diam membeku saat kurangi gerakan aktif, dan beristirahat pada malam hari.
+
 ## v2.2.0
 
 Serantau v2.2.0 mendandani jalanan dengan dinding grafiti dan gapura overhead, livery kontainer, tekstur jalan, dan syal kurir yang berkibar.
