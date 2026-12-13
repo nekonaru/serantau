@@ -449,8 +449,8 @@ func _build_hud() -> void:
 	delivery_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	delivery_label.offset_left = -320.0
 	delivery_label.offset_right = 320.0
-	delivery_label.offset_top = 104.0
-	delivery_label.offset_bottom = 150.0
+	delivery_label.offset_top = 122.0
+	delivery_label.offset_bottom = 168.0
 	delivery_label.add_theme_constant_override("outline_size", 8)
 	delivery_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.90))
 	hud_root.add_child(delivery_label)
@@ -1323,6 +1323,8 @@ func _show_only(panel_name: String) -> void:
 
 func _show_menu() -> void:
 	screen = Screen.MENU
+	_last_music_intensity = 0
+	SoundBank.set_music_intensity(0)
 	SoundBank.set_music_suspended(false)
 	SoundBank.apply_volumes()
 	world.set_idle_mode()
@@ -1454,7 +1456,7 @@ func _apply_safe_area() -> void:
 		powerup_label.offset_top = 78.0 + insets.y
 		powerup_label.offset_right = -16.0 - insets.z
 	if delivery_label != null:
-		delivery_label.offset_top = 104.0 + insets.y
+		delivery_label.offset_top = 122.0 + insets.y
 	if hint_label != null:
 		hint_label.offset_bottom = -92.0 - insets.w
 	if menu_logo_rect != null:
@@ -1486,28 +1488,7 @@ func _set_label_text(label: Label, value: String) -> void:
 	label.text = value
 
 
-func _refresh_hud() -> void:
-	var hud: Dictionary = world.get_hud_state()
-	_set_label_text(distance_label, "Jarak " + str(int(hud.get("distance", 0))) + " m")
-	_set_label_text(money_label, GameConfig.format_rupiah(int(hud.get("money_run", 0))) + " lari")
-	var count: int = int(hud.get("packages", 0))
-	var mult_text: String = ""
-	if count >= 4:
-		var mult: float = GameConfig.stack_multiplier(count)
-		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
-	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
-	_set_label_text(keys_label, "Kunci " + str(SaveData.get_keys()))
-	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
-	var variant_index: int = int(hud.get("time_index", 0))
-	if variant_index != _last_music_variant:
-		_last_music_variant = variant_index
-		SoundBank.set_music_variant(variant_index)
-	var hud_speed: float = float(hud.get("speed", 0.0))
-	var hud_streak_mult: float = float(hud.get("streak_mult", 1.0))
-	var intensity: int = 2 if hud_speed >= 16.0 or hud_streak_mult >= 1.75 else (1 if hud_speed >= 12.0 else 0)
-	if intensity != _last_music_intensity:
-		_last_music_intensity = intensity
-		SoundBank.set_music_intensity(intensity)
+func _hud_bits_text(hud: Dictionary) -> String:
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
 		bits.append("Dikejar!")
@@ -1531,7 +1512,32 @@ func _refresh_hud() -> void:
 	var score_mult: float = float(hud.get("score_mult", 1.0))
 	if score_mult > 1.01:
 		bits.append("Skor x" + str(score_mult).trim_suffix(".0").replace(".", ","))
-	_set_label_text(powerup_label, "  |  ".join(PackedStringArray(bits)))
+	return "  |  ".join(PackedStringArray(bits))
+
+
+func _refresh_hud() -> void:
+	var hud: Dictionary = world.get_hud_state()
+	_set_label_text(distance_label, "Jarak " + str(int(hud.get("distance", 0))) + " m")
+	_set_label_text(money_label, GameConfig.format_rupiah(int(hud.get("money_run", 0))) + " lari")
+	var count: int = int(hud.get("packages", 0))
+	var mult_text: String = ""
+	if count >= 4:
+		var mult: float = GameConfig.stack_multiplier(count)
+		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
+	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
+	_set_label_text(keys_label, "Kunci " + str(SaveData.get_keys()))
+	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
+	var variant_index: int = int(hud.get("time_index", 0))
+	if variant_index != _last_music_variant:
+		_last_music_variant = variant_index
+		SoundBank.set_music_variant(variant_index)
+	var hud_speed: float = float(hud.get("speed", 0.0))
+	var hud_streak_mult: float = float(hud.get("streak_mult", 1.0))
+	var intensity: int = 2 if hud_speed >= 16.0 or hud_streak_mult >= 1.75 else (1 if hud_speed >= 12.0 else 0)
+	if intensity != _last_music_intensity:
+		_last_music_intensity = intensity
+		SoundBank.set_music_intensity(intensity)
+	_set_label_text(powerup_label, _hud_bits_text(hud))
 	var side: int = int(hud.get("house_side", 0))
 	if side != 0:
 		var side_name: String = "KIRI" if side < 0 else "KANAN"
@@ -1913,6 +1919,8 @@ func _update_gameover_labels(progress: float) -> void:
 		stats_text += "\nTur Nusantara: Yogyakarta"
 	gameover_stats_label.text = stats_text
 	var best_text: String = ("Rekor baru " if _gameover_new_record else "Rekor ") + str(int(SaveData.data.get("best_score", 0)))
+	if bool(_last_run_stats.get("tour_mode", false)) and int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0:
+		best_text += "  •  Rekor tur " + str(int(SaveData.data.get("tour_best_score", 0)))
 	gameover_best_label.text = best_text + "  •  Dompet " + GameConfig.format_rupiah(SaveData.get_wallet())
 
 

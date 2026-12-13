@@ -59,6 +59,7 @@ func _initialize() -> void:
 		"test_yogyakarta_and_tour",
 		"test_final_polish_feedback",
 		"test_shop_filters_and_hud_polish",
+		"test_tour_determinism_and_hud_bits",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1413,4 +1414,50 @@ func test_shop_filters_and_hud_polish() -> bool:
 	world.set_permanent_score_multiplier(2.5)
 	expect_eq(float(world.get_hud_state().get("score_mult", 0.0)), 2.5, "hud_score_multiplier")
 	world.queue_free()
+	return true
+
+
+func test_tour_determinism_and_hud_bits() -> bool:
+	var noisy: GameWorld = _make_world()
+	noisy.set_tour_mode(true, 777)
+	noisy.start_run()
+	noisy.set("tutorial_enabled", false)
+	noisy.set("distance_m", 900.0)
+	for i: int in 25:
+		noisy.call("_spawn_prop")
+	noisy.props.clear()
+	noisy.obstacles.clear()
+	noisy.call("_spawn_obstacle_pattern")
+	var noisy_types: Array = []
+	for obstacle_v: Variant in noisy.obstacles:
+		noisy_types.append(int((obstacle_v as Dictionary).get("type", -1)))
+	noisy.queue_free()
+	var quiet: GameWorld = _make_world()
+	quiet.set_tour_mode(true, 777)
+	quiet.start_run()
+	quiet.set("tutorial_enabled", false)
+	quiet.set("distance_m", 900.0)
+	quiet.obstacles.clear()
+	quiet.call("_spawn_obstacle_pattern")
+	var quiet_types: Array = []
+	for obstacle_v: Variant in quiet.obstacles:
+		quiet_types.append(int((obstacle_v as Dictionary).get("type", -1)))
+	expect_eq(quiet_types, noisy_types, "tour_pattern_ignores_other_rng_use")
+	expect(quiet.has_method("_tour_gap_seconds"), "tour_gap_helper_exists")
+	if quiet.has_method("_tour_gap_seconds"):
+		var gap_a: float = float(quiet.call("_tour_gap_seconds"))
+		quiet.rng.seed = 999999
+		var gap_b: float = float(quiet.call("_tour_gap_seconds"))
+		expect_eq(gap_b, gap_a, "tour_gap_ignores_shared_rng")
+	quiet.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_hud_bits_text"), "hud_bits_helper_exists")
+	if main_inst.has_method("_hud_bits_text"):
+		var hud: Dictionary = {"chase": true, "board_ready": false, "board_charge": 3, "board_needed": 25, "shield": true, "invincible_left": 0.0, "magnet_left": 0.0, "fly_left": 0.0, "sneakers_left": 0.0, "streak_mult": 1.5, "score_mult": 2.5}
+		var bits: String = String(main_inst.call("_hud_bits_text", hud))
+		expect(bits.contains("Dikejar!"), "hud_bits_short_chase")
+		expect(bits.contains("Skor x2,5"), "hud_bits_score_multiplier")
+		expect(not bits.contains("satpam"), "hud_bits_no_long_chase_text")
+	main_inst.free()
 	return true
