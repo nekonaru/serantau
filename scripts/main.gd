@@ -55,6 +55,7 @@ var hud_top_panel: PanelContainer
 var panel_margins: Array[MarginContainer] = []
 var _hud_text_cache: Dictionary = {}
 var _last_music_variant: int = -1
+var _last_music_intensity: int = -1
 var setting_motion: CheckBox
 var music_volume_slider: HSlider
 var sfx_volume_slider: HSlider
@@ -1478,6 +1479,12 @@ func _refresh_hud() -> void:
 	if variant_index != _last_music_variant:
 		_last_music_variant = variant_index
 		SoundBank.set_music_variant(variant_index)
+	var hud_speed: float = float(hud.get("speed", 0.0))
+	var hud_streak_mult: float = float(hud.get("streak_mult", 1.0))
+	var intensity: int = 2 if hud_speed >= 16.0 or hud_streak_mult >= 1.75 else (1 if hud_speed >= 12.0 else 0)
+	if intensity != _last_music_intensity:
+		_last_music_intensity = intensity
+		SoundBank.set_music_intensity(intensity)
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
 		bits.append("Dikejar satpam!")
@@ -1768,7 +1775,7 @@ func _on_world_feedback(kind: String) -> void:
 		"slide":
 			SoundBank.play("slide")
 		"pickup":
-			SoundBank.play("pickup")
+			SoundBank.play_with_pitch("pickup", 1.0 + float(mini(world.streak_count, 20)) * 0.01)
 		"powerup_ojek":
 			SoundBank.play("powerup_ojek")
 			_vibrate(35)

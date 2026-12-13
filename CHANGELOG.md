@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.9.0
+
+Serantau v2.9.0 polishes speed feel, near misses, stumbles, and adaptive pickup and music pitch.
+
+## Improvements
+
+- **Stumble feedback.** Breaking a shield or board now makes the courier stumble briefly before the short invincibility carries the run on.
+- **Near miss kick.** Close passes add a small camera shake on top of the whoosh and streak reward.
+- **Speed streaks.** Speed lines also appear at high streaks, not only at top speed or while invincible.
+- **Rising pickup pitch.** Package pickups climb in pitch with your streak, up to twelve percent higher.
+- **Adaptive music pitch.** Music rises slightly at high speed and high streak, and returns to base pitch when the run slows.
+- **Closer catch.** When the opening chase ends in a catch, the guard and dog move in close beside the fallen courier.
+
 ## v2.8.0
 
 Serantau v2.8.0 adds Yogyakarta and a weekly offline Nusantara Tour challenge.

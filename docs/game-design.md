@@ -22,7 +22,7 @@ The game ships as a sideloaded Android APK built with Godot. Windows builds are 
 
 The view is fake 3D from behind and slightly above the courier. Far objects are small near the vanishing point and grow as they approach. The player stays at a fixed screen position near the bottom. The road, lanes, houses, and roadside props move toward the player by distance in meters.
 
-The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain.
+The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain. Shield and board saves trigger a brief stumble wobble, near misses add a small camera kick, speed lines appear at high speed or high streak, pickup pitch rises with streak, and music pitch rises in discrete steps with speed and streak. A caught courier is drawn with the guard and dog close beside them.
 
 ## Controls
 
@@ -136,7 +136,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, and a third area.
+8. Post-launch systems shipped through v2.9.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, the weekly Nusantara Tour, and the final speed-feel polish.
 
 ## Zero cost release notes
 

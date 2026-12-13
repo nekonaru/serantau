@@ -57,6 +57,7 @@ func _initialize() -> void:
 		"test_moving_truck_and_freight_patterns",
 		"test_courier_upgrades_and_multiplier",
 		"test_yogyakarta_and_tour",
+		"test_final_polish_feedback",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1327,4 +1328,46 @@ func test_yogyakarta_and_tour() -> bool:
 		second_types.append(int((obstacle_v as Dictionary).get("type", -1)) * 10 + int((obstacle_v as Dictionary).get("lane", 0)) + 5)
 	expect_eq(second_types, first_types, "tour_seed_deterministic_pattern")
 	second.queue_free()
+	return true
+
+
+func test_final_polish_feedback() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	var stumble_v: Variant = world.get("stumble_left")
+	expect(stumble_v != null and float(stumble_v) > 0.0, "board_break_stumbles_player")
+	world.queue_free()
+	var near_world: GameWorld = _make_world()
+	near_world.start_run()
+	near_world.set_player_lane_for_test(0)
+	near_world.debug_spawn_obstacle(GameWorld.ObstacleType.CONTAINER, 1, 0.8)
+	for i: int in 10:
+		near_world.advance_simulation(1.0 / 60.0)
+	expect(near_world.shake_left > 0.0, "near_miss_camera_kick")
+	near_world.queue_free()
+	var script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.call("build_streams")
+	expect(inst.has_method("set_music_intensity"), "music_intensity_exists")
+	expect(inst.has_method("play_with_pitch"), "play_with_pitch_exists")
+	if inst.has_method("set_music_intensity"):
+		inst.call("set_music_intensity", 2)
+		var intense_player: AudioStreamPlayer = inst.get("music_player") as AudioStreamPlayer
+		expect(absf(intense_player.pitch_scale - 1.05) < 0.001, "music_intensity_raises_pitch")
+		inst.call("set_music_intensity", 0)
+		expect_eq(intense_player.pitch_scale, 1.0, "music_intensity_base_pitch")
+	if inst.has_method("play_with_pitch"):
+		if (inst.get("players") as Array).is_empty():
+			inst.call("_ready")
+		inst.call("play_with_pitch", "pickup", 1.2)
+		var pitch_seen: bool = false
+		for player_v: Variant in inst.get("players") as Array:
+			if is_equal_approx((player_v as AudioStreamPlayer).pitch_scale, 1.2):
+				pitch_seen = true
+		expect(pitch_seen, "pickup_pitch_override_applies")
+	inst.free()
 	return true
