@@ -108,7 +108,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 
 | Fitur | Keterangan |
 |---------|-------------|
-| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, topi, dan kulit papan kosmetik |
+| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, topi, dan kulit papan kosmetik, dengan filter Semua, Kurir, Papan, Alat, dan Upgrade |
 | **Daftar kurir** | Buka Rio, Nadia, Bima, dan Sari dengan rambut, penutup kepala, kulit, dan aksen berbeda. Setiap kurir bermain sama |
 | **Peningkatan permanen** | Naikkan Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, dan pengisian papan sampai level 5 |
 | **Pengganda skor** | Setiap misi selesai menaikkan pengganda skor permanenmu 0,1, sampai x5 |

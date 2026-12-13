@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.10.0
+
+Serantau v2.10.0 membuat toko mudah ditelusuri, bonus harian terlihat, dan skor lari lebih jelas.
+
+## Peningkatan
+
+- **Filter toko.** Saring toko menurut Semua, Kurir, Papan, Alat, atau Upgrade dan bukan lagi satu daftar panjang.
+- **Popup harian akurat.** Popup hadiah harian kini juga menampilkan bonus rupiah pada hari ke 3 dan ke 7 siklus.
+- **Pengganda skor terlihat.** HUD menampilkan pengganda skor permanen saat di atas x1.
+- **Langkah per daerah.** Surabaya dan Yogyakarta kini mempunyai bunyi langkah hasil generasi sendiri.
+- **Ringkasan selesai lebih lengkap.** Ringkasan kini melaporkan papan pecah, tangkapan pengejaran, dan lari tur bila berlaku.
+
 ## v2.9.0
 
 Serantau v2.9.0 menyelaraskan rasa kecepatan, near miss, stumble, dan nada pickup serta musik yang adaptif.

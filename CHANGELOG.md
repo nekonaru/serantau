@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.10.0
+
+Serantau v2.10.0 makes the shop browsable, the daily bonus visible, and the run score clearer.
+
+## Improvements
+
+- **Shop filters.** Filter the shop by Semua, Kurir, Papan, Alat, or Upgrade instead of scrolling one long list.
+- **Accurate daily popup.** The daily reward popup now also shows the bonus rupiah on cycle days 3 and 7.
+- **Visible score multiplier.** The HUD shows your permanent score multiplier when it is above x1.
+- **Per-area footsteps.** Surabaya and Yogyakarta now have their own generated footstep sounds.
+- **Richer game over summary.** The summary now reports board breaks, a chase catch, and tour runs when they apply.
+
 ## v2.9.0
 
 Serantau v2.9.0 polishes speed feel, near misses, stumbles, and adaptive pickup and music pitch.
