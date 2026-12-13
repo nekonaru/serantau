@@ -1722,6 +1722,8 @@ func _on_world_feedback(kind: String) -> void:
 			_vibrate(180)
 		"escape":
 			SoundBank.play("escape")
+		"horn":
+			SoundBank.play("horn")
 		"crash":
 			SoundBank.play("crash")
 			_vibrate(160)

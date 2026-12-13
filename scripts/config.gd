@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.5.0"
+const GAME_VERSION := "2.6.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -57,6 +57,8 @@ const STREAK_TIMEOUT := 4.0
 const CHASE_DISTANCE_METERS := 120.0
 const BOARD_RECHARGE_PACKAGES := 25
 const BOARD_INVINCIBLE_DURATION := 2.0
+const TRUCK_SPEED_MPS := 5.0
+const FREIGHT_GAP_METERS := 3.0
 
 const WEATHER_NAMES: Array[String] = ["Cerah", "Hujan", "Badai"]
 const TIME_NAMES: Array[String] = ["Pagi", "Siang", "Sore", "Malam"]

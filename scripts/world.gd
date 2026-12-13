@@ -11,7 +11,7 @@ signal crashed
 signal run_finished(stats: Dictionary)
 
 enum State { IDLE, RUNNING, PAUSED, CRASHED }
-enum ObstacleType { LOW, HIGH, FULL, CONTAINER }
+enum ObstacleType { LOW, HIGH, FULL, CONTAINER, TRUCK, FREIGHT }
 enum PowerKind { OJEK, SHIELD, MAGNET, DRONE, SNEAKERS, MYSTERY }
 
 const POWER_NAMES: Array[String] = ["Ojek Tumpangan", "Jas Hujan", "Magnet Paket", "Drone Kurir", "Sepatu Lari", "Paket Misteri"]
@@ -44,6 +44,8 @@ var _queued_banner_text: String = ""
 var _queued_banner_duration: float = 0.0
 var _queued_banner_priority: int = 0
 var _pattern_spawn_count: int = 0
+var _pending_pattern: Array = []
+var _last_spawn_extra: float = 0.0
 var _near_miss_cooldown: float = 0.0
 var _weather_fade: float = 0.0
 var _storm_fade: float = 0.0
@@ -356,6 +358,7 @@ func get_hud_state() -> Dictionary:
 
 
 func _clear_objects() -> void:
+	_pending_pattern.clear()
 	obstacles.clear()
 	packages.clear()
 	powerups.clear()
@@ -686,7 +689,10 @@ func _move_objects(move_speed: float, delta: float) -> void:
 	for i: int in range(obstacles.size() - 1, -1, -1):
 		var obstacle: Dictionary = obstacles[i]
 		var old_z: float = float(obstacle.get("z", 0.0))
-		var new_z: float = old_z - travelled
+		var obstacle_travelled: float = travelled
+		if int(obstacle.get("type", -1)) == ObstacleType.TRUCK:
+			obstacle_travelled += GameConfig.TRUCK_SPEED_MPS * delta
+		var new_z: float = old_z - obstacle_travelled
 		obstacle["z"] = new_z
 		if new_z < -5.0:
 			obstacles.remove_at(i)
@@ -757,14 +763,16 @@ func _update_spawning() -> void:
 		if distance_m < safe_until_m:
 			next_obstacle_at = maxf(next_obstacle_at, safe_until_m)
 		else:
-			_spawn_obstacle_pattern()
-			var gap_seconds: float = rng.randf_range(1.15, 1.55)
-			if distance_m < 250.0:
-				gap_seconds = rng.randf_range(1.35, 1.70)
-			elif distance_m >= 800.0:
-				gap_seconds = rng.randf_range(1.0, 1.30)
-			var gap: float = maxf(15.0, speed_mps * gap_seconds)
-			next_obstacle_at = distance_m + gap
+			if _spawn_obstacle_pattern():
+				var gap_seconds: float = rng.randf_range(1.15, 1.55)
+				if distance_m < 250.0:
+					gap_seconds = rng.randf_range(1.35, 1.70)
+				elif distance_m >= 800.0:
+					gap_seconds = rng.randf_range(1.0, 1.30)
+				var gap: float = maxf(15.0, speed_mps * gap_seconds) + _last_spawn_extra
+				next_obstacle_at = distance_m + gap
+			else:
+				next_obstacle_at = distance_m + 1.0
 
 	if distance_m >= next_package_at:
 		_spawn_package_group()
@@ -833,9 +841,31 @@ func _avoid_full_barriers(lane: int, start_z: float) -> float:
 	return adjusted
 
 
-func _spawn_obstacle_pattern() -> void:
+func _pattern_has_truck(pattern: Array) -> bool:
+	for value_v: Variant in pattern:
+		if int(value_v) == ObstacleType.TRUCK:
+			return true
+	return false
+
+
+func _truck_spawn_clearance() -> bool:
+	var nearest_z: float = -100.0
+	for obstacle_v: Variant in obstacles:
+		var obstacle: Dictionary = obstacle_v as Dictionary
+		if bool(obstacle.get("broken", false)):
+			continue
+		nearest_z = maxf(nearest_z, float(obstacle.get("z", 0.0)))
+	if nearest_z < 0.0:
+		return true
+	var closing: float = GameConfig.TRUCK_SPEED_MPS * GameConfig.SPAWN_DISTANCE / maxf(speed_mps + GameConfig.TRUCK_SPEED_MPS, 1.0)
+	return GameConfig.SPAWN_DISTANCE - nearest_z >= closing + 17.0
+
+
+func _spawn_obstacle_pattern() -> bool:
 	var pattern: Array
-	if tutorial_enabled and _pattern_spawn_count < 3:
+	if not _pending_pattern.is_empty():
+		pattern = _pending_pattern.duplicate()
+	elif tutorial_enabled and _pattern_spawn_count < 3:
 		var guided: Array = [
 			[-1, ObstacleType.LOW, -1],
 			[-1, ObstacleType.HIGH, -1],
@@ -845,12 +875,21 @@ func _spawn_obstacle_pattern() -> void:
 	else:
 		var pool: Array = _pattern_pool()
 		if pool.is_empty():
-			return
+			return false
 		pattern = _resolve_house_pattern_conflict(pool[rng.randi_range(0, pool.size() - 1)] as Array)
+	if _pattern_has_truck(pattern) and not _truck_spawn_clearance():
+		_pending_pattern = pattern.duplicate()
+		return false
+	_pending_pattern.clear()
+	_last_spawn_extra = 0.0
 	_pattern_spawn_count += 1
 	for lane: int in [-1, 0, 1]:
 		var obstacle_type: int = int(pattern[lane + 1])
 		if obstacle_type < 0:
+			continue
+		if obstacle_type == ObstacleType.FREIGHT:
+			_last_spawn_extra = GameConfig.CONTAINER_LEN + GameConfig.FREIGHT_GAP_METERS
+			_spawn_freight_lane(lane, GameConfig.SPAWN_DISTANCE)
 			continue
 		obstacles.append({
 			"z": GameConfig.SPAWN_DISTANCE,
@@ -861,6 +900,23 @@ func _spawn_obstacle_pattern() -> void:
 			"len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0,
 			"seed": rng.randf(),
 		})
+		if obstacle_type == ObstacleType.TRUCK:
+			feedback.emit("horn")
+	return true
+
+
+func _spawn_freight_lane(lane: int, near_far_z: float) -> void:
+	for segment: int in 2:
+		obstacles.append({
+			"z": near_far_z + float(segment) * (GameConfig.CONTAINER_LEN + GameConfig.FREIGHT_GAP_METERS),
+			"lane": lane,
+			"type": ObstacleType.CONTAINER,
+			"passed": false,
+			"broken": false,
+			"len": GameConfig.CONTAINER_LEN,
+			"seed": rng.randf(),
+			"freight_segment": segment,
+		})
 
 
 func _pattern_pool() -> Array:
@@ -868,6 +924,8 @@ func _pattern_pool() -> Array:
 	var high: int = ObstacleType.HIGH
 	var full: int = ObstacleType.FULL
 	var container: int = ObstacleType.CONTAINER
+	var truck: int = ObstacleType.TRUCK
+	var freight: int = ObstacleType.FREIGHT
 	var free: int = -1
 	if distance_m < 250.0:
 		return [
@@ -890,6 +948,8 @@ func _pattern_pool() -> Array:
 			[full, free, low],
 			[container, low, free],
 			[free, container, high],
+			[truck, free, low],
+			[free, freight, high],
 		]
 	return [
 		[low, high, full],
@@ -902,6 +962,9 @@ func _pattern_pool() -> Array:
 		[full, high, high],
 		[container, full, low],
 		[high, container, free],
+		[truck, freight, free],
+		[free, truck, high],
+		[freight, full, truck],
 	]
 
 
@@ -928,6 +991,50 @@ func _spawn_package_group() -> void:
 		return
 	var lane: int = rng.randi_range(-1, 1)
 	var start_z: float = _avoid_full_barriers(lane, GameConfig.SPAWN_DISTANCE)
+	var shape_roll: float = rng.randf()
+	if shape_roll < 0.22:
+		var zig_dir: int = 1 if lane < 1 else -1
+		if lane == 0 and rng.randf() < 0.5:
+			zig_dir = -1
+		for i: int in 6:
+			var zig_pos: float = clampf(float(lane) + float(zig_dir) * float(maxi(i - 1, 0)) * 0.5, -1.0, 1.0)
+			packages.append({
+				"z": start_z + float(i) * 1.5,
+				"lane": clampi(int(round(zig_pos)), -1, 1),
+				"lane_pos": zig_pos,
+				"special": false,
+				"taken": false,
+				"flying": false,
+				"surface": 0.0,
+			})
+		return
+	if shape_roll < 0.42:
+		var arc_surfaces: Array[float] = [0.0, 0.45, 0.85, 0.45, 0.0]
+		for i: int in arc_surfaces.size():
+			packages.append({
+				"z": start_z + float(i) * 1.6,
+				"lane": lane,
+				"lane_pos": float(lane),
+				"special": false,
+				"taken": false,
+				"flying": false,
+				"surface": arc_surfaces[i],
+			})
+		return
+	if shape_roll < 0.58:
+		var diag_from: float = -1.0 if rng.randf() < 0.5 else 1.0
+		for i: int in 6:
+			var diag_pos: float = lerpf(diag_from, -diag_from, float(i) / 5.0)
+			packages.append({
+				"z": start_z + float(i) * 1.5,
+				"lane": clampi(int(round(diag_pos)), -1, 1),
+				"lane_pos": diag_pos,
+				"special": false,
+				"taken": false,
+				"flying": false,
+				"surface": 0.0,
+			})
+		return
 	for i: int in 4:
 		packages.append({
 			"z": start_z + float(i) * 1.6,
@@ -1018,6 +1125,21 @@ func _handle_obstacle_crossing(obstacle: Dictionary) -> void:
 		var container_diff: float = absf(float(int(obstacle.get("lane", 0))) - player_lane_pos)
 		if state == State.RUNNING and container_diff >= 0.42 and container_diff < 1.05:
 			_near_miss_feedback(obstacle)
+		return
+	if obstacle_type == ObstacleType.TRUCK:
+		if fly_height > 2.0:
+			return
+		var truck_lane: int = int(obstacle.get("lane", 0))
+		var truck_diff: float = absf(float(truck_lane) - player_lane_pos)
+		if truck_diff >= 0.42:
+			if state == State.RUNNING and truck_diff < 1.05:
+				_near_miss_feedback(obstacle)
+			return
+		if invincible_left > 0.0:
+			obstacle["broken"] = true
+			_spawn_burst(_screen_pos_for(truck_lane, float(obstacle.get("z", 0.0))), GameConfig.COL_GOLD, 10, 190.0, 0.45, 5.0, 260.0)
+			return
+		_hit_obstacle(obstacle)
 		return
 	if fly_height > 2.0:
 		return
@@ -2404,6 +2526,27 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 			Vector2(cx + 11.0 * s, cy + 22.0 * s),
 			Vector2(cx, cy + 34.0 * s),
 		]), GameConfig.COL_GOLD_LIGHT)
+	elif obstacle_type == ObstacleType.TRUCK:
+		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(76.0 * s, 12.0 * s), Color(0.0, 0.0, 0.0, 0.22))
+		var cargo_rect := Rect2(base.x - 64.0 * s, base.y - 205.0 * s, 128.0 * s, 112.0 * s)
+		draw_rect(cargo_rect, _shade(Color(0.92, 0.90, 0.84, 1.0)))
+		_draw_polyline(PackedVector2Array([
+			cargo_rect.position,
+			cargo_rect.position + Vector2(cargo_rect.size.x, 0.0),
+			cargo_rect.position + cargo_rect.size,
+			cargo_rect.position + Vector2(0.0, cargo_rect.size.y),
+		]), _outline_color(), maxf(2.0, 4.0 * s * _outline_width_factor()), true)
+		draw_line(cargo_rect.position + Vector2(10.0 * s, 28.0 * s), cargo_rect.position + Vector2(cargo_rect.size.x - 10.0 * s, 28.0 * s), accent, 9.0 * s)
+		draw_line(cargo_rect.position + Vector2(10.0 * s, 48.0 * s), cargo_rect.position + Vector2(cargo_rect.size.x - 10.0 * s, 48.0 * s), _shade(GameConfig.COL_TEAL_DARK), 5.0 * s)
+		var cab_rect := Rect2(base.x - 56.0 * s, base.y - 96.0 * s, 112.0 * s, 96.0 * s)
+		draw_rect(cab_rect, _shade(GameConfig.COL_RED))
+		draw_rect(Rect2(cab_rect.position + Vector2(10.0 * s, 10.0 * s), Vector2(cab_rect.size.x - 20.0 * s, 34.0 * s)), _shade(Color(0.45, 0.75, 0.92, 1.0)))
+		draw_rect(Rect2(cab_rect.position + Vector2(0.0, cab_rect.size.y - 14.0 * s), Vector2(cab_rect.size.x, 14.0 * s)), _shade(GameConfig.COL_TEAL_DARK))
+		var headlight_color: Color = GameConfig.COL_GOLD_LIGHT if _cart_blink_on(z) else _shade(Color(0.75, 0.62, 0.30, 1.0))
+		draw_circle(cab_rect.position + Vector2(16.0 * s, 62.0 * s), 8.0 * s, headlight_color)
+		draw_circle(cab_rect.position + Vector2(cab_rect.size.x - 16.0 * s, 62.0 * s), 8.0 * s, headlight_color)
+		draw_circle(base + Vector2(-42.0 * s, -10.0 * s), 13.0 * s, GameConfig.COL_TEAL_DARK)
+		draw_circle(base + Vector2(42.0 * s, -10.0 * s), 13.0 * s, GameConfig.COL_TEAL_DARK)
 	elif obstacle_type == ObstacleType.CONTAINER:
 		_draw_container(obstacle, size, accent)
 	else:
