@@ -2065,6 +2065,38 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			var tree_x: float = size.x * tree_x_frac
 			draw_line(Vector2(tree_x, horizon), Vector2(tree_x, horizon - size.x * 0.045), silhouette, 3.0)
 			draw_circle(Vector2(tree_x, horizon - size.x * 0.062), size.x * 0.026, silhouette.lightened(0.10))
+	elif map_id == "bandung":
+		var city_rng := RandomNumberGenerator.new()
+		city_rng.seed = 88
+		for i: int in 10:
+			var block_w: float = size.x * city_rng.randf_range(0.05, 0.09)
+			var block_h: float = size.x * city_rng.randf_range(0.025, 0.055)
+			var block_x: float = size.x * float(i) / 10.0 + size.x * 0.012
+			draw_rect(Rect2(block_x, horizon - block_h, block_w, block_h), silhouette.lightened(0.06))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(block_x - block_w * 0.06, horizon - block_h),
+				Vector2(block_x + block_w * 0.5, horizon - block_h - size.x * 0.016),
+				Vector2(block_x + block_w * 1.06, horizon - block_h),
+			]), silhouette.darkened(0.12))
+		var center_x: float = size.x * 0.50
+		draw_rect(Rect2(center_x - size.x * 0.145, horizon - size.x * 0.070, size.x * 0.29, size.x * 0.070), silhouette)
+		draw_rect(Rect2(center_x - size.x * 0.075, horizon - size.x * 0.125, size.x * 0.15, size.x * 0.060), silhouette.lightened(0.08))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(center_x - size.x * 0.042, horizon - size.x * 0.120),
+			Vector2(center_x + size.x * 0.042, horizon - size.x * 0.120),
+			Vector2(center_x + size.x * 0.018, horizon - size.x * 0.215),
+			Vector2(center_x - size.x * 0.018, horizon - size.x * 0.215),
+		]), silhouette)
+		draw_line(Vector2(center_x, horizon - size.x * 0.215), Vector2(center_x, horizon - size.x * 0.262), silhouette, 3.0)
+		draw_circle(Vector2(center_x, horizon - size.x * 0.266), size.x * 0.007, _shade(GameConfig.COL_GOLD))
+		for spike_frac: float in [-0.055, 0.055]:
+			var spike_x: float = center_x + size.x * spike_frac
+			draw_line(Vector2(spike_x, horizon - size.x * 0.118), Vector2(spike_x, horizon - size.x * 0.158), silhouette.darkened(0.15), 2.5)
+			draw_circle(Vector2(spike_x, horizon - size.x * 0.162), size.x * 0.006, silhouette.darkened(0.15))
+		for bandung_tree_frac: float in [0.18, 0.32, 0.68, 0.82]:
+			var bandung_tree_x: float = size.x * bandung_tree_frac
+			draw_line(Vector2(bandung_tree_x, horizon), Vector2(bandung_tree_x, horizon - size.x * 0.040), silhouette, 3.0)
+			draw_circle(Vector2(bandung_tree_x, horizon - size.x * 0.056), size.x * 0.024, silhouette.lightened(0.10))
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
@@ -2984,14 +3016,14 @@ func _draw_headwear(center: Vector2, s: float) -> void:
 	if courier_style == "hijab":
 		var cloth: Color = _shade(courier_accent)
 		draw_colored_polygon(PackedVector2Array([
-			center + Vector2(-29.0 * s, 12.0 * s),
-			center + Vector2(29.0 * s, 12.0 * s),
-			center + Vector2(38.0 * s, 54.0 * s),
-			center + Vector2(-38.0 * s, 54.0 * s),
+			center + Vector2(-25.0 * s, 12.0 * s),
+			center + Vector2(25.0 * s, 12.0 * s),
+			center + Vector2(31.0 * s, 52.0 * s),
+			center + Vector2(-31.0 * s, 52.0 * s),
 		]), cloth)
-		draw_arc(center, 27.0 * s, PI * 0.92, PI * 2.08, 24, cloth, 13.0 * s)
-		draw_line(center + Vector2(-27.0 * s, 2.0 * s), center + Vector2(-34.0 * s, 48.0 * s), cloth.darkened(0.15), 9.0 * s)
-		draw_line(center + Vector2(27.0 * s, 2.0 * s), center + Vector2(34.0 * s, 48.0 * s), cloth.darkened(0.15), 9.0 * s)
+		draw_arc(center, 26.0 * s, PI * 0.92, PI * 2.08, 24, cloth, 12.0 * s)
+		draw_line(center + Vector2(-24.0 * s, 2.0 * s), center + Vector2(-29.0 * s, 46.0 * s), cloth.darkened(0.15), 8.0 * s)
+		draw_line(center + Vector2(24.0 * s, 2.0 * s), center + Vector2(29.0 * s, 46.0 * s), cloth.darkened(0.15), 8.0 * s)
 		return
 	_draw_cap(center + Vector2(0.0, -10.0 * s), s)
 	if courier_style == "bun":

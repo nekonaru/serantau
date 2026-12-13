@@ -86,7 +86,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 4, "map_count_four")
+	expect_eq(GameConfig.map_count(), 5, "map_count_five")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1284,6 +1284,12 @@ func test_yogyakarta_and_tour() -> bool:
 	var map: Dictionary = GameConfig.map_data(3)
 	expect_eq(String(map.get("id", "")), "yogyakarta", "yogyakarta_map_id")
 	expect_eq(String(map.get("special_name", "")), "Gudeg", "yogyakarta_special_food")
+	var bandung: Dictionary = GameConfig.map_data(4)
+	expect_eq(String(bandung.get("id", "")), "bandung", "bandung_map_id")
+	expect_eq(String(bandung.get("special_name", "")), "Batagor", "bandung_special_food")
+	var sari: Dictionary = GameConfig.shop_item("courier_sari")
+	var sari_accent: Color = sari.get("color_b", Color.BLACK) as Color
+	expect(sari_accent.r > 0.9 and sari_accent.g > 0.85 and sari_accent.b > 0.7, "sari_hijab_cream_accent")
 	var script: GDScript = load("res://autoload/save_data.gd") as GDScript
 	var inst: Node = script.new() as Node
 	inst.set("save_path", "user://test_serantau_tour.json")

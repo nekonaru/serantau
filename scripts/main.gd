@@ -933,6 +933,20 @@ class FoodIcon:
 				var chunk_center: Vector2 = c + Vector2((float(chunk_i) - 2.0) * u * 0.13, -u * 0.08 + float(chunk_i % 2) * u * 0.07)
 				draw_circle(chunk_center, u * 0.085, Color(0.78, 0.48, 0.20, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0))
 			draw_circle(c + Vector2(u * 0.20, -u * 0.10), u * 0.10, Color(0.98, 0.94, 0.82, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+		elif kind == "bandung":
+			draw_set_transform(c + Vector2(0.0, u * 0.14), 0.0, Vector2(u * 0.44, u * 0.20))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.92, 0.90, 0.84, 1.0) if not dim else Color(0.68, 0.66, 0.62, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for fritter_i: int in 3:
+				var fritter_center: Vector2 = c + Vector2((float(fritter_i) - 1.0) * u * 0.20, -u * 0.06 + float(fritter_i % 2) * u * 0.08)
+				draw_circle(fritter_center, u * 0.13, Color(0.82, 0.52, 0.20, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0))
+				draw_circle(fritter_center + Vector2(u * 0.04, -u * 0.04), u * 0.055, Color(0.62, 0.36, 0.16, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
+			draw_polyline(PackedVector2Array([
+				c + Vector2(-u * 0.30, -u * 0.16),
+				c + Vector2(-u * 0.10, -u * 0.02),
+				c + Vector2(u * 0.12, -u * 0.14),
+				c + Vector2(u * 0.30, -u * 0.02),
+			]), Color(0.55, 0.28, 0.12, 1.0) if not dim else Color(0.70, 0.68, 0.64, 1.0), u * 0.035)
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
