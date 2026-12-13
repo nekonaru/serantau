@@ -1936,10 +1936,14 @@ func _draw_sorted_objects(size: Vector2) -> void:
 		var house: Dictionary = house_v as Dictionary
 		if _object_visible(float(house.get("z", 0.0)), view):
 			entries.append({"z": float(house.get("z", 0.0)), "kind": "house", "data": house})
+	var roof_packages: Array = []
 	for package_v: Variant in packages:
 		var package: Dictionary = package_v as Dictionary
 		if _object_visible(float(package.get("z", 0.0)), view):
-			entries.append({"z": float(package.get("z", 0.0)), "kind": "package", "data": package})
+			if float(package.get("surface", 0.0)) > 0.0:
+				roof_packages.append(package)
+			else:
+				entries.append({"z": float(package.get("z", 0.0)), "kind": "package", "data": package})
 	for powerup_v: Variant in powerups:
 		var powerup: Dictionary = powerup_v as Dictionary
 		if _object_visible(float(powerup.get("z", 0.0)), view):
@@ -1968,6 +1972,10 @@ func _draw_sorted_objects(size: Vector2) -> void:
 				_draw_powerup(data, size)
 			"obstacle":
 				_draw_obstacle(data, size)
+	for roof_package_v: Variant in roof_packages:
+		var roof_package: Dictionary = roof_package_v as Dictionary
+		_object_fade = clampf((view + 4.0 - float(roof_package.get("z", 0.0))) / 16.0, 0.25, 1.0)
+		_draw_package(roof_package, size)
 	_object_fade = 1.0
 
 
