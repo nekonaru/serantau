@@ -217,5 +217,11 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _save_shot(out_dir, "28-bandung")
+	main.call("_begin_run")
+	world.set("current_map_index", 5)
+	_advance(world, 30)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "29-semarang")
 	print("matrix done -> ", out_dir)
 	quit(0)

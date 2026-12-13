@@ -62,6 +62,7 @@ func _initialize() -> void:
 		"test_tour_determinism_and_hud_bits",
 		"test_mission_bars_step_and_horn",
 		"test_rain_ambience_and_hud_weather",
+		"test_semarang_milestones_and_daily_label",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -88,7 +89,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 5, "map_count_five")
+	expect_eq(GameConfig.map_count(), 6, "map_count_six")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1527,5 +1528,32 @@ func test_rain_ambience_and_hud_weather() -> bool:
 	world.start_run()
 	world.current_weather_index = 2
 	expect_eq(int(world.get_hud_state().get("weather_index", -1)), 2, "hud_weather_index")
+	world.queue_free()
+	return true
+
+
+func test_semarang_milestones_and_daily_label() -> bool:
+	var semarang: Dictionary = GameConfig.map_data(5)
+	expect_eq(String(semarang.get("id", "")), "semarang", "semarang_map_id")
+	expect_eq(String(semarang.get("special_name", "")), "Lumpia", "semarang_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 5)), "step_semarang", "step_sound_semarang")
+	expect(main_inst.has_method("_daily_streak_label"), "daily_label_helper_exists")
+	if main_inst.has_method("_daily_streak_label"):
+		expect_eq(String(main_inst.call("_daily_streak_label", 3)), "Harian hari ke 3", "daily_label_day_three")
+		expect_eq(String(main_inst.call("_daily_streak_label", 0)), "", "daily_label_empty_zero")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_semarang"), "sound_step_semarang")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("banner_left", 0.0)
+	world.set("distance_m", 1000.0)
+	world.call("_update_map_time_weather", 0.016)
+	expect(String(world.get("banner_text")).contains("1000"), "milestone_banner_1000m")
 	world.queue_free()
 	return true
