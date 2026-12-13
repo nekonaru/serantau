@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.23.0
+
+Serantau v2.23.0 menambahkan Solo, melengkapi grid koleksi dua belas daerah.
+
+## Fitur baru
+
+- **Daerah Solo.** Daerah kedua belas dengan siluet Keraton berupa gerbang tengah bertingkat dan atap istana berlapis, dan timlo solo sebagai paket spesial.
+
 ## v2.22.0
 
 Serantau v2.22.0 menambahkan Medan dan menyimpan rekor tur terbaikmu per daerah.

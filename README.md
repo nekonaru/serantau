@@ -46,7 +46,7 @@
 
 ## About
 
-**Serantau** is a portrait endless runner about a courier whose motorcycle broke down on the first day of work. You run three lanes, stack packages on your back, dodge carts, crates, and roadblocks, and throw your load to the house at the side of the road. Bigger stacks pay more, but they also slow you down. Runs cross Bukittinggi, Jakarta, Surabaya, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, and Medan under a changing sky, from morning haze to stormy nights, with your earnings kept in a local wallet for cosmetics and regional food collections.
+**Serantau** is a portrait endless runner about a courier whose motorcycle broke down on the first day of work. You run three lanes, stack packages on your back, dodge carts, crates, and roadblocks, and throw your load to the house at the side of the road. Bigger stacks pay more, but they also slow you down. Runs cross Bukittinggi, Jakarta, Surabaya, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, and Solo under a changing sky, from morning haze to stormy nights, with your earnings kept in a local wallet for cosmetics and regional food collections.
 
 > _"Tiga jalur. Tumpuk paket. Antar sampai tujuan."_
 
@@ -97,7 +97,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 
 | Feature | Description |
 |---------|-------------|
-| **Eleven areas** | Bukittinggi with Jam Gadang, Jakarta with Monas, Surabaya with the Suramadu bridge, Yogyakarta with the Tugu monument, Bandung with Gedung Sate, Semarang with Lawang Sewu, Palembang with the Ampera bridge, Makassar with Benteng Rotterdam, Bali with a split temple gate, Lombok with Mount Rinjani, and Medan with Istana Maimun, swapping every 500 m through a named welcome gate |
+| **Twelve areas** | Bukittinggi with Jam Gadang, Jakarta with Monas, Surabaya with the Suramadu bridge, Yogyakarta with the Tugu monument, Bandung with Gedung Sate, Semarang with Lawang Sewu, Palembang with the Ampera bridge, Makassar with Benteng Rotterdam, Bali with a split temple gate, Lombok with Mount Rinjani, Medan with Istana Maimun, and Solo with the Keraton, swapping every 500 m through a named welcome gate |
 | **Rideable containers** | Roll up a container ramp or jump onto its roof, run along the top collecting packages, then drop off the far end |
 | **Moving trucks** | Oncoming container trucks drive toward you with a horn warning. Change lane or pass beside one for a near miss |
 | **Coupled freight cars** | Two roofable freight cars in one lane with a small gap, so you can keep running from roof to roof |
@@ -112,7 +112,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | **Courier roster** | Unlock Rio, Nadia, Bima, and Sari with different hair, headwear, skin, and accents. Every courier plays the same |
 | **Permanent upgrades** | Raise Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, and board recharge to level 5 |
 | **Score multiplier** | Each completed mission raises your permanent score multiplier by 0.1, up to x5 |
-| **Food collection** | Each area hides a special package, and its card records your best distance there. Collect it once to unlock keripik sanjai, kerak telor, rawon, gudeg, batagor, lumpia, pempek, coto makassar, sate lilit, ayam taliwang, or bika ambon forever |
+| **Food collection** | Each area hides a special package, and its card records your best distance there. Collect it once to unlock keripik sanjai, kerak telor, rawon, gudeg, batagor, lumpia, pempek, coto makassar, sate lilit, ayam taliwang, bika ambon, or timlo solo forever |
 | **Courier missions** | Three rotating missions pay rupiah and keys. Keys revive you once per run from the game over screen |
 | **Nusantara Tour** | A weekly seeded challenge rotating through every area from the missions screen, with your best weekly score saved on this device |
 | **Local saves** | Wallet, keys, records, cosmetics, collection, missions, and settings save on your device. No account and no internet |
