@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.4.0
+
+Serantau v2.4.0 menggelapkan langit mengikuti cuaca dan menggambar bolt kilat bersama kilatan badai.
+
+## Peningkatan
+
+- **Tint langit cuaca.** Hujan dan badai kini mengabukan langit itu sendiri mengikuti fade basah dan badai, dan meredupkan piringan matahari, bukan lagi menyisakan langit cerah terang di atas dunia yang basah.
+- **Bintang badai yang meredup.** Bintang memudar di balik tutupan badai dan bukan lagi bersinar penuh menembusnya.
+- **Bolt kilat.** Kilatan badai kini menggambar bolt bergerigi dari langit ke horizon selama frame awal kilatan. Kurangi kilat tetap menekan seluruh efek.
+
 ## v2.3.1
 
 Serantau v2.3.1 menghargai pendaratan bersih di kontainer dan lewat mepet di sisi kontainer dengan streak.
