@@ -60,6 +60,7 @@ func _initialize() -> void:
 		"test_final_polish_feedback",
 		"test_shop_filters_and_hud_polish",
 		"test_tour_determinism_and_hud_bits",
+		"test_mission_bars_step_and_horn",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1466,4 +1467,43 @@ func test_tour_determinism_and_hud_bits() -> bool:
 		expect(bits.contains("Skor x2,5"), "hud_bits_score_multiplier")
 		expect(not bits.contains("satpam"), "hud_bits_no_long_chase_text")
 	main_inst.free()
+	return true
+
+
+func test_mission_bars_step_and_horn() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 4)), "step_bandung", "step_sound_bandung")
+	expect(main_inst.has_method("_mission_progress_fraction"), "mission_bar_helper_exists")
+	if main_inst.has_method("_mission_progress_fraction"):
+		expect(absf(float(main_inst.call("_mission_progress_fraction", 250, 2000)) - 0.125) < 0.001, "mission_bar_fraction")
+		expect_eq(float(main_inst.call("_mission_progress_fraction", 3000, 2000)), 1.0, "mission_bar_clamps_full")
+		expect_eq(float(main_inst.call("_mission_progress_fraction", 5, 0)), 0.0, "mission_bar_zero_target")
+	var food_script: GDScript = main_script
+	var surabaya_icon: Variant = food_script.FoodIcon.new("surabaya", true)
+	var unknown_icon: Variant = food_script.FoodIcon.new("tidak_ada", true)
+	if surabaya_icon.has_method("uses_food_silhouette"):
+		expect(bool(surabaya_icon.call("uses_food_silhouette")), "locked_surabaya_uses_food_silhouette")
+		expect(not bool(unknown_icon.call("uses_food_silhouette")), "unknown_food_uses_mystery_box")
+	else:
+		expect(false, "food_silhouette_helper_exists")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_bandung"), "sound_step_bandung")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	var seen: Array[String] = []
+	world.feedback.connect(func(kind: String) -> void: seen.append(kind))
+	world.set_player_lane_for_test(0)
+	world.debug_spawn_obstacle(4, 1, 50.0)
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(seen.count("horn"), 0, "horn_silent_when_truck_far")
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(seen.count("horn"), 1, "horn_when_truck_near")
+	world.queue_free()
 	return true

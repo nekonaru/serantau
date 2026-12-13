@@ -913,10 +913,14 @@ class FoodIcon:
 		custom_minimum_size = Vector2(0.0, 76.0)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	func uses_food_silhouette() -> bool:
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung"]
+
+
 	func _draw() -> void:
 		var c: Vector2 = size * 0.5
 		var u: float = minf(size.x, size.y)
-		if dim:
+		if dim and not uses_food_silhouette():
 			var mystery: Color = Color(0.55, 0.52, 0.46, 1.0)
 			var box := Rect2(c.x - u * 0.42, c.y - u * 0.32, u * 0.84, u * 0.64)
 			draw_rect(box, mystery, false, 3.0)
@@ -955,6 +959,24 @@ class FoodIcon:
 			draw_circle(c, u * 0.31, top_color)
 			draw_circle(c + Vector2(-u * 0.08, -u * 0.05), u * 0.17, egg_color)
 			draw_circle(c + Vector2(-u * 0.08, -u * 0.05), u * 0.08, Color(0.95, 0.75, 0.25, 1.0) if not dim else egg_color)
+		elif kind == "surabaya":
+			draw_set_transform(c + Vector2(0.0, u * 0.10), 0.0, Vector2(u * 0.42, u * 0.24))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.22, 0.24, 0.28, 1.0) if not dim else Color(0.62, 0.62, 0.60, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(c + Vector2(0.0, u * 0.03), 0.0, Vector2(u * 0.34, u * 0.16))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.10, 0.08, 0.07, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for meat_i: int in 4:
+				var meat_center: Vector2 = c + Vector2((float(meat_i) - 1.5) * u * 0.16, -u * 0.02 + float(meat_i % 2) * u * 0.07)
+				draw_circle(meat_center, u * 0.07, Color(0.48, 0.30, 0.18, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+			for sprout_i: int in 3:
+				var sprout_base: Vector2 = c + Vector2((float(sprout_i) - 1.0) * u * 0.14, -u * 0.10)
+				draw_line(sprout_base, sprout_base + Vector2(u * 0.03, -u * 0.10), Color(0.35, 0.65, 0.30, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0), u * 0.03)
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(u * 0.22, -u * 0.22),
+				c + Vector2(u * 0.38, -u * 0.10),
+				c + Vector2(u * 0.24, -u * 0.06),
+			]), Color(0.92, 0.78, 0.45, 1.0) if not dim else Color(0.82, 0.80, 0.76, 1.0))
 		else:
 			for i: int in 3:
 				var chip_color: Color = Color(0.62, 0.60, 0.55, 1.0) if dim else Color(0.85 - float(i) * 0.07, 0.62 - float(i) * 0.05, 0.35, 1.0)
@@ -1075,6 +1097,12 @@ func _build_missions() -> void:
 	vbox.add_child(back_button)
 
 
+func _mission_progress_fraction(progress: int, target: int) -> float:
+	if target <= 0:
+		return 0.0
+	return clampf(float(progress) / float(target), 0.0, 1.0)
+
+
 func _refresh_missions() -> void:
 	if missions_list == null:
 		return
@@ -1109,6 +1137,16 @@ func _refresh_missions() -> void:
 		var progress: int = SaveData.mission_progress(entry)
 		var target: int = int(def.get("target", 0))
 		row.add_child(_make_label(str(progress) + "/" + str(target) + "  •  Hadiah " + GameConfig.format_rupiah(int(def.get("reward", 0))) + " • " + str(int(def.get("keys", 0))) + " Kunci", 20, Color(0.30, 0.42, 0.44, 1.0), HORIZONTAL_ALIGNMENT_LEFT))
+		var progress_bar := ProgressBar.new()
+		progress_bar.min_value = 0.0
+		progress_bar.max_value = 100.0
+		progress_bar.value = _mission_progress_fraction(progress, target) * 100.0
+		progress_bar.show_percentage = false
+		progress_bar.custom_minimum_size = Vector2(0.0, 16.0)
+		progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		progress_bar.add_theme_stylebox_override("background", _style(Color(0.84, 0.86, 0.82, 1.0), 8))
+		progress_bar.add_theme_stylebox_override("fill", _style(GameConfig.COL_GOLD.darkened(0.05), 8))
+		row.add_child(progress_bar)
 
 
 func _show_missions() -> void:
@@ -1916,6 +1954,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_surabaya"
 		"yogyakarta":
 			return "step_yogyakarta"
+		"bandung":
+			return "step_bandung"
 	return "step_jakarta"
 
 
