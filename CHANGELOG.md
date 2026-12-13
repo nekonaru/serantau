@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.4.0
+
+Serantau v2.4.0 darkens the sky with the weather and draws a lightning bolt with storm flashes.
+
+## Improvements
+
+- **Weather sky tint.** Rain and storm now grey the sky itself following the wet and storm fades, and dim the sun disc, instead of leaving a bright clear sky over a soaked world.
+- **Dimmed storm stars.** Stars fade behind storm cover instead of shining at full strength through it.
+- **Lightning bolt.** Storm flashes now draw a jagged bolt from the sky to the horizon during the first frames of the flash. Reduce flash still suppresses the whole effect.
+
 ## v2.3.1
 
 Serantau v2.3.1 rewards clean container landings and close passes beside containers with streak.
