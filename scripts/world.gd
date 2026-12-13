@@ -738,14 +738,18 @@ func _spawn_prop() -> void:
 	var side: int = -1 if rng.randf() < 0.5 else 1
 	var kind: String = "tree"
 	var roll: float = rng.randf()
-	if roll < 0.34:
+	if roll < 0.28:
 		kind = "tree"
-	elif roll < 0.54:
+	elif roll < 0.42:
 		kind = "bush"
-	elif roll < 0.74:
+	elif roll < 0.58:
 		kind = "lamp"
-	elif roll < 0.88:
+	elif roll < 0.72:
 		kind = "shop"
+	elif roll < 0.84:
+		kind = "wall"
+	elif roll < 0.93:
+		kind = "gantry"
 	elif current_time_index == 0:
 		kind = "kid"
 	props.append({"z": GameConfig.SPAWN_DISTANCE, "side": side, "kind": kind, "seed": rng.randf()})
@@ -1148,6 +1152,8 @@ func _start_lane_change(target: int) -> void:
 	lane_duration = GameConfig.LANE_CHANGE_HEAVY if package_count >= GameConfig.HEAVY_PACKAGE_COUNT else GameConfig.LANE_CHANGE_NORMAL
 	if current_weather_index == 1:
 		lane_duration *= 1.15
+	if grounded and state == State.RUNNING:
+		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0), Color(0.92, 0.88, 0.75, 1.0), 3, 55.0, 0.28, 3.0, 120.0)
 
 
 func try_jump() -> void:
@@ -1941,7 +1947,7 @@ func _draw_sorted_objects(size: Vector2) -> void:
 		var entry_z: float = float(obstacle.get("z", 0.0))
 		if int(obstacle.get("type", -1)) == ObstacleType.CONTAINER:
 			entry_z -= float(obstacle.get("len", GameConfig.CONTAINER_LEN))
-		if _object_visible(entry_z, view):
+		if entry_z <= view + 4.0 and float(obstacle.get("z", 0.0)) >= -6.0:
 			entries.append({"z": entry_z, "kind": "obstacle", "data": obstacle})
 	entries.sort_custom(Callable(self, "_draw_entry_before"))
 	for entry: Dictionary in entries:
@@ -1994,6 +2000,45 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 				Vector2(x + 34.0 * s, y - 84.0 * s),
 				Vector2(x - 34.0 * s, y - 84.0 * s),
 			]), _shade(GameConfig.COL_RED))
+		"wall":
+			var wall_seed: float = float(prop.get("seed", 0.5))
+			var wall_rect := Rect2(x - 78.0 * s, y - 66.0 * s, 156.0 * s, 66.0 * s)
+			draw_rect(wall_rect, _shade(Color(0.92, 0.88, 0.80, 1.0)))
+			draw_line(wall_rect.position + Vector2(0.0, 9.0 * s), wall_rect.position + Vector2(wall_rect.size.x, 9.0 * s), _shade(GameConfig.COL_TEAL_DARK), 3.0 * s)
+			var graffiti_palette: Array[Color] = [GameConfig.COL_GOLD_LIGHT, Color(0.95, 0.45, 0.35, 1.0), Color(0.30, 0.75, 0.80, 1.0), Color(0.65, 0.45, 0.90, 1.0)]
+			for gi: int in 3:
+				var gcolor: Color = _shade(graffiti_palette[(int(wall_seed * 97.0) + gi * 2) % 4])
+				var gx: float = fposmod(wall_seed * 7.0 + float(gi) * 0.37, 1.0)
+				var gy: float = fposmod(wall_seed * 11.0 + float(gi) * 0.53, 1.0)
+				var gcenter: Vector2 = Vector2(x + (gx - 0.5) * 110.0 * s, y - (16.0 + gy * 34.0) * s)
+				draw_circle(gcenter, (10.0 + float(gi) * 4.0) * s, gcolor)
+				draw_arc(gcenter, (14.0 + float(gi) * 4.0) * s, 0.2, PI * 1.2, 12, gcolor.darkened(0.25), 3.0 * s)
+			draw_line(wall_rect.position + Vector2(8.0 * s, 58.0 * s), wall_rect.position + Vector2(52.0 * s, 44.0 * s), _shade(GameConfig.COL_TEAL_DARK), 3.0 * s)
+			draw_line(wall_rect.position + Vector2(52.0 * s, 44.0 * s), wall_rect.position + Vector2(96.0 * s, 58.0 * s), _shade(GameConfig.COL_TEAL_DARK), 3.0 * s)
+			draw_line(wall_rect.position + Vector2(96.0 * s, 58.0 * s), wall_rect.position + Vector2(148.0 * s, 44.0 * s), _shade(GameConfig.COL_TEAL_DARK), 3.0 * s)
+		"gantry":
+			var gantry_top: float = y - 232.0 * s
+			var gantry_left_x: float = _lane_offset_x(z, -1.30, size)
+			var gantry_right_x: float = _lane_offset_x(z, 1.30, size)
+			var gantry_post: Color = _shade(GameConfig.COL_TEAL_DARK)
+			draw_line(Vector2(gantry_left_x, y), Vector2(gantry_left_x, gantry_top), gantry_post, maxf(2.0, 7.0 * s))
+			draw_line(Vector2(gantry_right_x, y), Vector2(gantry_right_x, gantry_top), gantry_post, maxf(2.0, 7.0 * s))
+			draw_rect(Rect2(gantry_left_x, gantry_top, gantry_right_x - gantry_left_x, 24.0 * s), _shade(GameConfig.COL_TEAL))
+			var sign_w: float = 170.0 * s
+			var sign_center_x: float = (gantry_left_x + gantry_right_x) * 0.5
+			var sign_rect := Rect2(sign_center_x - sign_w * 0.5, gantry_top + 30.0 * s, sign_w, 38.0 * s)
+			draw_rect(sign_rect, _shade(GameConfig.COL_CREAM))
+			_draw_polyline(PackedVector2Array([
+				sign_rect.position,
+				sign_rect.position + Vector2(sign_rect.size.x, 0.0),
+				sign_rect.position + sign_rect.size,
+				sign_rect.position + Vector2(0.0, sign_rect.size.y),
+			]), _shade(GameConfig.COL_TEAL_DARK), maxf(1.5, 3.0 * s), true)
+			var sign_cy: float = sign_rect.position.y + sign_rect.size.y * 0.5
+			for chevron_i: int in 3:
+				var chevron_cx: float = sign_center_x + (float(chevron_i) - 1.0) * 34.0 * s
+				draw_line(Vector2(chevron_cx - 12.0 * s, sign_cy - 11.0 * s), Vector2(chevron_cx, sign_cy), _shade(GameConfig.COL_GOLD), 5.0 * s)
+				draw_line(Vector2(chevron_cx, sign_cy), Vector2(chevron_cx - 12.0 * s, sign_cy + 11.0 * s), _shade(GameConfig.COL_GOLD), 5.0 * s)
 		"kid":
 			_draw_mini_person(Vector2(x, y), s, Color(0.95, 0.75, 0.45, 1.0), GameConfig.COL_BLUE)
 		_:
@@ -2206,6 +2251,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		draw_line(base + Vector2(-16.0 * s, -16.0 * s), base + Vector2(0.0, -30.0 * s), GameConfig.COL_CREAM, 5.0 * s)
 		draw_line(base + Vector2(0.0, -30.0 * s), base + Vector2(16.0 * s, -16.0 * s), GameConfig.COL_CREAM, 5.0 * s)
 	elif obstacle_type == ObstacleType.HIGH:
+		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(66.0 * s, 10.0 * s), Color(0.0, 0.0, 0.0, 0.18))
 		var post_color: Color = _shade(GameConfig.COL_TEAL_DARK)
 		draw_line(base + Vector2(-54.0 * s, 0.0), base + Vector2(-54.0 * s, -152.0 * s), post_color, 9.0 * s)
 		draw_line(base + Vector2(54.0 * s, 0.0), base + Vector2(54.0 * s, -152.0 * s), post_color, 9.0 * s)
@@ -2279,6 +2325,9 @@ func _draw_container(obstacle: Dictionary, size: Vector2, accent: Color) -> void
 	var ftr: Vector2 = _container_point(size, far_z, center_off + half_w, height_now)
 	var fbr: Vector2 = _container_point(size, far_z, center_off + half_w, 0.0)
 	draw_colored_polygon(PackedVector2Array([nr, fbr, ftr, rtr]), accent.darkened(0.25))
+	for rib_i: int in range(1, 4):
+		var rib_z: float = near_z + length_now * float(rib_i) / 4.0
+		draw_line(_container_point(size, rib_z, center_off + half_w, 0.0), _container_point(size, rib_z, center_off + half_w, height_now), accent.darkened(0.38), maxf(1.5, 3.0 * near_scale))
 	draw_colored_polygon(PackedVector2Array([nl, nr, rtr, rtl]), _shade(GameConfig.COL_GOLD).darkened(0.08))
 	draw_colored_polygon(PackedVector2Array([rtl, rtr, ftr, ftl]), accent.lightened(0.18))
 	for stripe_i: int in range(1, 3):
@@ -2294,7 +2343,7 @@ func _apply_squash(point: Vector2, feet: Vector2, scale_x: float, scale_y: float
 
 
 func _draw_player(size: Vector2) -> void:
-	var s: float = _width_scale(size)
+	var s: float = _width_scale(size) * (1.0 + clampf((current_move_speed - 14.0) / 4.0, 0.0, 1.0) * 0.06)
 	var ground_pos: Vector2 = _screen_pos_for(player_lane_pos, 0.0)
 	var shake_offset: Vector2 = Vector2.ZERO
 	if shake_left > 0.0:
