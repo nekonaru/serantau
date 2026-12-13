@@ -111,7 +111,7 @@ Weather starts clear for the first 60 seconds, then changes with a 3 second warn
 - **Rain:** lane changes are slower, money x1.5.
 - **Storm:** strong visual effects and money x2, but wind never pushes the courier into an obstacle.
 
-Lightning flashes can be reduced in settings.
+Lightning flashes can be reduced in settings. While playing, rain and storm also run a generated rain ambience replayed through the finished signal, stronger in storms, following the sound effects setting and stopping on pause, menu, and game over.
 
 ## Screens and save data
 
@@ -119,7 +119,7 @@ Screens are the main menu, how to play, shop, collection, missions, settings, pa
 
 Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, weekly tour best score and week marker, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7, and the popup reports both parts.
 
-The shop sells cosmetics and permanent upgrades, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, board skin, and courier, browsable through Semua, Kurir, Papan, Alat, and Upgrade filters. Couriers differ only in appearance. Upgrades raise Magnet, Drone Kurir, Sepatu Lari, and Ojek Tumpangan durations, and reduce the board recharge count.
+The shop sells cosmetics and permanent upgrades, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, board skin, and courier, browsable through Semua, Kurir, Papan, Gaya, and Upgrade filters. Couriers differ only in appearance. Upgrades raise Magnet, Drone Kurir, Sepatu Lari, and Ojek Tumpangan durations, and reduce the board recharge count.
 
 ## Performance rules
 
@@ -137,7 +137,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.13.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, and collection silhouettes.
+8. Post-launch systems shipped through v2.14.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, and rain ambience.
 
 ## Zero cost release notes
 

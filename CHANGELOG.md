@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.14.0
+
+Serantau v2.14.0 adds continuous rain ambience and a wrapping HUD status row.
+
+## Improvements
+
+- **Rain ambience.** Rain and storm now carry a soft generated rain loop while playing, stronger in storms, following the sound effects setting and stopping on pause, menu, and game over.
+- **Wrapping HUD status.** Status effects wrap onto a second line instead of clipping when many are active, and the house label sits below them.
+- **Chase in how to play.** Cara Bermain now explains the opening depot chase and what saves you from being caught.
+- **Style filter name.** The shop gear filter is renamed from Alat to Gaya to match its uniform, bag, and cap contents.
+
 ## v2.13.0
 
 Serantau v2.13.0 adds mission progress bars, distinct collection silhouettes, Bandung footsteps, and a closer truck horn.

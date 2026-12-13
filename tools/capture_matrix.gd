@@ -140,6 +140,7 @@ func _run() -> void:
 	await _wait(0.3)
 	await _save_shot(out_dir, "14-gate")
 	main.call("_begin_run")
+	world.set("chase_active", false)
 	world.set("distance_m", 2600.0)
 	_advance(world, 10)
 	await _wait(0.3)

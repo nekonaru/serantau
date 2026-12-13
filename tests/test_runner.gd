@@ -61,6 +61,7 @@ func _initialize() -> void:
 		"test_shop_filters_and_hud_polish",
 		"test_tour_determinism_and_hud_bits",
 		"test_mission_bars_step_and_horn",
+		"test_rain_ambience_and_hud_weather",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1505,5 +1506,26 @@ func test_mission_bars_step_and_horn() -> bool:
 	for i: int in 30:
 		world.advance_simulation(1.0 / 60.0)
 	expect_eq(seen.count("horn"), 1, "horn_when_truck_near")
+	world.queue_free()
+	return true
+
+
+func test_rain_ambience_and_hud_weather() -> bool:
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("_ready")
+	var streams: Dictionary = sound_inst.get("streams") as Dictionary
+	expect(streams.has("rain_ambient"), "sound_rain_ambient")
+	expect(sound_inst.has_method("set_rain_intensity"), "rain_intensity_exists")
+	if sound_inst.has_method("set_rain_intensity"):
+		sound_inst.call("set_rain_intensity", 2)
+		expect_eq(int(sound_inst.get("rain_level")), 2, "rain_level_storm")
+		sound_inst.call("set_rain_intensity", 0)
+		expect_eq(int(sound_inst.get("rain_level")), 0, "rain_level_off")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_weather_index = 2
+	expect_eq(int(world.get_hud_state().get("weather_index", -1)), 2, "hud_weather_index")
 	world.queue_free()
 	return true
