@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.11.0
+
+Serantau v2.11.0 membuat pola Tur mingguan benar-benar berbasis seed dan membersihkan tumpukan status HUD.
+
+## Peningkatan
+
+- **Pola tur deterministik.** Pilihan rintangan dan jeda tur kini memakai generator seed tersendiri menurut nomor pola, sehingga properti pinggir jalan dan gulungan paket tidak dapat menggeser lintasan mingguan.
+- **Musik reset di menu.** Kembali ke menu mengatur ulang nada musik adaptif ke nilai dasarnya.
+- **Tumpukan HUD lebih jelas.** Efek status memakai satu pembangun teks bersama dan label arah rumah berada di bawahnya dan bukan lagi bertumpuk.
+- **Rekor tur di layar selesai.** Lari tur kini menampilkan rekor tur mingguan di samping rekor keseluruhan bila ada.
+
 ## v2.10.0
 
 Serantau v2.10.0 membuat toko mudah ditelusuri, bonus harian terlihat, dan skor lari lebih jelas.
