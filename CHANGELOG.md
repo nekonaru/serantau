@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.13.0
+
+Serantau v2.13.0 adds mission progress bars, distinct collection silhouettes, Bandung footsteps, and a closer truck horn.
+
+## Improvements
+
+- **Mission progress bars.** Each mission card now shows a gold progress bar under its numbers.
+- **Collection silhouettes.** Locked foods now show their own grey silhouette instead of the same mystery box, and Surabaya rawon has its own dark bowl icon.
+- **Bandung footsteps.** Bandung now has its own generated footstep sound like every other area.
+- **Closer truck horn.** Trucks honk once at 40 meters instead of at spawn, so the warning lands when it is actionable.
+
 ## v2.12.0
 
 Serantau v2.12.0 adds Bandung as the fifth area and makes Sari's hijab read clearly.

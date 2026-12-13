@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.13.0
+
+Serantau v2.13.0 menambahkan batang progres misi, siluet koleksi yang berbeda, langkah Bandung, dan klakson truk yang lebih dekat.
+
+## Peningkatan
+
+- **Batang progres misi.** Setiap kartu misi kini menampilkan batang progres emas di bawah angkanya.
+- **Siluet koleksi.** Makanan yang terkunci kini menampilkan siluet abu miliknya sendiri dan bukan lagi kotak misteri yang sama, dan rawon Surabaya mempunyai ikon mangkuk gelap tersendiri.
+- **Langkah Bandung.** Bandung kini mempunyai bunyi langkah hasil generasi sendiri seperti daerah lainnya.
+- **Klakson truk lebih dekat.** Truk membunyikan klakson sekali pada 40 meter dan bukan lagi saat muncul, sehingga peringatan tiba saat masih dapat ditindaklanjuti.
+
 ## v2.12.0
 
 Serantau v2.12.0 menambahkan Bandung sebagai daerah kelima dan membuat hijab Sari terbaca jelas.
