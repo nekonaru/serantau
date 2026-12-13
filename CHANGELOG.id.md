@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.20.0
+
+Serantau v2.20.0 menambahkan Lombok, mencatat jarak terbaikmu per daerah, dan memadatkan koleksi menjadi tiga kolom.
+
+## Fitur baru
+
+- **Daerah Lombok.** Daerah kesepuluh dengan siluet kerucut Gunung Rinjani, takik kawah, dan danau lereng, dan ayam taliwang sebagai paket spesial.
+- **Jarak terbaik per daerah.** Setiap lari kini mencatat seberapa jauh kamu mencapai di setiap daerah, ditampilkan pada kartu koleksinya.
+
+## Peningkatan
+
+- **Grid koleksi padat.** Makanan kini tersusun dalam tiga kolom, memberi ruang untuk kesepuluh daerah.
+
 ## v2.19.0
 
 Serantau v2.19.0 menambahkan Bali dan menyimpan aksen daerah yang dipakai tint rintangan dalam cache.

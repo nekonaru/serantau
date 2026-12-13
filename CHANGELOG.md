@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.20.0
+
+Serantau v2.20.0 adds Lombok, records your best distance per area, and compacts the collection into three columns.
+
+## New features
+
+- **Lombok area.** A tenth area with a Mount Rinjani cone silhouette, crater notch, and slope lake, and ayam taliwang as the special package.
+- **Best distance per area.** Each run now records how far you got in every area, shown on its collection card.
+
+## Improvements
+
+- **Compact collection grid.** Foods now lay out in three columns, leaving room for all ten areas.
+
 ## v2.19.0
 
 Serantau v2.19.0 adds Bali and caches the area accent used by obstacle tints.

@@ -46,7 +46,7 @@
 
 ## Tentang
 
-**Serantau** adalah endless runner portrait tentang kurir yang motornya mogok pada hari pertama bekerja. Kamu berlari di tiga jalur, menumpuk paket di punggung, menghindari gerobak, peti, dan penghalang jalan, lalu melempar bawaanmu ke rumah di sisi jalan. Tumpukan yang lebih besar membayar lebih banyak, tetapi gerakmu juga melambat. Lari melintasi Bukittinggi, Jakarta, Surabaya, Yogyakarta, Bandung, Semarang, Palembang, Makassar, dan Bali di bawah langit yang berubah, dari kabut pagi sampai malam berbadai, dengan uang hasil antaran tersimpan di dompet lokal untuk kosmetik dan koleksi makanan daerah.
+**Serantau** adalah endless runner portrait tentang kurir yang motornya mogok pada hari pertama bekerja. Kamu berlari di tiga jalur, menumpuk paket di punggung, menghindari gerobak, peti, dan penghalang jalan, lalu melempar bawaanmu ke rumah di sisi jalan. Tumpukan yang lebih besar membayar lebih banyak, tetapi gerakmu juga melambat. Lari melintasi Bukittinggi, Jakarta, Surabaya, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, dan Lombok di bawah langit yang berubah, dari kabut pagi sampai malam berbadai, dengan uang hasil antaran tersimpan di dompet lokal untuk kosmetik dan koleksi makanan daerah.
 
 > _"Tiga jalur. Tumpuk paket. Antar sampai tujuan."_
 
@@ -97,7 +97,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 
 | Fitur | Keterangan |
 |---------|-------------|
-| **Sembilan daerah** | Bukittinggi dengan Jam Gadang, Jakarta dengan Monas, Surabaya dengan Jembatan Suramadu, Yogyakarta dengan monumen Tugu, Bandung dengan Gedung Sate, Semarang dengan Lawang Sewu, Palembang dengan Jembatan Ampera, Makassar dengan Benteng Rotterdam, dan Bali dengan gerbang pura belah dua, berganti setiap 500 m melalui gapura bernama |
+| **Sepuluh daerah** | Bukittinggi dengan Jam Gadang, Jakarta dengan Monas, Surabaya dengan Jembatan Suramadu, Yogyakarta dengan monumen Tugu, Bandung dengan Gedung Sate, Semarang dengan Lawang Sewu, Palembang dengan Jembatan Ampera, Makassar dengan Benteng Rotterdam, Bali dengan gerbang pura belah dua, dan Lombok dengan Gunung Rinjani, berganti setiap 500 m melalui gapura bernama |
 | **Kontainer yang bisa dinaiki** | Naiki ramp kontainer atau lompat ke atapnya, berlari di atasnya mengumpulkan paket, lalu turun dari ujung belakang |
 | **Truk bergerak** | Truk kontainer dari arah berlawanan melaju ke arahmu dengan peringatan klakson. Pindah jalur atau lewat di sisinya untuk near miss |
 | **Gerbong barang berpasangan** | Dua gerbong yang bisa dinaiki dalam satu jalur dengan celah kecil, sehingga kamu dapat terus berlari dari atap ke atap |
@@ -112,7 +112,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | **Daftar kurir** | Buka Rio, Nadia, Bima, dan Sari dengan rambut, penutup kepala, kulit, dan aksen berbeda. Setiap kurir bermain sama |
 | **Peningkatan permanen** | Naikkan Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, dan pengisian papan sampai level 5 |
 | **Pengganda skor** | Setiap misi selesai menaikkan pengganda skor permanenmu 0,1, sampai x5 |
-| **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial. Kumpulkan sekali untuk membuka keripik sanjai, kerak telor, rawon, gudeg, batagor, lumpia, pempek, coto makassar, atau sate lilit selamanya |
+| **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial, dan kartunya mencatat jarak terbaikmu di sana. Kumpulkan sekali untuk membuka keripik sanjai, kerak telor, rawon, gudeg, batagor, lumpia, pempek, coto makassar, sate lilit, atau ayam taliwang selamanya |
 | **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci. Kunci menghidupkanmu sekali per lari dari layar selesai |
 | **Tur Nusantara** | Tantangan Yogyakarta mingguan dari layar misi, dengan skor terbaik mingguanmu tersimpan di perangkat ini |
 | **Simpanan lokal** | Dompet, kunci, rekor, kosmetik, koleksi, misi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |
