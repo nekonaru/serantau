@@ -843,6 +843,9 @@ class CourierPreview:
 	var cap_accent: Color = Color(0.071, 0.200, 0.231, 1.0)
 	var board_color: Color = Color(0.071, 0.200, 0.231, 1.0)
 	var board_accent: Color = Color(0.722, 0.537, 0.231, 1.0)
+	var courier_style: String = "cap"
+	var courier_skin: Color = Color(0.91, 0.71, 0.55, 1.0)
+	var courier_accent: Color = Color(0.722, 0.537, 0.231, 1.0)
 	var _bob_time: float = 0.0
 
 	func _init() -> void:
@@ -860,7 +863,7 @@ class CourierPreview:
 		var c: Vector2 = size * 0.5
 		if not SaveData.setting_enabled("reduce_motion"):
 			c.y += sin(_bob_time * 2.4) * 3.0 * s
-		var skin: Color = Color(0.91, 0.71, 0.55, 1.0)
+		var skin: Color = courier_skin
 		draw_set_transform(c + Vector2(0.0, 34.0 * s), 0.0, Vector2(34.0 * s, 7.0 * s))
 		draw_circle(Vector2.ZERO, 1.0, board_color)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -872,13 +875,22 @@ class CourierPreview:
 		draw_rect(Rect2(c.x - 16.0 * s, c.y + 10.0 * s, 32.0 * s, 30.0 * s), bag_color)
 		draw_line(c + Vector2(-16.0 * s, c.y + 20.0 * s), c + Vector2(16.0 * s, c.y + 20.0 * s), bag_accent, 3.5 * s)
 		draw_circle(c + Vector2(0.0, -24.0 * s), 15.0 * s, skin)
-		draw_colored_polygon(PackedVector2Array([
-			c + Vector2(-16.0 * s, -30.0 * s),
-			c + Vector2(16.0 * s, -30.0 * s),
-			c + Vector2(9.0 * s, -42.0 * s),
-			c + Vector2(-9.0 * s, -42.0 * s),
-		]), cap_color)
-		draw_line(c + Vector2(-17.0 * s, -29.0 * s), c + Vector2(17.0 * s, -29.0 * s), cap_accent, 4.0 * s)
+		if courier_style == "hijab":
+			draw_arc(c + Vector2(0.0, -24.0 * s), 16.0 * s, PI * 0.92, PI * 2.08, 20, courier_accent, 7.0 * s)
+			draw_line(c + Vector2(-15.0 * s, -20.0 * s), c + Vector2(-20.0 * s, 4.0 * s), courier_accent, 6.0 * s)
+			draw_line(c + Vector2(15.0 * s, -20.0 * s), c + Vector2(20.0 * s, 4.0 * s), courier_accent, 6.0 * s)
+		else:
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-16.0 * s, -30.0 * s),
+				c + Vector2(16.0 * s, -30.0 * s),
+				c + Vector2(9.0 * s, -42.0 * s),
+				c + Vector2(-9.0 * s, -42.0 * s),
+			]), cap_color)
+			draw_line(c + Vector2(-17.0 * s, -29.0 * s), c + Vector2(17.0 * s, -29.0 * s), cap_accent, 4.0 * s)
+			if courier_style == "bun":
+				draw_circle(c + Vector2(-13.0 * s, -38.0 * s), 6.0 * s, Color(0.16, 0.10, 0.08, 1.0))
+			elif courier_style == "ponytail":
+				draw_line(c + Vector2(-11.0 * s, -36.0 * s), c + Vector2(-19.0 * s, -8.0 * s), Color(0.16, 0.10, 0.08, 1.0), 6.0 * s)
 
 
 class FoodIcon:
@@ -939,7 +951,7 @@ func _build_shop() -> void:
 	_add_gold_rule(vbox)
 	shop_wallet_label = _make_label("Dompet: Rp0", 24, Color(0.55, 0.38, 0.10, 1.0))
 	vbox.add_child(shop_wallet_label)
-	vbox.add_child(_make_label("Kosmetik saja. Tidak ada efek permainan.", 19, GameConfig.COL_TEAL_DARK))
+	vbox.add_child(_make_label("Kosmetik dan peningkatan permanen dari hasil lari.", 19, GameConfig.COL_TEAL_DARK))
 	var preview_card := PanelContainer.new()
 	preview_card.add_theme_stylebox_override("panel", _style(Color(1.0, 0.99, 0.96, 1.0), 14, GameConfig.COL_GOLD, 2))
 	var preview_hbox := HBoxContainer.new()
@@ -1011,7 +1023,8 @@ func _build_missions() -> void:
 func _refresh_missions() -> void:
 	if missions_list == null:
 		return
-	missions_keys_label.text = "Kunci: " + str(SaveData.get_keys())
+	var perm_mult: float = SaveData.get_score_multiplier()
+	missions_keys_label.text = "Kunci: " + str(SaveData.get_keys()) + "  •  Pengganda Kurir x" + str(perm_mult).trim_suffix(".0").replace(".", ",") + "  •  Misi selesai " + str(int(SaveData.data.get("completed_missions", 0)))
 	for child: Node in missions_list.get_children():
 		missions_list.remove_child(child)
 		child.queue_free()
@@ -1225,7 +1238,9 @@ func _build_howto() -> void:
 		"Saat rumah terlihat, pergi ke jalur terluar di sisinya.",
 		"Saat sudah dekat, geser ke arah rumah untuk melempar paket.",
 		"Makin banyak paket yang terantar, makin besar uangmu.",
-		"Jangan menabrak rintangan. Satu tabrakan selesai!",
+		"Papan Kurir pecah pada satu tabrakan. Kumpulkan paket untuk mengisi ulangnya.",
+		"Tingkatkan power-up dan selesaikan misi untuk pengganda skor permanen.",
+		"Jangan menabrak rintangan. Tanpa perlindungan, satu tabrakan selesai!",
 	]
 	for line: String in lines:
 		var line_label: Label = _make_label(line, 23, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT)
@@ -1331,6 +1346,8 @@ func _begin_run() -> void:
 	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
 	_apply_cosmetics()
+	world.set_upgrade_levels(SaveData.data.get("upgrade_levels", {}) as Dictionary)
+	world.set_permanent_score_multiplier(SaveData.get_score_multiplier())
 	world.start_run()
 	SoundBank.set_music_suspended(false)
 	if SaveData.setting_enabled("music"):
@@ -1479,6 +1496,7 @@ func _refresh_shop() -> void:
 		var preview_bag: Dictionary = GameConfig.shop_item(SaveData.equipped_id("bag"))
 		var preview_cap: Dictionary = GameConfig.shop_item(SaveData.equipped_id("cap"))
 		var preview_board: Dictionary = GameConfig.shop_item(SaveData.equipped_id("board"))
+		var preview_courier: Dictionary = GameConfig.shop_item(SaveData.equipped_id("courier"))
 		if not preview_uniform.is_empty():
 			shop_preview.uniform_color = preview_uniform.get("color_a", GameConfig.COL_TEAL) as Color
 			shop_preview.uniform_accent = preview_uniform.get("color_b", GameConfig.COL_GOLD) as Color
@@ -1491,8 +1509,12 @@ func _refresh_shop() -> void:
 		if not preview_board.is_empty():
 			shop_preview.board_color = preview_board.get("color_a", GameConfig.COL_TEAL) as Color
 			shop_preview.board_accent = preview_board.get("color_b", GameConfig.COL_GOLD) as Color
+		if not preview_courier.is_empty():
+			shop_preview.courier_style = String(preview_courier.get("style", "cap"))
+			shop_preview.courier_skin = preview_courier.get("skin", Color(0.91, 0.71, 0.55, 1.0)) as Color
+			shop_preview.courier_accent = preview_courier.get("color_b", GameConfig.COL_GOLD) as Color
 		shop_preview.queue_redraw()
-		shop_equipped_label.text = "Seragam: " + String(preview_uniform.get("name", "-")) + "\nTas: " + String(preview_bag.get("name", "-")) + "\nTopi: " + String(preview_cap.get("name", "-")) + "\nPapan: " + String(preview_board.get("name", "-"))
+		shop_equipped_label.text = "Kurir: " + String(preview_courier.get("name", "-")) + "\nSeragam: " + String(preview_uniform.get("name", "-")) + "\nTas: " + String(preview_bag.get("name", "-")) + "\nTopi: " + String(preview_cap.get("name", "-")) + "\nPapan: " + String(preview_board.get("name", "-"))
 	for child: Node in shop_list.get_children():
 		shop_list.remove_child(child)
 		child.queue_free()
@@ -1539,6 +1561,50 @@ func _refresh_shop() -> void:
 		button.custom_minimum_size = Vector2(150.0, 54.0)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_END
 		hbox.add_child(button)
+	var upgrade_header := PanelContainer.new()
+	upgrade_header.add_theme_stylebox_override("panel", _style(GameConfig.COL_TEAL_DARK, 14, GameConfig.COL_GOLD, 2))
+	shop_list.add_child(upgrade_header)
+	upgrade_header.add_child(_make_label("Peningkatan Permanen", 24, GameConfig.COL_CREAM, HORIZONTAL_ALIGNMENT_LEFT))
+	for upgrade_v: Variant in GameConfig.UPGRADES:
+		var upgrade: Dictionary = (upgrade_v as Dictionary).duplicate(true)
+		var upgrade_id: String = String(upgrade.get("id", ""))
+		var level: int = SaveData.upgrade_level(upgrade_id)
+		var cost: int = SaveData.upgrade_cost(upgrade_id)
+		var upgrade_row := PanelContainer.new()
+		upgrade_row.add_theme_stylebox_override("panel", _style(Color(1.0, 0.99, 0.96, 1.0), 14, GameConfig.COL_GOLD, 2))
+		shop_list.add_child(upgrade_row)
+		var upgrade_hbox := HBoxContainer.new()
+		upgrade_hbox.add_theme_constant_override("separation", 12)
+		upgrade_row.add_child(upgrade_hbox)
+		var upgrade_swatch := ColorRect.new()
+		upgrade_swatch.custom_minimum_size = Vector2(52.0, 52.0)
+		upgrade_swatch.color = upgrade.get("color_a", GameConfig.COL_TEAL) as Color
+		upgrade_swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		upgrade_hbox.add_child(upgrade_swatch)
+		var upgrade_texts := VBoxContainer.new()
+		upgrade_texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		upgrade_hbox.add_child(upgrade_texts)
+		upgrade_texts.add_child(_make_label(String(upgrade.get("name", "")) + " Lv" + str(level), 24, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT))
+		upgrade_texts.add_child(_make_label(String(upgrade.get("desc", "")), 18, Color(0.30, 0.42, 0.44, 1.0), HORIZONTAL_ALIGNMENT_LEFT))
+		var upgrade_button: Button
+		if level >= 5:
+			upgrade_button = _make_button("Maks", 54.0)
+			upgrade_button.disabled = true
+		else:
+			upgrade_button = _make_button(GameConfig.format_rupiah(cost), 54.0)
+			upgrade_button.disabled = SaveData.get_wallet() < cost
+			upgrade_button.pressed.connect(_on_buy_upgrade_pressed.bind(upgrade_id))
+		upgrade_button.custom_minimum_size = Vector2(150.0, 54.0)
+		upgrade_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		upgrade_hbox.add_child(upgrade_button)
+
+
+func _on_buy_upgrade_pressed(upgrade_id: String) -> void:
+	_click()
+	if SaveData.buy_upgrade(upgrade_id):
+		SoundBank.play("unlock")
+		_refresh_shop()
+		_refresh_menu_labels()
 
 
 func _on_buy_pressed(item_id: String) -> void:
@@ -1637,7 +1703,11 @@ func _apply_cosmetics() -> void:
 	var uniform_accent: Color = (uniform_item.get("color_b", GameConfig.COL_GOLD) as Color) if not uniform_item.is_empty() else GameConfig.COL_GOLD
 	var bag_accent: Color = (bag_item.get("color_b", GameConfig.COL_CREAM) as Color) if not bag_item.is_empty() else GameConfig.COL_CREAM
 	var cap_accent: Color = (cap_item.get("color_b", GameConfig.COL_TEAL_DARK) as Color) if not cap_item.is_empty() else GameConfig.COL_TEAL_DARK
-	world.set_cosmetics(uniform_color, bag_color, cap_color, uniform_accent, bag_accent, cap_accent)
+	var courier_item: Dictionary = GameConfig.shop_item(SaveData.equipped_id("courier"))
+	var courier_style: String = String(courier_item.get("style", "cap")) if not courier_item.is_empty() else "cap"
+	var courier_skin: Color = (courier_item.get("skin", Color(0.91, 0.71, 0.55, 1.0)) as Color) if not courier_item.is_empty() else Color(0.91, 0.71, 0.55, 1.0)
+	var courier_accent: Color = (courier_item.get("color_b", GameConfig.COL_GOLD) as Color) if not courier_item.is_empty() else GameConfig.COL_GOLD
+	world.set_cosmetics(uniform_color, bag_color, cap_color, uniform_accent, bag_accent, cap_accent, courier_style, courier_skin, courier_accent)
 	var board_item: Dictionary = GameConfig.shop_item(SaveData.equipped_id("board"))
 	if not board_item.is_empty():
 		world.set_board_cosmetic(board_item.get("color_a", GameConfig.COL_TEAL) as Color, board_item.get("color_b", GameConfig.COL_GOLD) as Color)

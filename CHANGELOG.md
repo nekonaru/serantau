@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.7.0
+
+Serantau v2.7.0 adds collectible couriers, permanent power-up upgrades, and a mission score multiplier.
+
+## New features
+
+- **Courier roster.** Unlock Rio, Nadia, Bima, and Sari with different hair, headwear, skin, and accent colors. All couriers play identically.
+- **Permanent upgrades.** Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, and board recharge can rise to level 5 with earned rupiah.
+- **Courier score multiplier.** Completed missions raise the permanent score multiplier by 0.1 each, up to x5.
+- **Richer daily rewards.** Day 3 of the daily cycle also pays Rp5.000 and day 7 also pays Rp25.000 alongside keys.
+
 ## v2.6.0
 
 Serantau v2.6.0 adds oncoming trucks, coupled freight cars, and shaped package routes.

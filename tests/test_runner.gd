@@ -55,6 +55,7 @@ func _initialize() -> void:
 		"test_container_skill_streaks",
 		"test_opening_chase_and_board",
 		"test_moving_truck_and_freight_patterns",
+		"test_courier_upgrades_and_multiplier",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1211,4 +1212,65 @@ func test_moving_truck_and_freight_patterns() -> bool:
 	expect(pool_values.has(4), "late_pool_includes_truck")
 	expect(pool_values.has(5), "late_pool_includes_freight")
 	pool_world.queue_free()
+	return true
+
+
+func test_courier_upgrades_and_multiplier() -> bool:
+	var nadia: Dictionary = GameConfig.shop_item("courier_nadia")
+	expect(not nadia.is_empty(), "courier_nadia_exists")
+	expect_eq(String(nadia.get("category", "")), "courier", "courier_nadia_category")
+	var script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = script.new() as Node
+	inst.set("save_path", "user://test_serantau_upgrades.json")
+	inst.call("reset_all")
+	inst.call("add_money", 600000)
+	expect(bool(inst.call("buy_cosmetic", "courier_nadia")), "courier_buy")
+	expect_eq(String(inst.call("equipped_id", "courier")), "courier_nadia", "courier_equipped")
+	expect(inst.has_method("upgrade_level"), "upgrade_level_exists")
+	expect(inst.has_method("buy_upgrade"), "buy_upgrade_exists")
+	if inst.has_method("upgrade_level") and inst.has_method("buy_upgrade"):
+		expect_eq(int(inst.call("upgrade_level", "magnet")), 1, "upgrade_starts_level_one")
+		expect(bool(inst.call("buy_upgrade", "magnet")), "upgrade_buy_first")
+		expect_eq(int(inst.call("upgrade_level", "magnet")), 2, "upgrade_level_two")
+		for i: int in 3:
+			inst.call("buy_upgrade", "magnet")
+		expect_eq(int(inst.call("upgrade_level", "magnet")), 5, "upgrade_level_max")
+		expect(not bool(inst.call("buy_upgrade", "magnet")), "upgrade_max_blocked")
+	expect(inst.has_method("get_score_multiplier"), "score_multiplier_exists")
+	if inst.has_method("get_score_multiplier"):
+		expect_eq(float(inst.call("get_score_multiplier")), 1.0, "score_multiplier_starts_x1")
+		var save_dict: Dictionary = inst.get("data") as Dictionary
+		save_dict["completed_missions"] = 40
+		expect_eq(float(inst.call("get_score_multiplier")), 5.0, "score_multiplier_caps_x5")
+		save_dict["completed_missions"] = 0
+	var save_data_dict: Dictionary = inst.get("data") as Dictionary
+	save_data_dict["daily_last_date"] = Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
+	save_data_dict["daily_streak"] = 6
+	save_data_dict["wallet"] = 0
+	var daily_keys: int = int(inst.call("claim_daily_reward"))
+	expect_eq(daily_keys, 5, "daily_day_seven_keys")
+	expect_eq(int(inst.call("get_wallet")), 25000, "daily_day_seven_money_bonus")
+	inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	expect(world.has_method("set_upgrade_levels"), "world_upgrade_levels_exist")
+	if world.has_method("set_upgrade_levels"):
+		world.call("set_upgrade_levels", {"magnet": 3, "sneakers": 2, "drone": 4, "ojek": 5, "board": 3})
+		world.call("_collect_powerup", GameWorld.PowerKind.MAGNET)
+		expect_eq(world.magnet_left, 10.0, "upgrade_magnet_duration")
+		world.call("_collect_powerup", GameWorld.PowerKind.SNEAKERS)
+		expect_eq(world.sneakers_left, 7.0, "upgrade_sneakers_duration")
+		world.call("_collect_powerup", GameWorld.PowerKind.DRONE)
+		expect_eq(world.fly_left, 5.5, "upgrade_drone_duration")
+		world.call("_collect_powerup", GameWorld.PowerKind.OJEK)
+		expect_eq(world.invincible_left, 9.0, "upgrade_ojek_duration")
+		expect_eq(int(world.get_hud_state().get("board_needed", 0)), 19, "upgrade_board_recharge")
+	world.set("distance_m", 100.0)
+	world.money_run = 0
+	if world.has_method("set_permanent_score_multiplier"):
+		world.call("set_permanent_score_multiplier", 2.0)
+		expect_eq(world.get_score(), 200, "permanent_score_multiplier_applies")
+	else:
+		expect(false, "permanent_score_multiplier_exists")
+	world.queue_free()
 	return true

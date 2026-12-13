@@ -107,7 +107,10 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 
 | Fitur | Keterangan |
 |---------|-------------|
-| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, topi, dan kulit papan kosmetik. Kosmetik tidak pernah mengubah gameplay |
+| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, topi, dan kulit papan kosmetik |
+| **Daftar kurir** | Buka Rio, Nadia, Bima, dan Sari dengan rambut, penutup kepala, kulit, dan aksen berbeda. Setiap kurir bermain sama |
+| **Peningkatan permanen** | Naikkan Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, dan pengisian papan sampai level 5 |
+| **Pengganda skor** | Setiap misi selesai menaikkan pengganda skor permanenmu 0,1, sampai x5 |
 | **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial. Kumpulkan sekali untuk membuka keripik sanjai, kerak telor, atau rawon selamanya |
 | **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci. Kunci menghidupkanmu sekali per lari dari layar selesai |
 | **Simpanan lokal** | Dompet, kunci, rekor, kosmetik, koleksi, misi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |

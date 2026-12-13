@@ -107,7 +107,10 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 
 | Feature | Description |
 |---------|-------------|
-| **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, caps, and board skins. Cosmetics never change gameplay |
+| **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, caps, and board skins |
+| **Courier roster** | Unlock Rio, Nadia, Bima, and Sari with different hair, headwear, skin, and accents. Every courier plays the same |
+| **Permanent upgrades** | Raise Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, and board recharge to level 5 |
+| **Score multiplier** | Each completed mission raises your permanent score multiplier by 0.1, up to x5 |
 | **Food collection** | Each area hides a special package. Collect it once to unlock keripik sanjai, kerak telor, or rawon forever |
 | **Courier missions** | Three rotating missions pay rupiah and keys. Keys revive you once per run from the game over screen |
 | **Local saves** | Wallet, keys, records, cosmetics, collection, missions, and settings save on your device. No account and no internet |

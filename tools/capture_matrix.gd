@@ -177,5 +177,15 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _save_shot(out_dir, "23-truck-freight")
+	root.get_node("SaveData").call("add_money", 300000)
+	root.get_node("SaveData").call("buy_cosmetic", "courier_sari")
+	main.call("_show_shop")
+	await _wait(0.5)
+	await _save_shot(out_dir, "24-courier-shop")
+	main.call("_begin_run")
+	_advance(world, 30)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "25-courier-sari")
 	print("matrix done -> ", out_dir)
 	quit(0)

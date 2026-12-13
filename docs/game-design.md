@@ -81,13 +81,13 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 
 ## Power-ups
 
-- **Ojek Tumpangan:** invincible for 6 seconds.
+- **Ojek Tumpangan:** invincible for 6 seconds at level 1, plus 0.75 seconds per upgrade level.
 - **Jas Hujan:** blocks one crash and remains active until used.
-- **Magnet Paket:** pulls packages from all lanes for 8 seconds.
-- **Drone Kurir:** flies over every obstacle for 4 seconds, gathering a spawned line of airborne packages. Ground pickups are skipped while high, unless the magnet is active.
-- **Sepatu Lari:** jumps at 1.35 times the normal velocity for 6 seconds.
+- **Magnet Paket:** pulls packages from all lanes for 8 seconds at level 1, plus 1 second per upgrade level.
+- **Drone Kurir:** flies over every obstacle for 4 seconds at level 1, plus 0.5 seconds per upgrade level, gathering a spawned line of airborne packages. Ground pickups are skipped while high, unless the magnet is active.
+- **Sepatu Lari:** jumps at 1.35 times the normal velocity for 6 seconds at level 1, plus 1 second per upgrade level.
 - **Paket Misteri:** pays a random reward of rupiah, one key, or a random other power-up.
-- **Courier board:** equipped for every run. One fatal crash breaks it and grants 2 seconds of invincibility instead of ending the run. Collecting 25 packages recharges it. Board skins are cosmetic only.
+- **Courier board:** equipped for every run. One fatal crash breaks it and grants 2 seconds of invincibility instead of ending the run. Collecting 25 packages recharges it at board level 1, minus 3 packages per upgrade level to a minimum of 10. Board skins are cosmetic only.
 
 ## Maps
 
@@ -115,9 +115,9 @@ Lightning flashes can be reduced in settings.
 
 Screens are the main menu, how to play, shop, collection, missions, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, streak multiplier, delivery guidance, and the pause button.
 
-Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, owned and equipped cosmetics, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; keys revive once per run. The first play session of each day grants a daily key reward on a 7-day cycle.
+Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7.
 
-The shop sells cosmetics only, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, and board skin.
+The shop sells cosmetics and permanent upgrades, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, board skin, and courier. Couriers differ only in appearance. Upgrades raise Magnet, Drone Kurir, Sepatu Lari, and Ojek Tumpangan durations, and reduce the board recharge count.
 
 ## Performance rules
 
