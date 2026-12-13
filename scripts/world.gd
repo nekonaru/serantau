@@ -102,6 +102,7 @@ var crash_speed: float = 0.0
 var crash_emitted: bool = false
 var shake_left: float = 0.0
 var shake_power: float = 0.0
+var stumble_left: float = 0.0
 
 var next_obstacle_at: float = 40.0
 var next_package_at: float = 18.0
@@ -304,6 +305,7 @@ func start_run() -> void:
 	crash_speed = 0.0
 	crash_emitted = false
 	shake_left = 0.0
+	stumble_left = 0.0
 	_squash = 0.0
 	_stretch = 0.0
 	_slide_pose = 0.0
@@ -555,6 +557,7 @@ func _update_timers(delta: float) -> void:
 				_spawn_air_packages()
 	sneakers_left = maxf(sneakers_left - delta, 0.0)
 	_board_break_left = maxf(_board_break_left - delta, 0.0)
+	stumble_left = maxf(stumble_left - delta, 0.0)
 	if streak_left > 0.0:
 		streak_left -= delta
 		if streak_left <= 0.0:
@@ -1214,6 +1217,8 @@ func _near_miss_feedback(obstacle: Dictionary) -> void:
 	if _near_miss_cooldown > 0.0 or state != State.RUNNING:
 		return
 	_near_miss_cooldown = 0.30
+	shake_left = maxf(shake_left, 0.12)
+	shake_power = maxf(shake_power, 3.0)
 	_bump_streak(1)
 	feedback.emit("whoosh")
 	var lane: int = int(obstacle.get("lane", 0))
@@ -1225,6 +1230,7 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 		return
 	if shield_active:
 		shield_active = false
+		stumble_left = 0.45
 		invincible_left = maxf(invincible_left, GameConfig.SHIELD_INVINCIBLE_DURATION)
 		obstacle["broken"] = true
 		shake_left = 0.25
@@ -1238,6 +1244,7 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 		board_charge = 0
 		board_breaks += 1
 		_board_break_left = 0.45
+		stumble_left = 0.45
 		invincible_left = maxf(invincible_left, GameConfig.BOARD_INVINCIBLE_DURATION)
 		obstacle["broken"] = true
 		shake_left = 0.25
@@ -1275,6 +1282,7 @@ func revive_run() -> void:
 	vertical_velocity = 0.0
 	slide_after_land = false
 	jump_buffer_left = 0.0
+	stumble_left = 0.0
 	invincible_left = 3.0
 	_crash_elapsed = 0.0
 	crash_left = 0.0
@@ -2704,8 +2712,10 @@ func _draw_chasers(size: Vector2) -> void:
 	var base_y: float = size.y * 0.985
 	var phase: float = 0.0 if reduce_motion else run_phase
 	var swing: float = sin(phase) * 20.0 * s
-	var guard_feet: Vector2 = Vector2(player_x - (150.0 + progress * 130.0) * _width_scale(size), base_y)
-	var dog_feet: Vector2 = Vector2(player_x + (165.0 + progress * 120.0) * _width_scale(size), base_y + 8.0 * s)
+	var guard_away: float = 95.0 if caught else 150.0 + progress * 130.0
+	var dog_away: float = 115.0 if caught else 165.0 + progress * 120.0
+	var guard_feet: Vector2 = Vector2(player_x - guard_away * _width_scale(size), base_y)
+	var dog_feet: Vector2 = Vector2(player_x + dog_away * _width_scale(size), base_y + 8.0 * s)
 	var navy: Color = _shade(Color(0.10, 0.16, 0.36, 1.0))
 	var skin: Color = _shade(Color(0.88, 0.66, 0.50, 1.0))
 	_draw_ellipse(guard_feet + Vector2(0.0, 4.0 * s), Vector2(62.0 * s, 12.0 * s), Color(0.0, 0.0, 0.0, 0.22))
@@ -2748,6 +2758,9 @@ func _draw_player(size: Vector2) -> void:
 	var shake_offset: Vector2 = Vector2.ZERO
 	if shake_left > 0.0:
 		shake_offset = Vector2(sin(run_clock * 91.0) * shake_power, cos(run_clock * 83.0) * shake_power * 0.6) * s * (0.35 if reduce_motion else 1.0)
+	if stumble_left > 0.0:
+		var stumble_amount: float = clampf(stumble_left / 0.45, 0.0, 1.0) * (0.30 if reduce_motion else 1.0)
+		shake_offset += Vector2(sin(run_clock * 30.0) * 11.0 * stumble_amount, cos(run_clock * 24.0) * 4.0 * stumble_amount) * s
 	var feet: Vector2 = ground_pos + shake_offset
 	feet.y -= _jump_px()
 	var total_height_now: float = jump_height + surface_height + fly_height
@@ -3097,7 +3110,7 @@ func _draw_weather_overlay(size: Vector2) -> void:
 			_draw_polyline(bolt_points, Color(1.0, 1.0, 1.0, 0.95), 3.0, false)
 	if state != State.RUNNING:
 		return
-	if not reduce_motion and (invincible_left > 0.0 or speed_mps > 14.0):
+	if not reduce_motion and (invincible_left > 0.0 or speed_mps > 13.0 or streak_count >= 10):
 		var streak_alpha: float = 0.22 + 0.14 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
 		for i: int in 12:
 			var left_side: bool = i % 2 == 0

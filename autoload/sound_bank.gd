@@ -89,6 +89,10 @@ func _apply_sample_overrides() -> void:
 
 
 func play(sound_name: String) -> void:
+	play_with_pitch(sound_name, -1.0)
+
+
+func play_with_pitch(sound_name: String, pitch: float) -> void:
 	if not _sfx_enabled():
 		return
 	if not streams.has(sound_name):
@@ -98,10 +102,25 @@ func play(sound_name: String) -> void:
 		if not player.playing:
 			player.stream = streams[sound_name] as AudioStream
 			player.volume_db = linear_to_db(maxf(sfx_volume, 0.001)) if sfx_volume > 0.01 else -80.0
-			var vary_pitch: bool = sound_name.begins_with("step") or sound_name in ["jump", "slide", "whoosh", "pickup", "land"]
-			player.pitch_scale = randf_range(0.94, 1.06) if vary_pitch else 1.0
+			if pitch > 0.0:
+				player.pitch_scale = pitch
+			else:
+				var vary_pitch: bool = sound_name.begins_with("step") or sound_name in ["jump", "slide", "whoosh", "pickup", "land"]
+				player.pitch_scale = randf_range(0.94, 1.06) if vary_pitch else 1.0
 			player.play()
 			return
+
+
+func set_music_intensity(level: int) -> void:
+	if music_player == null:
+		return
+	match clampi(level, 0, 2):
+		1:
+			music_player.pitch_scale = 1.02
+		2:
+			music_player.pitch_scale = 1.05
+		_:
+			music_player.pitch_scale = 1.0
 
 
 func apply_volumes() -> void:
