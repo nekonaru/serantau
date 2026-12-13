@@ -108,7 +108,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 
 | Feature | Description |
 |---------|-------------|
-| **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, caps, and board skins |
+| **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, caps, and board skins, browsable with Semua, Kurir, Papan, Alat, and Upgrade filters |
 | **Courier roster** | Unlock Rio, Nadia, Bima, and Sari with different hair, headwear, skin, and accents. Every courier plays the same |
 | **Permanent upgrades** | Raise Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, and board recharge to level 5 |
 | **Score multiplier** | Each completed mission raises your permanent score multiplier by 0.1, up to x5 |

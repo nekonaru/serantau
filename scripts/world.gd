@@ -384,6 +384,7 @@ func get_hud_state() -> Dictionary:
 		"fly_left": fly_left,
 		"sneakers_left": sneakers_left,
 		"streak_mult": streak_multiplier(),
+		"score_mult": permanent_score_multiplier,
 		"chase": chase_active,
 		"caught": caught,
 		"tour_mode": tour_mode,

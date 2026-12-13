@@ -510,6 +510,15 @@ func flush_pending_save() -> void:
 	data_changed.emit()
 
 
+func daily_bonus_money(streak: int) -> int:
+	var cycle_day: int = (maxi(streak, 1) - 1) % 7 + 1
+	if cycle_day == 3:
+		return 5000
+	if cycle_day == 7:
+		return 25000
+	return 0
+
+
 func claim_daily_reward() -> int:
 	var today: String = Time.get_date_string_from_system()
 	var last: String = String(data.get("daily_last_date", ""))
@@ -522,11 +531,9 @@ func claim_daily_reward() -> int:
 	data["daily_streak"] = streak
 	data["daily_last_date"] = today
 	data["keys"] = get_keys() + reward
-	var cycle_day: int = (streak - 1) % 7 + 1
-	if cycle_day == 3:
-		data["wallet"] = get_wallet() + 5000
-	elif cycle_day == 7:
-		data["wallet"] = get_wallet() + 25000
+	var bonus_money: int = daily_bonus_money(streak)
+	if bonus_money > 0:
+		data["wallet"] = get_wallet() + bonus_money
 	save_data()
 	data_changed.emit()
 	return reward

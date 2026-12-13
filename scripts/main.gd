@@ -69,6 +69,8 @@ var revive_button: Button
 var missions_list: VBoxContainer
 var missions_keys_label: Label
 var tour_label: Label
+var shop_filter: String = "all"
+var shop_filter_buttons: Dictionary = {}
 var _revived_this_run: bool = false
 var _checking_missions: bool = false
 var menu_play_button: Button
@@ -113,7 +115,11 @@ func _ready() -> void:
 	_show_menu()
 	var daily_reward: int = SaveData.claim_daily_reward()
 	if daily_reward > 0:
-		_spawn_popup("Hadiah harian: +" + str(daily_reward) + " Kunci")
+		var daily_bonus: int = SaveData.daily_bonus_money(int(SaveData.data.get("daily_streak", 0)))
+		var daily_text: String = "Hadiah harian: +" + str(daily_reward) + " Kunci"
+		if daily_bonus > 0:
+			daily_text += " +" + GameConfig.format_rupiah(daily_bonus)
+		_spawn_popup(daily_text)
 		SoundBank.play("unlock")
 
 
@@ -973,6 +979,23 @@ func _build_shop() -> void:
 	shop_equipped_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	preview_hbox.add_child(shop_equipped_label)
 	vbox.add_child(preview_card)
+	var filter_grid := GridContainer.new()
+	filter_grid.columns = 3
+	filter_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filter_grid.add_theme_constant_override("h_separation", 8)
+	filter_grid.add_theme_constant_override("v_separation", 8)
+	vbox.add_child(filter_grid)
+	var filter_defs: Array = [["Semua", "all"], ["Kurir", "courier"], ["Papan", "board"], ["Alat", "gear"], ["Upgrade", "upgrade"]]
+	for filter_def_v: Variant in filter_defs:
+		var filter_def: Array = filter_def_v as Array
+		var filter_id: String = String(filter_def[1])
+		var filter_button: Button = _make_button(String(filter_def[0]), 48.0)
+		filter_button.pressed.connect(func() -> void:
+			_click()
+			set_shop_filter(filter_id)
+		)
+		shop_filter_buttons[filter_id] = filter_button
+		filter_grid.add_child(filter_button)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1487,7 +1510,7 @@ func _refresh_hud() -> void:
 		SoundBank.set_music_intensity(intensity)
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
-		bits.append("Dikejar satpam!")
+		bits.append("Dikejar!")
 	if bool(hud.get("board_ready", false)):
 		bits.append("Papan siap")
 	elif int(hud.get("board_needed", 0)) > 0:
@@ -1505,6 +1528,9 @@ func _refresh_hud() -> void:
 	var streak_mult: float = float(hud.get("streak_mult", 1.0))
 	if streak_mult > 1.01:
 		bits.append("Streak x" + str(streak_mult).replace(".", ","))
+	var score_mult: float = float(hud.get("score_mult", 1.0))
+	if score_mult > 1.01:
+		bits.append("Skor x" + str(score_mult).trim_suffix(".0").replace(".", ","))
 	_set_label_text(powerup_label, "  |  ".join(PackedStringArray(bits)))
 	var side: int = int(hud.get("house_side", 0))
 	if side != 0:
@@ -1521,8 +1547,34 @@ func _refresh_hud() -> void:
 	pause_button.visible = screen == Screen.PLAYING
 
 
+func set_shop_filter(filter_id: String) -> void:
+	shop_filter = filter_id
+	if shop_list != null:
+		_refresh_shop()
+
+
+func _shop_item_visible(category: String) -> bool:
+	match shop_filter:
+		"courier":
+			return category == "courier"
+		"board":
+			return category == "board"
+		"gear":
+			return category in ["uniform", "bag", "cap"]
+		"upgrade":
+			return false
+	return true
+
+
+func _shop_upgrades_visible() -> bool:
+	return shop_filter == "all" or shop_filter == "upgrade"
+
+
 func _refresh_shop() -> void:
 	shop_wallet_label.text = "Dompet: " + GameConfig.format_rupiah(SaveData.get_wallet())
+	for filter_key_v: Variant in shop_filter_buttons.keys():
+		var filter_key: String = String(filter_key_v)
+		(shop_filter_buttons[filter_key] as Button).disabled = filter_key == shop_filter
 	if shop_preview != null:
 		var preview_uniform: Dictionary = GameConfig.shop_item(SaveData.equipped_id("uniform"))
 		var preview_bag: Dictionary = GameConfig.shop_item(SaveData.equipped_id("bag"))
@@ -1553,6 +1605,8 @@ func _refresh_shop() -> void:
 	for entry_v: Variant in GameConfig.SHOP_ITEMS:
 		var item: Dictionary = (entry_v as Dictionary).duplicate(true)
 		var item_id: String = String(item.get("id", ""))
+		if not _shop_item_visible(String(item.get("category", ""))):
+			continue
 		var row := PanelContainer.new()
 		row.add_theme_stylebox_override("panel", _style(Color(1.0, 0.99, 0.96, 1.0), 14, GameConfig.COL_GOLD, 2))
 		shop_list.add_child(row)
@@ -1595,9 +1649,12 @@ func _refresh_shop() -> void:
 		hbox.add_child(button)
 	var upgrade_header := PanelContainer.new()
 	upgrade_header.add_theme_stylebox_override("panel", _style(GameConfig.COL_TEAL_DARK, 14, GameConfig.COL_GOLD, 2))
-	shop_list.add_child(upgrade_header)
-	upgrade_header.add_child(_make_label("Peningkatan Permanen", 24, GameConfig.COL_CREAM, HORIZONTAL_ALIGNMENT_LEFT))
+	if _shop_upgrades_visible():
+		shop_list.add_child(upgrade_header)
+		upgrade_header.add_child(_make_label("Peningkatan Permanen", 24, GameConfig.COL_CREAM, HORIZONTAL_ALIGNMENT_LEFT))
 	for upgrade_v: Variant in GameConfig.UPGRADES:
+		if not _shop_upgrades_visible():
+			break
 		var upgrade: Dictionary = (upgrade_v as Dictionary).duplicate(true)
 		var upgrade_id: String = String(upgrade.get("id", ""))
 		var level: int = SaveData.upgrade_level(upgrade_id)
@@ -1795,7 +1852,7 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("powerup_mystery")
 			_vibrate(35)
 		"step":
-			SoundBank.play("step_bukittinggi" if world.current_map_index == 0 else "step_jakarta")
+			SoundBank.play(_step_sound_for_map(world.current_map_index))
 		"land":
 			SoundBank.play("land")
 		"weather":
@@ -1831,12 +1888,30 @@ func _on_world_feedback(kind: String) -> void:
 			_vibrate(160)
 
 
+func _step_sound_for_map(map_index: int) -> String:
+	match String(GameConfig.map_data(map_index).get("id", "")):
+		"bukittinggi":
+			return "step_bukittinggi"
+		"surabaya":
+			return "step_surabaya"
+		"yogyakarta":
+			return "step_yogyakarta"
+	return "step_jakarta"
+
+
 func _update_gameover_labels(progress: float) -> void:
 	var eased: float = 1.0 - pow(1.0 - clampf(progress, 0.0, 1.0), 3.0)
 	var dist: int = int(round(float(int(_last_run_stats.get("distance", 0))) * eased))
 	var money: int = int(round(float(int(_last_run_stats.get("money_run", 0))) * eased))
 	var score_now: int = int(round(float(int(_last_run_stats.get("score", 0))) * eased))
-	gameover_stats_label.text = "Jarak " + str(dist) + " m\nUang lari " + GameConfig.format_rupiah(money) + "\nPaket terantar " + str(int(_last_run_stats.get("deliveries", 0))) + " kali (" + str(int(_last_run_stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(score_now)
+	var stats_text: String = "Jarak " + str(dist) + " m\nUang lari " + GameConfig.format_rupiah(money) + "\nPaket terantar " + str(int(_last_run_stats.get("deliveries", 0))) + " kali (" + str(int(_last_run_stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(score_now)
+	if int(_last_run_stats.get("board_breaks", 0)) > 0:
+		stats_text += "\nPapan pecah " + str(int(_last_run_stats.get("board_breaks", 0))) + " kali"
+	if bool(_last_run_stats.get("caught", false)):
+		stats_text += "\nTertangkap satpam depo!"
+	if bool(_last_run_stats.get("tour_mode", false)):
+		stats_text += "\nTur Nusantara: Yogyakarta"
+	gameover_stats_label.text = stats_text
 	var best_text: String = ("Rekor baru " if _gameover_new_record else "Rekor ") + str(int(SaveData.data.get("best_score", 0)))
 	gameover_best_label.text = best_text + "  •  Dompet " + GameConfig.format_rupiah(SaveData.get_wallet())
 
