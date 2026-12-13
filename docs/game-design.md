@@ -22,7 +22,7 @@ The game ships as a sideloaded Android APK built with Godot. Windows builds are 
 
 The view is fake 3D from behind and slightly above the courier. Far objects are small near the vanishing point and grow as they approach. The player stays at a fixed screen position near the bottom. The road, lanes, houses, and roadside props move toward the player by distance in meters.
 
-The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain. Shield and board saves trigger a brief stumble wobble, near misses add a small camera kick, speed lines appear at high speed or high streak, pickup pitch rises with streak, and music pitch rises in discrete steps with speed and streak. A caught courier is drawn with the guard and dog close beside them. House roofs, overhead banners, truck cabs, and full barriers blend toward the current area accent, and landmarks gain warm window and deck lights at night.
+The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain. Shield and board saves trigger a brief stumble wobble, near misses add a small camera kick, speed lines appear at high speed or high streak, pickup pitch rises with streak, and music pitch rises in discrete steps with speed and streak. A caught courier is drawn with the guard and dog close beside them. House roofs, overhead banners, truck cabs, full barriers, lamp posts, shop roofs, and gantry beams blend toward the current area accent, and landmarks gain warm window and deck lights at night. Spawned patterns carry a row id so spacing checks measure row fronts when a fast truck shares a row with slower obstacles.
 
 ## Controls
 
@@ -98,10 +98,11 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Yogyakarta:** Tugu monument silhouette, gudeg as the special package. This is also the locked map for the weekly Nusantara Tour.
 - **Bandung:** Gedung Sate silhouette, batagor as the special package.
 - **Semarang:** Lawang Sewu silhouette with arched halls and twin towers, lumpia as the special package.
+- **Palembang:** Ampera bridge silhouette with twin towers, cables, deck, and trusses, pempek as the special package.
 
 The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
-Five more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
+Four more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
 
 ## Time and weather
 
@@ -139,7 +140,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.16.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, and night landmark lights.
+8. Post-launch systems shipped through v2.17.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, and tinted roadside props.
 
 ## Zero cost release notes
 

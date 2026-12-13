@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.17.0
+
+Serantau v2.17.0 menambahkan Palembang, memberi tint properti pinggir jalan menurut daerah, dan memperbaiki pemeriksaan jarak baris pola untuk truk cepat.
+
+## Fitur baru
+
+- **Daerah Palembang.** Daerah ketujuh dengan siluet Jembatan Ampera berupa dua menara, kabel, dan rangka, dan pempek sebagai paket spesial.
+
+## Peningkatan
+
+- **Properti pinggir jalan bertint.** Tiang lampu, atap toko, dan balok serta chevron gapura kini berpadu menuju aksen daerah saat ini.
+- **Jam Gadang menyala malam hari.** Jam menara Bukittinggi bersinar pada malam hari seperti landmark lainnya.
+
+## Perbaikan bug
+
+- **Jarak baris pola.** Pola yang muncul kini membawa row id, sehingga invariant jarak mengukur front baris dengan benar saat truk cepat berada dalam satu baris dengan rintangan yang lebih lambat.
+
 ## v2.16.0
 
 Serantau v2.16.0 menggabungkan banner milestone dan gerbang, memberi tint area pada rintangan, dan menyalakan landmark pada malam hari.
