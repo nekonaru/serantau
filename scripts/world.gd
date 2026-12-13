@@ -46,6 +46,8 @@ var _queued_banner_priority: int = 0
 var _pattern_spawn_count: int = 0
 var _pending_pattern: Array = []
 var _last_spawn_extra: float = 0.0
+var _accent_cache_index: int = -1
+var _accent_cache: Color = Color.WHITE
 var _near_miss_cooldown: float = 0.0
 var _weather_fade: float = 0.0
 var _storm_fade: float = 0.0
@@ -1517,10 +1519,16 @@ func _try_deliver(dir: int) -> bool:
 	return true
 
 
+func _map_accent() -> Color:
+	if _accent_cache_index != current_map_index:
+		var map: Dictionary = GameConfig.map_data(current_map_index)
+		_accent_cache = map.get("accent", GameConfig.COL_RED) as Color
+		_accent_cache_index = current_map_index
+	return _shade(_accent_cache)
+
+
 func _area_tint(base: Color, amount: float) -> Color:
-	var map: Dictionary = GameConfig.map_data(current_map_index)
-	var accent: Color = map.get("accent", GameConfig.COL_RED) as Color
-	return _shade(base).lerp(_shade(accent), clampf(amount, 0.0, 1.0))
+	return _shade(base).lerp(_map_accent(), clampf(amount, 0.0, 1.0))
 
 
 func _update_map_time_weather(delta: float) -> void:
@@ -2218,6 +2226,35 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			for fort_light_i: int in 8:
 				draw_circle(Vector2(size.x * (0.16 + float(fort_light_i) * 0.095), fort_wall_y + size.x * 0.028), maxf(2.0, size.x * 0.004), makassar_light)
 			draw_circle(Vector2(size.x * 0.5, horizon - size.x * 0.052), maxf(2.5, size.x * 0.005), makassar_light)
+	elif map_id == "bali":
+		var gate_base_y: float = horizon
+		draw_rect(Rect2(size.x * 0.28, gate_base_y - size.x * 0.018, size.x * 0.44, size.x * 0.018), silhouette.darkened(0.12))
+		for gate_side: float in [-1.0, 1.0]:
+			var gate_center_x: float = size.x * 0.5 + gate_side * size.x * 0.115
+			for tier_i: int in 4:
+				var tier_frac: float = float(tier_i) / 4.0
+				var tier_w: float = lerpf(size.x * 0.190, size.x * 0.085, tier_frac)
+				var tier_y: float = gate_base_y - size.x * (0.015 + tier_frac * 0.165)
+				var tier_h: float = size.x * 0.048
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(gate_center_x - tier_w * 0.5, tier_y),
+					Vector2(gate_center_x + tier_w * 0.5, tier_y),
+					Vector2(gate_center_x + tier_w * 0.38, tier_y - tier_h),
+					Vector2(gate_center_x - tier_w * 0.38, tier_y - tier_h),
+				]), silhouette.lightened(float(tier_i) * 0.03))
+			var gate_top_y: float = gate_base_y - size.x * 0.228
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(gate_center_x - size.x * 0.052, gate_top_y + size.x * 0.035),
+				Vector2(gate_center_x, gate_top_y - size.x * 0.030),
+				Vector2(gate_center_x + size.x * 0.052, gate_top_y + size.x * 0.035),
+			]), silhouette.darkened(0.18))
+		var bali_night: float = _night_factor()
+		if bali_night > 0.05:
+			var bali_light: Color = Color(1.0, 0.84, 0.42, bali_night * 0.9)
+			for gate_light_side: float in [-1.0, 1.0]:
+				var light_x: float = size.x * 0.5 + gate_light_side * size.x * 0.061
+				for light_step: int in 3:
+					draw_circle(Vector2(light_x, gate_base_y - size.x * (0.055 + float(light_step) * 0.055)), maxf(2.5, size.x * 0.005), bali_light)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
@@ -2755,8 +2792,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 	var base: Vector2 = Vector2(_lane_offset_x(z, float(lane) * 0.64, size), _ground_y(z, size))
 	var s: float = _width_scale(size) * _scale_for_z(z)
 	var obstacle_type: int = int(obstacle.get("type", ObstacleType.LOW))
-	var map: Dictionary = GameConfig.map_data(current_map_index)
-	var accent: Color = _shade(map.get("accent", GameConfig.COL_RED) as Color)
+	var accent: Color = _map_accent()
 	if obstacle_type == ObstacleType.LOW:
 		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(66.0 * s, 10.0 * s), Color(0.0, 0.0, 0.0, 0.18))
 		_draw_box(base, 100.0 * s, 54.0 * s, accent)

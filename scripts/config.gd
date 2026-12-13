@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.18.0"
+const GAME_VERSION := "2.19.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -160,6 +160,18 @@ const MAPS: Array = [
 		"road": Color(0.330, 0.340, 0.350, 1.0),
 		"accent": Color(0.150, 0.550, 0.550, 1.0),
 		"special_color": Color(0.750, 0.580, 0.350, 1.0),
+	},
+	{
+		"id": "bali",
+		"name": "Bali",
+		"tagline": "Gerbang pura dan frangipani",
+		"special_name": "Sate Lilit",
+		"sky_top": Color(0.460, 0.700, 0.880, 1.0),
+		"sky_bottom": Color(0.940, 0.900, 0.760, 1.0),
+		"ground": Color(0.380, 0.650, 0.420, 1.0),
+		"road": Color(0.320, 0.330, 0.350, 1.0),
+		"accent": Color(0.700, 0.220, 0.280, 1.0),
+		"special_color": Color(0.750, 0.450, 0.220, 1.0),
 	},
 ]
 
