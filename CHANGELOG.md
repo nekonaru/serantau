@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.15.0
+
+Serantau v2.15.0 adds Semarang, 1000 meter milestones, and a visible daily streak.
+
+## New features
+
+- **Semarang area.** A sixth area with a Lawang Sewu silhouette of arched halls and twin towers, and lumpia as the special package.
+
+## Improvements
+
+- **Distance milestones.** A banner and chime mark every 1000 meters.
+- **Daily streak label.** The missions screen now shows your current daily reward day.
+
 ## v2.14.0
 
 Serantau v2.14.0 adds continuous rain ambience and a wrapping HUD status row.

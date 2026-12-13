@@ -40,6 +40,7 @@ Swipes use the dominant axis. One swipe performs one action. Jump input is buffe
 
 - Start speed is 8 meters per second.
 - Speed rises by 0.5 every 200 meters, up to 18 meters per second.
+- A banner and chime mark every 1000 meters.
 - One crash ends the run unless a shield, the Courier board, or an invincibility effect is active, or the courier spends one key to revive once per run.
 - Every run opens with a 120 meter chase by a depot guard and dog. A crash during the chase is a catch unless a shield or board saves the run. Escaping the chase distance ends the pursuit.
 - Every obstacle pattern must leave at least one valid solution.
@@ -96,10 +97,11 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Surabaya:** Suramadu bridge silhouette, rawon as the special package.
 - **Yogyakarta:** Tugu monument silhouette, gudeg as the special package. This is also the locked map for the weekly Nusantara Tour.
 - **Bandung:** Gedung Sate silhouette, batagor as the special package.
+- **Semarang:** Lawang Sewu silhouette with arched halls and twin towers, lumpia as the special package.
 
 The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
-Six more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
+Five more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
 
 ## Time and weather
 
@@ -137,7 +139,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.14.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, and rain ambience.
+8. Post-launch systems shipped through v2.15.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, and distance milestones.
 
 ## Zero cost release notes
 

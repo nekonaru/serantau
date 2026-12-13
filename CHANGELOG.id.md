@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.15.0
+
+Serantau v2.15.0 menambahkan Semarang, penanda 1000 meter, dan streak harian yang terlihat.
+
+## Fitur baru
+
+- **Daerah Semarang.** Daerah keenam dengan siluet Lawang Sewu berupa balai melengkung dan dua menara, dan lumpia sebagai paket spesial.
+
+## Peningkatan
+
+- **Penanda jarak.** Banner dan bunyi menandai setiap 1000 meter.
+- **Label streak harian.** Layar misi kini menampilkan hari hadiah harianmu saat ini.
+
 ## v2.14.0
 
 Serantau v2.14.0 menambahkan ambience hujan berkelanjutan dan baris status HUD yang membungkus.
