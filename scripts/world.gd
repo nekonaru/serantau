@@ -374,7 +374,7 @@ func advance_simulation(delta: float) -> void:
 		if stride != _stride_index:
 			_stride_index = stride
 			if grounded and not is_sliding:
-				var dust_pos: Vector2 = _player_screen_pos() + Vector2(rng.randf_range(-16.0, 16.0) * _width_scale(_view_size()), 6.0)
+				var dust_pos: Vector2 = _player_screen_pos() + Vector2(rng.randf_range(-16.0, 16.0) * _width_scale(_view_size()), 6.0 - _surface_px())
 				_spawn_burst(dust_pos, Color(0.92, 0.88, 0.75, 1.0), 2, 45.0, 0.30, 3.0, 120.0)
 				feedback.emit("step")
 		if current_weather_index >= 1:
@@ -594,7 +594,7 @@ func _update_jump(delta: float) -> void:
 		vertical_velocity = 0.0
 		surface_height = surf
 		_squash = 1.0
-		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0), Color(0.92, 0.88, 0.75, 1.0), 6, 75.0, 0.35, 4.0, 180.0)
+		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0 - _surface_px()), Color(0.92, 0.88, 0.75, 1.0), 6, 75.0, 0.35, 4.0, 180.0)
 		feedback.emit("land")
 		if slide_after_land:
 			slide_after_land = false
@@ -1153,7 +1153,7 @@ func _start_lane_change(target: int) -> void:
 	if current_weather_index == 1:
 		lane_duration *= 1.15
 	if grounded and state == State.RUNNING:
-		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0), Color(0.92, 0.88, 0.75, 1.0), 3, 55.0, 0.28, 3.0, 120.0)
+		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0 - _surface_px()), Color(0.92, 0.88, 0.75, 1.0), 3, 55.0, 0.28, 3.0, 120.0)
 
 
 func try_jump() -> void:
@@ -1489,6 +1489,10 @@ func _effective_view() -> float:
 
 func _width_scale(size: Vector2) -> float:
 	return size.x / 720.0
+
+
+func _surface_px() -> float:
+	return surface_height * 68.0 * _width_scale(_view_size())
 
 
 func _jump_px() -> float:
@@ -2352,7 +2356,7 @@ func _draw_player(size: Vector2) -> void:
 	feet.y -= _jump_px()
 	var total_height_now: float = jump_height + surface_height + fly_height
 	var shadow_alpha: float = clampf(0.28 - total_height_now * 0.08, 0.08, 0.28)
-	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s), Vector2(62.0 * s * maxf(1.0 - total_height_now * 0.12, 0.35), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
+	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s - _surface_px()), Vector2(62.0 * s * maxf(1.0 - total_height_now * 0.12, 0.35), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
 	var lamp_night_now: float = _night_factor()
 	if lamp_night_now > 0.02:
 		var lamp_points := PackedVector2Array([
