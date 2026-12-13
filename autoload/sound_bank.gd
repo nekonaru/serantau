@@ -60,6 +60,7 @@ func build_streams() -> void:
 	streams["step_jakarta"] = _noise_stream(0.07, 0.13, 850.0)
 	streams["step_surabaya"] = _noise_stream(0.07, 0.11, 620.0)
 	streams["step_yogyakarta"] = _noise_stream(0.07, 0.12, 500.0)
+	streams["step_bandung"] = _noise_stream(0.07, 0.12, 720.0)
 	streams["land"] = _noise_stream(0.09, 0.16, 300.0)
 	streams["weather"] = _noise_stream(0.45, 0.20, 600.0)
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)

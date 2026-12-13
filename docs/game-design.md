@@ -54,7 +54,7 @@ There are six logical obstacle types:
 - **High:** slide under it.
 - **Full:** change lane.
 - **Container:** roll up its front ramp or jump onto its roof, run along the top, and drop off the far end. Entering its side at ground level crashes.
-- **Truck:** an oncoming container truck. Change lane, jump over it at drone height, or pass through it while invincible.
+- **Truck:** an oncoming container truck. Change lane, jump over it at drone height, or pass through it while invincible. It honks once when it reaches 40 meters.
 - **Freight:** two coupled container cars in one lane with a 3 meter gap between roofs.
 
 Patterns are picked from checked templates. The gap between patterns scales with current speed so the player always has reaction time. Random single obstacles are never spawned without a pattern check. Truck patterns wait until the closing gap to the previous row is safe, and pattern scheduling accounts for freight length.
@@ -137,7 +137,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.12.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, and deterministic tour seeding.
+8. Post-launch systems shipped through v2.13.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, and collection silhouettes.
 
 ## Zero cost release notes
 

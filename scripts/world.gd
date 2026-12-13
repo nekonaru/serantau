@@ -742,6 +742,9 @@ func _move_objects(move_speed: float, delta: float) -> void:
 		if new_z < -5.0:
 			obstacles.remove_at(i)
 			continue
+		if state == State.RUNNING and int(obstacle.get("type", -1)) == ObstacleType.TRUCK and not bool(obstacle.get("horned", false)) and new_z <= 40.0 and new_z > 0.0:
+			obstacle["horned"] = true
+			feedback.emit("horn")
 		if old_z > 0.0 and new_z <= 0.0 and not bool(obstacle.get("passed", false)):
 			obstacle["passed"] = true
 			_handle_obstacle_crossing(obstacle)
@@ -964,8 +967,6 @@ func _spawn_obstacle_pattern() -> bool:
 			"len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0,
 			"seed": rng.randf(),
 		})
-		if obstacle_type == ObstacleType.TRUCK:
-			feedback.emit("horn")
 	return true
 
 
