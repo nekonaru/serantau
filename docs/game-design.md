@@ -94,10 +94,11 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Bukittinggi:** Jam Gadang silhouette, green hills, keripik sanjai as the special package.
 - **Jakarta:** Monas and city skyline, kerak telor as the special package.
 - **Surabaya:** Suramadu bridge silhouette, rawon as the special package.
+- **Yogyakarta:** Tugu monument silhouette, gudeg as the special package. This is also the locked map for the weekly Nusantara Tour.
 
 The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
-Eight more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch.
+Seven more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally.
 
 ## Time and weather
 
@@ -115,7 +116,7 @@ Lightning flashes can be reduced in settings.
 
 Screens are the main menu, how to play, shop, collection, missions, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, streak multiplier, delivery guidance, and the pause button.
 
-Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7.
+Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, weekly tour best score and week marker, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7.
 
 The shop sells cosmetics and permanent upgrades, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, board skin, and courier. Couriers differ only in appearance. Upgrades raise Magnet, Drone Kurir, Sepatu Lari, and Ojek Tumpangan durations, and reduce the board recharge count.
 

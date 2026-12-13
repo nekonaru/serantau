@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.8.0
+
+Serantau v2.8.0 adds Yogyakarta and a weekly offline Nusantara Tour challenge.
+
+## New features
+
+- **Yogyakarta area.** A fourth area with a Tugu monument silhouette, warm afternoon colors, and gudeg as the special package.
+- **Nusantara Tour.** A weekly seeded Yogyakarta run from the missions screen. The map stays locked for the tour and your best score is kept per week on this device.
+
 ## v2.7.0
 
 Serantau v2.7.0 adds collectible couriers, permanent power-up upgrades, and a mission score multiplier.

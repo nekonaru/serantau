@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.8.0
+
+Serantau v2.8.0 menambahkan Yogyakarta dan tantangan Tur Nusantara mingguan secara offline.
+
+## Fitur baru
+
+- **Daerah Yogyakarta.** Daerah keempat dengan siluet monumen Tugu, warna sore yang hangat, dan gudeg sebagai paket spesial.
+- **Tur Nusantara.** Lari Yogyakarta mingguan dengan seed dari layar misi. Peta terkunci selama tur dan skor terbaikmu disimpan per minggu di perangkat ini.
+
 ## v2.7.0
 
 Serantau v2.7.0 menambahkan kurir yang dapat dikoleksi, peningkatan power-up permanen, dan pengganda skor dari misi.
