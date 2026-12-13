@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.3.1
+
+Serantau v2.3.1 rewards clean container landings and close passes beside containers with streak.
+
+## Improvements
+
+- **Roof landing bonus.** Landing on a container roof from a jump builds streak, rewarding the jump-on move itself.
+- **Container near miss.** Passing beside a container now counts as a near miss for streak and whoosh, like other obstacles.
+
 ## v2.3.0
 
 Serantau v2.3.0 adds drifting cloud shadows and daytime birds to the world.
