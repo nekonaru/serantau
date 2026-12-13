@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.7.0"
+const GAME_VERSION := "2.8.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -59,6 +59,7 @@ const BOARD_RECHARGE_PACKAGES := 25
 const BOARD_INVINCIBLE_DURATION := 2.0
 const TRUCK_SPEED_MPS := 5.0
 const FREIGHT_GAP_METERS := 3.0
+const TOUR_MAP_INDEX := 3
 
 const WEATHER_NAMES: Array[String] = ["Cerah", "Hujan", "Badai"]
 const TIME_NAMES: Array[String] = ["Pagi", "Siang", "Sore", "Malam"]
@@ -99,6 +100,18 @@ const MAPS: Array = [
 		"road": Color(0.320, 0.330, 0.360, 1.0),
 		"accent": Color(0.900, 0.450, 0.200, 1.0),
 		"special_color": Color(0.160, 0.300, 0.280, 1.0),
+	},
+	{
+		"id": "yogyakarta",
+		"name": "Yogyakarta",
+		"tagline": "Tugu dan cahaya sore",
+		"special_name": "Gudeg",
+		"sky_top": Color(0.520, 0.700, 0.920, 1.0),
+		"sky_bottom": Color(0.960, 0.880, 0.720, 1.0),
+		"ground": Color(0.480, 0.680, 0.450, 1.0),
+		"road": Color(0.340, 0.330, 0.350, 1.0),
+		"accent": Color(0.850, 0.550, 0.200, 1.0),
+		"special_color": Color(0.650, 0.380, 0.160, 1.0),
 	},
 ]
 
