@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.3.1
+
+Serantau v2.3.1 menghargai pendaratan bersih di kontainer dan lewat mepet di sisi kontainer dengan streak.
+
+## Peningkatan
+
+- **Bonus pendaratan atap.** Mendarat di atap kontainer dari lompatan membangun streak, menghargai gerakan naik ke atap itu sendiri.
+- **Near miss kontainer.** Melewati sisi kontainer kini dihitung sebagai near miss untuk streak dan whoosh, seperti rintangan lainnya.
+
 ## v2.3.0
 
 Serantau v2.3.0 menambahkan bayangan awan melayang dan burung siang hari ke dunia.
