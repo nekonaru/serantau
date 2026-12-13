@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.2.0
+
+Serantau v2.2.0 mendandani jalanan dengan dinding grafiti dan gapura overhead, livery kontainer, tekstur jalan, dan syal kurir yang berkibar.
+
+## Fitur baru
+
+- **Dinding grafiti.** Panel pinggir jalan ber-seed dengan grafiti blob-dan-arc dalam empat skema warna, ter-shading oleh waktu dan cuaca seperti properti lainnya.
+- **Gapura overhead.** Jembatan tanda yang membentang melintasi jalan dengan papan chevron, dilewati dari bawah saat berlari.
+
+## Peningkatan
+
+- **Aspal bertekstur.** Speckle terang dan gelap deterministik bergerak bersama permukaan jalan, memecah aspal yang datar.
+- **Livery kontainer.** Kontainer kini bernuansa per seed spawn, sehingga tidak ada dua yang persis sama.
+- **Syal berkibar.** Kurir mendapat pita syal emas yang mengalir di belakang leher dan bergelombang mengikuti lari (diam saat kurangi gerakan).
+- **Garis kecepatan lebih tegas.** Garis tepi pada kecepatan tinggi kini lebih panjang dan sedikit lebih terang.
+
 ## v2.1.2
 
 Serantau v2.1.2 memperbaiki paket atap yang tersembunyi di bawah wajah atas kontainer.
