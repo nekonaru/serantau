@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.7.0
+
+Serantau v2.7.0 menambahkan kurir yang dapat dikoleksi, peningkatan power-up permanen, dan pengganda skor dari misi.
+
+## Fitur baru
+
+- **Daftar kurir.** Buka Rio, Nadia, Bima, dan Sari dengan rambut, penutup kepala, kulit, dan warna aksen berbeda. Semua kurir bermain sama.
+- **Peningkatan permanen.** Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, dan pengisian papan dapat naik sampai level 5 dengan rupiah hasil lari.
+- **Pengganda skor kurir.** Misi yang selesai menaikkan pengganda skor permanen 0,1 per misi, sampai x5.
+- **Hadiah harian kaya.** Hari ke 3 pada siklus harian juga membayar Rp5.000 dan hari ke 7 juga membayar Rp25.000 selain kunci.
+
 ## v2.6.0
 
 Serantau v2.6.0 menambahkan truk yang bergerak menyongsong, gerbong barang yang berpasangan, dan pola paket berbentuk.
