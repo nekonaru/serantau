@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.6.0"
+const GAME_VERSION := "2.7.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -102,6 +102,14 @@ const MAPS: Array = [
 	},
 ]
 
+const UPGRADES: Array = [
+	{"id": "magnet", "name": "Magnet Paket", "desc": "Durasi magnet naik 1 detik per level.", "base_cost": 20000, "color_a": Color(0.850, 0.270, 0.220, 1.0)},
+	{"id": "drone", "name": "Drone Kurir", "desc": "Durasi terbang naik 0,5 detik per level.", "base_cost": 30000, "color_a": Color(0.250, 0.550, 0.850, 1.0)},
+	{"id": "sneakers", "name": "Sepatu Lari", "desc": "Durasi sepatu naik 1 detik per level.", "base_cost": 20000, "color_a": Color(0.950, 0.650, 0.250, 1.0)},
+	{"id": "ojek", "name": "Ojek Tumpangan", "desc": "Durasi kebal naik 0,75 detik per level.", "base_cost": 35000, "color_a": Color(0.250, 0.650, 0.380, 1.0)},
+	{"id": "board", "name": "Papan Kurir", "desc": "Paket untuk mengisi papan berkurang 3 per level.", "base_cost": 40000, "color_a": Color(0.071, 0.200, 0.231, 1.0)},
+]
+
 const SHOP_ITEMS: Array = [
 	{"id": "uniform_default", "category": "uniform", "name": "Seragam Kurir", "price": 0, "color_a": Color(0.071, 0.200, 0.231, 1.0), "color_b": Color(0.722, 0.537, 0.231, 1.0), "desc": "Seragam utama Serantau."},
 	{"id": "uniform_gold", "category": "uniform", "name": "Seragam Emas Tanah", "price": 25000, "color_a": Color(0.722, 0.537, 0.231, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Warna emas hangat untuk hari yang cerah."},
@@ -117,6 +125,10 @@ const SHOP_ITEMS: Array = [
 	{"id": "board_teal", "category": "board", "name": "Papan Kurir Teal", "price": 30000, "color_a": Color(0.071, 0.450, 0.500, 1.0), "color_b": Color(0.55, 0.95, 0.90, 1.0), "desc": "Kulit papan teal dengan garis terang."},
 	{"id": "board_red", "category": "board", "name": "Papan Kurir Merah", "price": 60000, "color_a": Color(0.780, 0.220, 0.180, 1.0), "color_b": Color(1.0, 0.80, 0.45, 1.0), "desc": "Kulit papan merah yang mencolok."},
 	{"id": "board_gold", "category": "board", "name": "Papan Kurir Emas", "price": 120000, "color_a": Color(0.850, 0.600, 0.180, 1.0), "color_b": Color(1.0, 0.95, 0.70, 1.0), "desc": "Kulit papan emas untuk kurir tercepat."},
+	{"id": "courier_default", "category": "courier", "name": "Rio Kurir", "price": 0, "color_a": Color(0.071, 0.200, 0.231, 1.0), "color_b": Color(0.722, 0.537, 0.231, 1.0), "style": "cap", "skin": Color(0.91, 0.71, 0.55, 1.0), "desc": "Kurir pertama Serantau."},
+	{"id": "courier_nadia", "category": "courier", "name": "Nadia", "price": 60000, "color_a": Color(0.850, 0.420, 0.300, 1.0), "color_b": Color(1.0, 0.850, 0.450, 1.0), "style": "bun", "skin": Color(0.94, 0.76, 0.60, 1.0), "desc": "Kurir sanggul yang lincah."},
+	{"id": "courier_bima", "category": "courier", "name": "Bima", "price": 90000, "color_a": Color(0.200, 0.450, 0.850, 1.0), "color_b": Color(0.950, 0.950, 0.900, 1.0), "style": "ponytail", "skin": Color(0.82, 0.62, 0.46, 1.0), "desc": "Kurir ekor kuda yang cepat."},
+	{"id": "courier_sari", "category": "courier", "name": "Sari", "price": 120000, "color_a": Color(0.450, 0.300, 0.650, 1.0), "color_b": Color(0.950, 0.750, 0.250, 1.0), "style": "hijab", "skin": Color(0.96, 0.80, 0.66, 1.0), "desc": "Kurir berhijab yang tangguh."},
 ]
 
 const MISSIONS: Array = [
@@ -131,6 +143,14 @@ const MISSIONS: Array = [
 	{"id": "streak_10", "metric": "best_streak", "target": 10, "reward": 15000, "keys": 1, "text": "Capai streak 10"},
 	{"id": "drone_1", "metric": "drone_uses", "target": 1, "reward": 10000, "keys": 1, "text": "Terbang dengan Drone sekali"},
 ]
+
+
+static func upgrade_def(upgrade_id: String) -> Dictionary:
+	for entry_v: Variant in UPGRADES:
+		var entry: Dictionary = entry_v as Dictionary
+		if String(entry.get("id", "")) == upgrade_id:
+			return entry.duplicate(true)
+	return {}
 
 
 static func mission_def(mission_id: String) -> Dictionary:

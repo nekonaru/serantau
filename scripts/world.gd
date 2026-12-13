@@ -129,6 +129,11 @@ var cap_color: Color = GameConfig.COL_GOLD
 var uniform_accent: Color = GameConfig.COL_GOLD
 var bag_accent: Color = GameConfig.COL_CREAM
 var cap_accent: Color = GameConfig.COL_TEAL_DARK
+var courier_style: String = "cap"
+var courier_skin: Color = Color(0.91, 0.71, 0.55, 1.0)
+var courier_accent: Color = GameConfig.COL_GOLD
+var upgrade_levels: Dictionary = {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1}
+var permanent_score_multiplier: float = 1.0
 
 var touch_active: bool = false
 var touch_start: Vector2 = Vector2.ZERO
@@ -152,14 +157,37 @@ func _ready() -> void:
 	set_idle_mode()
 
 
-func set_cosmetics(uniform: Color, bag: Color, cap: Color, uniform_accent_color: Color = Color(0.722, 0.537, 0.231, 1.0), bag_accent_color: Color = Color(0.976, 0.953, 0.902, 1.0), cap_accent_color: Color = Color(0.071, 0.200, 0.231, 1.0)) -> void:
+func set_cosmetics(uniform: Color, bag: Color, cap: Color, uniform_accent_color: Color = Color(0.722, 0.537, 0.231, 1.0), bag_accent_color: Color = Color(0.976, 0.953, 0.902, 1.0), cap_accent_color: Color = Color(0.071, 0.200, 0.231, 1.0), style: String = "cap", skin: Color = Color(0.91, 0.71, 0.55, 1.0), accent: Color = Color(0.722, 0.537, 0.231, 1.0)) -> void:
 	uniform_color = uniform
 	bag_color = bag
 	cap_color = cap
 	uniform_accent = uniform_accent_color
 	bag_accent = bag_accent_color
 	cap_accent = cap_accent_color
+	courier_style = style
+	courier_skin = skin
+	courier_accent = accent
 	queue_redraw()
+
+
+func set_upgrade_levels(levels: Dictionary) -> void:
+	for upgrade_v: Variant in GameConfig.UPGRADES:
+		var upgrade_id: String = String((upgrade_v as Dictionary).get("id", ""))
+		if upgrade_id != "":
+			upgrade_levels[upgrade_id] = clampi(int(levels.get(upgrade_id, 1)), 1, 5)
+	queue_redraw()
+
+
+func _upgrade_level(upgrade_id: String) -> int:
+	return clampi(int(upgrade_levels.get(upgrade_id, 1)), 1, 5)
+
+
+func board_needed() -> int:
+	return maxi(10, GameConfig.BOARD_RECHARGE_PACKAGES - (_upgrade_level("board") - 1) * 3)
+
+
+func set_permanent_score_multiplier(value: float) -> void:
+	permanent_score_multiplier = maxf(value, 1.0)
 
 
 func set_board_cosmetic(board: Color, accent: Color) -> void:
@@ -316,7 +344,7 @@ func resume_game() -> void:
 
 
 func get_score() -> int:
-	return int(floor(distance_m)) + money_run / 100
+	return int(floor(float(int(floor(distance_m)) + money_run / 100) * permanent_score_multiplier))
 
 
 func get_hud_state() -> Dictionary:
@@ -347,7 +375,7 @@ func get_hud_state() -> Dictionary:
 		"caught": caught,
 		"board_ready": board_ready,
 		"board_charge": board_charge,
-		"board_needed": GameConfig.BOARD_RECHARGE_PACKAGES,
+		"board_needed": board_needed(),
 		"house_side": side,
 		"house_zone": zone,
 		"hint": hint_text,
@@ -1263,7 +1291,7 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 		_show_banner("Oleh-oleh: " + String(map.get("special_name", "")), 2.0)
 	if not special and not board_ready:
 		board_charge += 1
-		if board_charge >= GameConfig.BOARD_RECHARGE_PACKAGES:
+		if board_charge >= board_needed():
 			board_ready = true
 			board_charge = 0
 			_show_banner("Papan Kurir siap lagi!", 1.6, 2)
@@ -1279,7 +1307,7 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 
 func _apply_powerup_effect(kind: int) -> void:
 	if kind == PowerKind.OJEK:
-		invincible_left = GameConfig.INVINCIBLE_DURATION
+		invincible_left = GameConfig.INVINCIBLE_DURATION + float(_upgrade_level("ojek") - 1) * 0.75
 	elif kind == PowerKind.SHIELD:
 		if shield_active:
 			money_run += 1000
@@ -1287,13 +1315,13 @@ func _apply_powerup_effect(kind: int) -> void:
 		else:
 			shield_active = true
 	elif kind == PowerKind.MAGNET:
-		magnet_left = GameConfig.MAGNET_DURATION
+		magnet_left = GameConfig.MAGNET_DURATION + float(_upgrade_level("magnet") - 1) * 1.0
 	elif kind == PowerKind.DRONE:
-		fly_left = GameConfig.DRONE_DURATION
+		fly_left = GameConfig.DRONE_DURATION + float(_upgrade_level("drone") - 1) * 0.5
 		_drone_spawn_left = 0.0
 		run_drone_uses += 1
 	elif kind == PowerKind.SNEAKERS:
-		sneakers_left = GameConfig.SNEAKERS_DURATION
+		sneakers_left = GameConfig.SNEAKERS_DURATION + float(_upgrade_level("sneakers") - 1) * 1.0
 
 
 func _collect_powerup(kind: int) -> void:
@@ -2704,7 +2732,7 @@ func _draw_player(size: Vector2) -> void:
 	if state == State.CRASHED:
 		_draw_fallen_player(feet, s)
 		return
-	var skin: Color = _shade(Color(0.91, 0.71, 0.55, 1.0))
+	var skin: Color = _shade(courier_skin)
 	var uniform: Color = _shade(uniform_color)
 	var pants: Color = _shade(GameConfig.COL_TEAL_DARK)
 	var speed_factor: float = clampf(current_move_speed / GameConfig.MAX_SPEED, 0.0, 1.0)
@@ -2821,7 +2849,7 @@ func _draw_player(size: Vector2) -> void:
 		look_x = clampf((float(int(look_house.get("side", 0))) * 0.64 - player_lane_pos * 0.64) * 14.0, -9.0, 9.0) * s
 	var head_center: Vector2 = _apply_squash(Vector2(shoulder_center.x + tilt_px * 0.3 + look_x, shoulder_center.y - 28.0 * s + head_bob), feet, squash_scale_x, squash_scale_y)
 	draw_circle(head_center, 25.0 * s, skin)
-	_draw_cap(head_center + Vector2(0.0, -10.0 * s), s)
+	_draw_headwear(head_center, s)
 	if fly_height > 0.1:
 		var drone_bob: float = 0.0 if reduce_motion else sin(run_clock * 11.0) * 2.0 * s
 		var drone_pos: Vector2 = feet + Vector2(0.0, -248.0 * s + drone_bob)
@@ -2842,7 +2870,7 @@ func _draw_player(size: Vector2) -> void:
 
 
 func _draw_fallen_player(feet: Vector2, s: float) -> void:
-	var skin: Color = _shade(Color(0.91, 0.71, 0.55, 1.0))
+	var skin: Color = _shade(courier_skin)
 	var uniform: Color = _shade(uniform_color)
 	draw_line(feet + Vector2(-70.0 * s, -12.0 * s), feet + Vector2(-6.0 * s, -26.0 * s), _shade(GameConfig.COL_TEAL_DARK), 15.0 * s)
 	draw_line(feet + Vector2(-52.0 * s, -6.0 * s), feet + Vector2(8.0 * s, -18.0 * s), _shade(GameConfig.COL_TEAL_DARK), 15.0 * s)
@@ -2852,7 +2880,7 @@ func _draw_fallen_player(feet: Vector2, s: float) -> void:
 	draw_rect(Rect2(fallen_bag.position, Vector2(fallen_bag.size.x, 10.0 * s)), _shade(bag_color).darkened(0.18))
 	_draw_carried_packages(Vector2(feet.x + 27.0 * s, feet.y - 54.0 * s), s)
 	draw_circle(feet + Vector2(72.0 * s, -34.0 * s), 24.0 * s, skin)
-	_draw_cap(feet + Vector2(72.0 * s, -46.0 * s), s)
+	_draw_headwear(feet + Vector2(72.0 * s, -34.0 * s), s)
 	for i: int in 3:
 		var star_pos: Vector2 = feet + Vector2(52.0 * s + float(i) * 24.0 * s, -78.0 * s - float(i % 2) * 10.0 * s)
 		_draw_diamond(star_pos, 7.0 * s, GameConfig.COL_GOLD_LIGHT)
@@ -2868,6 +2896,29 @@ func _draw_leg(hip: Vector2, knee: Vector2, foot: Vector2, s: float, pants: Colo
 		foot + Vector2(12.0 * s, -12.0 * s),
 		foot + Vector2(-8.0 * s, -12.0 * s),
 	]), shoe_color)
+
+
+func _draw_headwear(center: Vector2, s: float) -> void:
+	var hair: Color = _shade(Color(0.16, 0.10, 0.08, 1.0))
+	if courier_style == "hijab":
+		var cloth: Color = _shade(courier_accent)
+		draw_colored_polygon(PackedVector2Array([
+			center + Vector2(-29.0 * s, 12.0 * s),
+			center + Vector2(29.0 * s, 12.0 * s),
+			center + Vector2(38.0 * s, 54.0 * s),
+			center + Vector2(-38.0 * s, 54.0 * s),
+		]), cloth)
+		draw_arc(center, 27.0 * s, PI * 0.92, PI * 2.08, 24, cloth, 13.0 * s)
+		draw_line(center + Vector2(-27.0 * s, 2.0 * s), center + Vector2(-34.0 * s, 48.0 * s), cloth.darkened(0.15), 9.0 * s)
+		draw_line(center + Vector2(27.0 * s, 2.0 * s), center + Vector2(34.0 * s, 48.0 * s), cloth.darkened(0.15), 9.0 * s)
+		return
+	_draw_cap(center + Vector2(0.0, -10.0 * s), s)
+	if courier_style == "bun":
+		draw_circle(center + Vector2(-19.0 * s, -24.0 * s), 11.0 * s, hair)
+		draw_circle(center + Vector2(-19.0 * s, -24.0 * s), 5.0 * s, _shade(courier_accent))
+	elif courier_style == "ponytail":
+		draw_line(center + Vector2(-16.0 * s, -20.0 * s), center + Vector2(-34.0 * s, 30.0 * s), hair, 11.0 * s)
+		draw_circle(center + Vector2(-17.0 * s, -19.0 * s), 6.0 * s, _shade(courier_accent))
 
 
 func _draw_cap(center: Vector2, s: float) -> void:

@@ -28,13 +28,16 @@ func default_data() -> Dictionary:
 		"drone_uses": 0,
 		"daily_last_date": "",
 		"daily_streak": 0,
+		"completed_missions": 0,
+		"upgrade_levels": {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1},
 		"missions_active": [],
-		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default", "board_default"],
+		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default", "board_default", "courier_default"],
 		"equipped": {
 			"uniform": "uniform_default",
 			"bag": "tas_default",
 			"cap": "cap_default",
 			"board": "board_default",
+			"courier": "courier_default",
 		},
 		"collection": {},
 		"settings": {
@@ -117,12 +120,22 @@ func _sanitize() -> void:
 	data["best_streak"] = maxi(int(data.get("best_streak", 0)), 0)
 	data["drone_uses"] = maxi(int(data.get("drone_uses", 0)), 0)
 	data["daily_streak"] = maxi(int(data.get("daily_streak", 0)), 0)
+	data["completed_missions"] = maxi(int(data.get("completed_missions", 0)), 0)
+	if not (data.get("upgrade_levels", null) is Dictionary):
+		data["upgrade_levels"] = {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1}
+	else:
+		var levels: Dictionary = data.get("upgrade_levels", {}) as Dictionary
+		for upgrade_v: Variant in GameConfig.UPGRADES:
+			var upgrade_id: String = String((upgrade_v as Dictionary).get("id", ""))
+			if upgrade_id != "":
+				levels[upgrade_id] = clampi(int(levels.get(upgrade_id, 1)), 1, 5)
+		data["upgrade_levels"] = levels
 	if not (data.get("daily_last_date", null) is String):
 		data["daily_last_date"] = ""
 	if not (data.get("owned_cosmetics", null) is Array):
-		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default", "board_default"]
+		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default", "board_default", "courier_default"]
 	if not (data.get("equipped", null) is Dictionary):
-		data["equipped"] = {"uniform": "uniform_default", "bag": "tas_default", "cap": "cap_default", "board": "board_default"}
+		data["equipped"] = {"uniform": "uniform_default", "bag": "tas_default", "cap": "cap_default", "board": "board_default", "courier": "courier_default"}
 	if not (data.get("collection", null) is Dictionary):
 		data["collection"] = {}
 	if not (data.get("settings", null) is Dictionary):
@@ -134,7 +147,7 @@ func _sanitize() -> void:
 
 func _restore_starters_and_validate_nested() -> void:
 	var owned: Array = data.get("owned_cosmetics", []) as Array
-	for starter: String in ["uniform_default", "tas_default", "cap_default", "board_default"]:
+	for starter: String in ["uniform_default", "tas_default", "cap_default", "board_default", "courier_default"]:
 		if not owned.has(starter):
 			owned.append(starter)
 	data["owned_cosmetics"] = owned
@@ -144,6 +157,7 @@ func _restore_starters_and_validate_nested() -> void:
 		"bag": "tas_default",
 		"cap": "cap_default",
 		"board": "board_default",
+		"courier": "courier_default",
 	}
 	for category_v: Variant in equipped_defaults.keys():
 		var category: String = String(category_v)
@@ -199,6 +213,35 @@ func spend_money(amount: int) -> bool:
 	save_data()
 	data_changed.emit()
 	return true
+
+
+func upgrade_level(upgrade_id: String) -> int:
+	var levels: Dictionary = data.get("upgrade_levels", {}) as Dictionary
+	return clampi(int(levels.get(upgrade_id, 1)), 1, 5)
+
+
+func upgrade_cost(upgrade_id: String) -> int:
+	var def: Dictionary = GameConfig.upgrade_def(upgrade_id)
+	if def.is_empty() or upgrade_level(upgrade_id) >= 5:
+		return 0
+	return int(def.get("base_cost", 0)) * upgrade_level(upgrade_id)
+
+
+func buy_upgrade(upgrade_id: String) -> bool:
+	var cost: int = upgrade_cost(upgrade_id)
+	if cost <= 0 or get_wallet() < cost:
+		return false
+	var levels: Dictionary = data.get("upgrade_levels", {}) as Dictionary
+	levels[upgrade_id] = upgrade_level(upgrade_id) + 1
+	data["upgrade_levels"] = levels
+	data["wallet"] = get_wallet() - cost
+	save_data()
+	data_changed.emit()
+	return true
+
+
+func get_score_multiplier() -> float:
+	return 1.0 + float(mini(int(data.get("completed_missions", 0)), 40)) / 10.0
 
 
 func get_keys() -> int:
@@ -315,6 +358,7 @@ func check_missions() -> Array:
 		else:
 			kept.append(entry)
 	if changed:
+		data["completed_missions"] = int(data.get("completed_missions", 0)) + completed.size()
 		data["missions_active"] = kept
 		_validate_missions()
 		save_data()
@@ -455,6 +499,11 @@ func claim_daily_reward() -> int:
 	data["daily_streak"] = streak
 	data["daily_last_date"] = today
 	data["keys"] = get_keys() + reward
+	var cycle_day: int = (streak - 1) % 7 + 1
+	if cycle_day == 3:
+		data["wallet"] = get_wallet() + 5000
+	elif cycle_day == 7:
+		data["wallet"] = get_wallet() + 25000
 	save_data()
 	data_changed.emit()
 	return reward
