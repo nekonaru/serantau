@@ -65,6 +65,7 @@ func _initialize() -> void:
 		"test_semarang_milestones_and_daily_label",
 		"test_makassar_and_area_music",
 		"test_bali_and_accent_cache",
+		"test_lombok_and_area_bests",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -91,7 +92,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 9, "map_count_nine")
+	expect_eq(GameConfig.map_count(), 10, "map_count_ten")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1620,4 +1621,41 @@ func test_bali_and_accent_cache() -> bool:
 		var makassar_accent: Color = world.call("_map_accent") as Color
 		expect(makassar_accent != semarang_accent, "map_accent_updates_with_area")
 	world.queue_free()
+	return true
+
+
+func test_lombok_and_area_bests() -> bool:
+	var lombok: Dictionary = GameConfig.map_data(9)
+	expect_eq(String(lombok.get("id", "")), "lombok", "lombok_map_id")
+	expect_eq(String(lombok.get("special_name", "")), "Ayam Taliwang", "lombok_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 9)), "step_lombok", "step_sound_lombok")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_lombok"), "sound_step_lombok")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_map_index = 9
+	for i: int in 60:
+		world.advance_simulation(1.0 / 60.0)
+	var stats: Dictionary = world.get_run_stats()
+	var area_distances: Dictionary = stats.get("area_distances", {}) as Dictionary
+	expect(float(area_distances.get(9, area_distances.get("9", 0.0))) > 5.0, "area_distance_tracked_lombok")
+	world.queue_free()
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var save_inst: Node = save_script.new() as Node
+	save_inst.set("save_path", "user://test_serantau_area_bests.json")
+	save_inst.call("reset_all")
+	save_inst.call("record_run", 100, 900, 1, 3, 0, 0, {9: 900.0, 0: 250.0})
+	var bests: Dictionary = (save_inst.get("data") as Dictionary).get("area_best_distance", {}) as Dictionary
+	expect_eq(int(bests.get("lombok", 0)), 900, "area_best_lombok_saved")
+	expect_eq(int(bests.get("bukittinggi", 0)), 250, "area_best_bukittinggi_saved")
+	save_inst.call("record_run", 50, 300, 0, 0, 0, 0, {9: 300.0})
+	bests = (save_inst.get("data") as Dictionary).get("area_best_distance", {}) as Dictionary
+	expect_eq(int(bests.get("lombok", 0)), 900, "area_best_keeps_maximum")
+	save_inst.free()
 	return true

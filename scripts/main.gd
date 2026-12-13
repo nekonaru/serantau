@@ -917,7 +917,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok"]
 
 
 	func _draw() -> void:
@@ -1013,6 +1013,19 @@ class FoodIcon:
 					draw_circle(Vector2.ZERO, 1.0, Color(0.78, 0.48, 0.24, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
 					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			draw_circle(c + Vector2(u * 0.30, u * 0.14), u * 0.075, Color(0.55, 0.30, 0.16, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0))
+		elif kind == "lombok":
+			draw_set_transform(c + Vector2(0.0, u * 0.16), 0.0, Vector2(u * 0.44, u * 0.17))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.92, 0.90, 0.84, 1.0) if not dim else Color(0.68, 0.66, 0.62, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(c + Vector2(-u * 0.04, -u * 0.02), -0.35, Vector2(u * 0.24, u * 0.13))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.72, 0.42, 0.20, 1.0) if not dim else Color(0.74, 0.72, 0.68, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_line(c + Vector2(u * 0.10, -u * 0.08), c + Vector2(u * 0.26, -u * 0.18), Color(0.55, 0.34, 0.18, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0), u * 0.045)
+			draw_circle(c + Vector2(u * 0.03, -u * 0.10), u * 0.055, Color(0.80, 0.50, 0.26, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+			for sambal_i: int in 4:
+				draw_circle(c + Vector2((float(sambal_i) - 1.5) * u * 0.10, u * 0.10), u * 0.030, Color(0.82, 0.24, 0.16, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
+			for greens_i: int in 3:
+				draw_circle(c + Vector2(-u * 0.18 + float(greens_i) * u * 0.07, u * 0.12), u * 0.038, Color(0.40, 0.66, 0.32, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -1119,7 +1132,7 @@ func _build_collection() -> void:
 	collection_stats_label = _make_label("", 22, GameConfig.COL_TEAL_DARK)
 	vbox.add_child(collection_stats_label)
 	collection_grid = GridContainer.new()
-	collection_grid.columns = 2
+	collection_grid.columns = 3
 	collection_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	collection_grid.add_theme_constant_override("h_separation", 12)
 	collection_grid.add_theme_constant_override("v_separation", 12)
@@ -1499,7 +1512,7 @@ func _record_run_stats(stats: Dictionary) -> void:
 	if _run_recorded:
 		return
 	_run_recorded = true
-	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)))
+	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)), stats.get("area_distances", {}) as Dictionary)
 	if bool(stats.get("tour_mode", false)):
 		SaveData.record_tour_run(int(stats.get("score", 0)))
 
@@ -1871,7 +1884,9 @@ func _refresh_collection() -> void:
 		swatch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vbox.add_child(swatch)
 		vbox.add_child(_make_label(String(map.get("special_name", "")) if owned else "Belum ditemukan", 23, GameConfig.COL_TEAL_DARK))
-		vbox.add_child(_make_label(String(map.get("name", "")), 19, Color(0.30, 0.42, 0.44, 1.0)))
+		var area_best: int = int((SaveData.data.get("area_best_distance", {}) as Dictionary).get(String(map.get("id", "")), 0))
+		var area_text: String = String(map.get("name", "")) + ("\n" + GameConfig.format_distance(float(area_best)) + " terbaik" if area_best > 0 else "")
+		vbox.add_child(_make_label(area_text, 19, Color(0.30, 0.42, 0.44, 1.0)))
 	collection_stats_label.text = "Oleh-oleh " + str(unlocked_count) + "/" + str(GameConfig.map_count()) + "  •  Lari " + str(int(SaveData.data.get("total_runs", 0))) + "  •  Antar " + str(int(SaveData.data.get("total_deliveries", 0))) + " kali (" + str(int(SaveData.data.get("total_packages", 0))) + " paket)"
 
 
@@ -2046,6 +2061,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_makassar"
 		"bali":
 			return "step_bali"
+		"lombok":
+			return "step_lombok"
 	return "step_jakarta"
 
 

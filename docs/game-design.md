@@ -101,10 +101,11 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Palembang:** Ampera bridge silhouette with twin towers, cables, deck, and trusses, pempek as the special package.
 - **Makassar:** Benteng Rotterdam star-fort silhouette with bastions and a central gate, coto makassar as the special package.
 - **Bali:** split temple gate silhouette with two stepped towers, sate lilit as the special package. Cultural structures stay respectful roadside decoration with lantern lights at night.
+- **Lombok:** Mount Rinjani cone silhouette with crater notch and slope lake, ayam taliwang as the special package.
 
 The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
-Two more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
+One more area stays as a later candidate. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
 
 ## Time and weather
 
@@ -122,7 +123,7 @@ Lightning flashes can be reduced in settings. While playing, rain and storm also
 
 Screens are the main menu, how to play, shop, collection, missions, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, streak multiplier, permanent score multiplier above x1, delivery guidance, and the pause button. Footsteps use a generated sound per area.
 
-Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, weekly tour best score and week marker, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7, and the popup reports both parts.
+Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, weekly tour best score and week marker, best distance per area, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7, and the popup reports both parts.
 
 The shop sells cosmetics and permanent upgrades, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, board skin, and courier, browsable through Semua, Kurir, Papan, Gaya, and Upgrade filters. Couriers differ only in appearance. Upgrades raise Magnet, Drone Kurir, Sepatu Lari, and Ojek Tumpangan durations, and reduce the board recharge count.
 
@@ -142,7 +143,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.19.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, and the cached area accent.
+8. Post-launch systems shipped through v2.20.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, and best distance per area.
 
 ## Zero cost release notes
 

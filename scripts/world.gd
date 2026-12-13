@@ -117,6 +117,7 @@ var last_map_segment: int = 0
 var pending_next_map: int = -1
 var last_time_segment: int = 0
 var milestone_segment: int = 0
+var area_distances: Dictionary = {}
 var special_spawned_this_segment: bool = false
 
 var weather_left: float = 60.0
@@ -326,6 +327,7 @@ func start_run() -> void:
 	pending_next_map = -1
 	last_time_segment = 0
 	milestone_segment = 0
+	area_distances.clear()
 	special_spawned_this_segment = false
 	weather_left = 60.0
 	weather_warning_left = 0.0
@@ -493,6 +495,7 @@ func advance_simulation(delta: float) -> void:
 		scroll_distance_total += travelled
 		if state == State.RUNNING:
 			distance_m += travelled
+			area_distances[current_map_index] = float(area_distances.get(current_map_index, 0.0)) + travelled
 		_move_objects(move_speed, delta)
 
 	if state == State.RUNNING:
@@ -524,6 +527,7 @@ func get_run_stats() -> Dictionary:
 		"caught": caught,
 		"board_breaks": board_breaks,
 		"tour_mode": tour_mode,
+		"area_distances": area_distances.duplicate(),
 	}
 
 
@@ -2255,6 +2259,32 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 				var light_x: float = size.x * 0.5 + gate_light_side * size.x * 0.061
 				for light_step: int in 3:
 					draw_circle(Vector2(light_x, gate_base_y - size.x * (0.055 + float(light_step) * 0.055)), maxf(2.5, size.x * 0.005), bali_light)
+	elif map_id == "lombok":
+		var peak_x: float = size.x * 0.50
+		var peak_y: float = horizon - size.x * 0.27
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(size.x * 0.16, horizon),
+			Vector2(size.x * 0.38, horizon - size.x * 0.13),
+			Vector2(peak_x - size.x * 0.045, peak_y + size.x * 0.018),
+			Vector2(peak_x + size.x * 0.045, peak_y + size.x * 0.018),
+			Vector2(size.x * 0.64, horizon - size.x * 0.12),
+			Vector2(size.x * 0.86, horizon),
+		]), silhouette)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(peak_x - size.x * 0.045, peak_y + size.x * 0.018),
+			Vector2(peak_x, peak_y - size.x * 0.012),
+			Vector2(peak_x + size.x * 0.045, peak_y + size.x * 0.018),
+		]), silhouette.lightened(0.22))
+		for ridge_i: int in 3:
+			var ridge_y: float = horizon - size.x * (0.07 + float(ridge_i) * 0.045)
+			draw_line(Vector2(peak_x - size.x * (0.16 - float(ridge_i) * 0.035), ridge_y), Vector2(peak_x + size.x * (0.10 - float(ridge_i) * 0.018), ridge_y - size.x * 0.012), silhouette.darkened(0.18), 2.5)
+		_draw_ellipse(Vector2(size.x * 0.63, horizon - size.x * 0.085), Vector2(size.x * 0.055, size.x * 0.016), _shade(Color(0.45, 0.75, 0.92, 1.0)))
+		var lombok_night: float = _night_factor()
+		if lombok_night > 0.05:
+			var lombok_light: Color = Color(1.0, 0.84, 0.42, lombok_night * 0.9)
+			for village_i: int in 6:
+				draw_circle(Vector2(size.x * (0.14 + float(village_i) * 0.13), horizon - size.x * 0.018), maxf(2.0, size.x * 0.004), lombok_light)
+			draw_circle(Vector2(peak_x, peak_y + size.x * 0.010), maxf(2.0, size.x * 0.004), lombok_light)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
