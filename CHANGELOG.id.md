@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.1
+
+Serantau v2.1.1 menempatkan bayangan dan debu kurir pada permukaan yang sebenarnya sedang dilalui.
+
+## Perbaikan bug
+
+- **Bayangan dan debu di atap.** Bayangan pemain, debu langkah, semburan pendaratan, dan hembusan pindah jalur sebelumnya digambar di tingkat tanah bahkan saat berlari di atap kontainer. Kini semuanya mengikuti ketinggian permukaan saat ini.
+
 ## v2.1.0
 
 Serantau v2.1.0 mendandani pinggir jalan dengan dinding grafiti dan gapura overhead, serta menambah detail gerak kecil di sekitar kontainer dan pindah jalur.

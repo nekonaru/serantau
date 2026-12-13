@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.1
+
+Serantau v2.1.1 puts the courier's shadow and dust on the surface actually being run on.
+
+## Bug fixes
+
+- **Shadow and dust on roofs.** The player shadow, stride dust, landing burst, and lane-change puff were drawn at ground level even while running on a container roof. They now follow the current surface height.
+
 ## v2.1.0
 
 Serantau v2.1.0 dresses the roadside with graffiti walls and overhead gantries, and adds small motion details around containers and lane changes.
