@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.22.0
+
+Serantau v2.22.0 menambahkan Medan dan menyimpan rekor tur terbaikmu per daerah.
+
+## Fitur baru
+
+- **Daerah Medan.** Daerah kesebelas dengan siluet Istana Maimun berupa tiga kubah, fasad melengkung, dan menara samping, dan bika ambon sebagai paket spesial.
+
+## Peningkatan
+
+- **Rekor tur per daerah.** Rekor Tur mingguan kini disimpan per daerah, sehingga tur berputar tidak lagi menimpa rekor daerah sebelumnya pada slot simpan yang sama.
+
 ## v2.21.0
 
 Serantau v2.21.0 memutar daerah Tur mingguan ke semua daerah dan menjelaskan truk di Cara Bermain.

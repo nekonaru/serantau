@@ -67,6 +67,7 @@ func _initialize() -> void:
 		"test_bali_and_accent_cache",
 		"test_lombok_and_area_bests",
 		"test_rotating_tour_area",
+		"test_medan_and_tour_area_bests",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -93,7 +94,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 10, "map_count_ten")
+	expect_eq(GameConfig.map_count(), 11, "map_count_eleven")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1684,4 +1685,37 @@ func test_rotating_tour_area() -> bool:
 		expect_eq(String(main_inst.call("_tour_label_text", true, 1234, "Bandung")), "Tur minggu ini (Bandung): rekor 1234", "tour_label_with_record")
 		expect_eq(String(main_inst.call("_tour_label_text", false, 0, "Bandung")), "Tur minggu ini (Bandung): belum ada rekor", "tour_label_without_record")
 	main_inst.free()
+	return true
+
+
+func test_medan_and_tour_area_bests() -> bool:
+	var medan: Dictionary = GameConfig.map_data(10)
+	expect_eq(String(medan.get("id", "")), "medan", "medan_map_id")
+	expect_eq(String(medan.get("special_name", "")), "Bika Ambon", "medan_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 10)), "step_medan", "step_sound_medan")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_medan"), "sound_step_medan")
+	sound_inst.free()
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var save_inst: Node = save_script.new() as Node
+	save_inst.set("save_path", "user://test_serantau_tour_bests.json")
+	save_inst.call("reset_all")
+	expect(save_inst.has_method("tour_best_for_area"), "tour_best_for_area_exists")
+	if save_inst.has_method("tour_best_for_area"):
+		save_inst.call("record_tour_run", 800, "medan")
+		expect_eq(int(save_inst.call("tour_best_for_area", "medan")), 800, "tour_area_best_recorded")
+		save_inst.call("record_tour_run", 500, "medan")
+		expect_eq(int(save_inst.call("tour_best_for_area", "medan")), 800, "tour_area_best_keeps_maximum")
+		var by_area: Dictionary = (save_inst.get("data") as Dictionary).get("tour_best_by_area", {}) as Dictionary
+		var medan_entry: Dictionary = by_area.get("medan", {}) as Dictionary
+		medan_entry["week"] = int(save_inst.call("tour_week_number")) - 1
+		by_area["medan"] = medan_entry
+		(save_inst.get("data") as Dictionary)["tour_best_by_area"] = by_area
+		expect_eq(int(save_inst.call("tour_best_for_area", "medan")), 0, "tour_area_best_expires_next_cycle")
+	save_inst.free()
 	return true

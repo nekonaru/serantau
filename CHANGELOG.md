@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.22.0
+
+Serantau v2.22.0 adds Medan and keeps your best tour score per area.
+
+## New features
+
+- **Medan area.** An eleventh area with an Istana Maimun silhouette of three domes, arched facade, and side towers, and bika ambon as the special package.
+
+## Improvements
+
+- **Tour best per area.** Weekly tour records are now kept per area, so rotating tours no longer overwrite the previous area record in the same save slot.
+
 ## v2.21.0
 
 Serantau v2.21.0 rotates the weekly tour through all areas and explains trucks in Cara Bermain.
