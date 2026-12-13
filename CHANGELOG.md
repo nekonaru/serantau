@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.2
+
+Serantau v2.1.2 fixes roof packages being hidden under the container top face.
+
+## Bug fixes
+
+- **Invisible roof packages.** Packages resting on container roofs were sorted by their own position and then overdrawn by the container top face, so they vanished while still collectible. Elevated packages now draw in a final pass above containers, including while flying to the courier.
+
 ## v2.1.1
 
 Serantau v2.1.1 puts the courier's shadow and dust on the surface actually being run on.

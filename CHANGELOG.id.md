@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.2
+
+Serantau v2.1.2 memperbaiki paket atap yang tersembunyi di bawah wajah atas kontainer.
+
+## Perbaikan bug
+
+- **Paket atap tak terlihat.** Paket yang berada di atap kontainer sebelumnya diurutkan berdasarkan posisinya sendiri lalu ditimpa wajah atas kontainer, sehingga hilang dari pandangan padahal masih bisa dikumpulkan. Paket elevated kini digambar pada pass terakhir di atas kontainer, termasuk saat terbang ke kurir.
+
 ## v2.1.1
 
 Serantau v2.1.1 menempatkan bayangan dan debu kurir pada permukaan yang sebenarnya sedang dilalui.
