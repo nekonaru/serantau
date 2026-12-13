@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.12.0
+
+Serantau v2.12.0 menambahkan Bandung sebagai daerah kelima dan membuat hijab Sari terbaca jelas.
+
+## Fitur baru
+
+- **Daerah Bandung.** Daerah kelima dengan siluet Gedung Sate, aksen bata merah yang sejuk, dan batagor sebagai paket spesial. Tur mingguan tetap di Yogyakarta.
+
+## Peningkatan
+
+- **Keterbacaan hijab Sari.** Sari kini memakai hijab krem dengan drape lebih sempit, sehingga terbaca sebagai kain dan bukan rambut pirang dari jarak lari.
+
 ## v2.11.0
 
 Serantau v2.11.0 membuat pola Tur mingguan benar-benar berbasis seed dan membersihkan tumpukan status HUD.

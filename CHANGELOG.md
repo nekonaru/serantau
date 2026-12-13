@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.12.0
+
+Serantau v2.12.0 adds Bandung as the fifth area and makes Sari's hijab read clearly.
+
+## New features
+
+- **Bandung area.** A fifth area with a Gedung Sate silhouette, cool brick-red accents, and batagor as the special package. The weekly tour stays in Yogyakarta.
+
+## Improvements
+
+- **Sari hijab readability.** Sari now wears a cream hijab with a narrower drape, so it reads as cloth instead of blond hair at run distance.
+
 ## v2.11.0
 
 Serantau v2.11.0 makes the weekly tour truly pattern-seeded and clears the HUD status layout.
