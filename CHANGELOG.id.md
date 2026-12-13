@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.14.0
+
+Serantau v2.14.0 menambahkan ambience hujan berkelanjutan dan baris status HUD yang membungkus.
+
+## Peningkatan
+
+- **Ambience hujan.** Hujan dan badai kini membawa loop hujan hasil generasi yang lembut selama bermain, lebih kuat pada badai, mengikuti pengaturan efek suara dan berhenti saat jeda, menu, dan selesai.
+- **Status HUD membungkus.** Efek status membungkus ke baris kedua dan bukan lagi terpotong saat banyak efek aktif, dan label rumah berada di bawahnya.
+- **Pengejaran di Cara Bermain.** Cara Bermain kini menjelaskan pengejaran satpam depo pembuka dan apa yang menyelamatkanmu dari tertangkap.
+- **Nama filter gaya.** Filter perlengkapan toko diganti namanya dari Alat menjadi Gaya agar sesuai isi seragam, tas, dan topi.
+
 ## v2.13.0
 
 Serantau v2.13.0 menambahkan batang progres misi, siluet koleksi yang berbeda, langkah Bandung, dan klakson truk yang lebih dekat.
