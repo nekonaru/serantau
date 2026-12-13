@@ -67,8 +67,10 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | Feature | Description |
 |---------|-------------|
 | **Three-lane runner** | Swipe or use keys to change lane, jump over low obstacles, and slide under high ones |
+| **Opening chase** | A depot guard and dog chase you for the first 120 m. Crashing then means caught unless a shield or board saves you |
+| **Courier board** | A board carried every run breaks on one crash instead of ending the run. Collect 25 packages to recharge it |
 | **Checked obstacle patterns** | Every pattern leaves a valid path and spaces rows by current speed, so runs stay fair at 18 m/s |
-| **Speed ramp** | Speed climbs from 8 m/s to 18 m/s every 200 m, with one-hit crashes and instant restart |
+| **Speed ramp** | Speed climbs from 8 m/s to 18 m/s every 200 m, with instant restart after a crash |
 
 ### Deliveries
 
@@ -102,7 +104,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 
 | Feature | Description |
 |---------|-------------|
-| **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, and caps. Cosmetics never change gameplay |
+| **Courier shop** | Spend earned rupiah on cosmetic uniforms, bags, caps, and board skins. Cosmetics never change gameplay |
 | **Food collection** | Each area hides a special package. Collect it once to unlock keripik sanjai, kerak telor, or rawon forever |
 | **Courier missions** | Three rotating missions pay rupiah and keys. Keys revive you once per run from the game over screen |
 | **Local saves** | Wallet, keys, records, cosmetics, collection, missions, and settings save on your device. No account and no internet |

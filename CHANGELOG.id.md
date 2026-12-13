@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.5.0
+
+Serantau v2.5.0 memulai setiap lari dengan pengejaran satpam depo dan menambahkan Papan Kurir yang dapat diisi ulang.
+
+## Fitur baru
+
+- **Pengejaran pembuka.** Satpam depo dan anjing mengejar kurir sampai 120 meter pertama. Tabrakan selama pengejaran berarti tertangkap kecuali jas hujan atau papan menyelamatkan lari.
+- **Papan Kurir.** Setiap lari dimulai dengan papan yang pecah pada satu tabrakan dan memberi kebal singkat. Kumpulkan 25 paket untuk mengisi ulangnya, dan beli kulit papan kosmetik di toko.
+
+## Perbaikan bug
+
+- **Banner lama.** Memulai lari baru kini membersihkan banner yang masih antre dari lari sebelumnya.
+
 ## v2.4.0
 
 Serantau v2.4.0 menggelapkan langit mengikuti cuaca dan menggambar bolt kilat bersama kilatan badai.
