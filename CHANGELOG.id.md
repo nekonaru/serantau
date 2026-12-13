@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.19.0
+
+Serantau v2.19.0 menambahkan Bali dan menyimpan aksen daerah yang dipakai tint rintangan dalam cache.
+
+## Fitur baru
+
+- **Daerah Bali.** Daerah kesembilan dengan siluet gerbang pura belah dua berupa dua menara bertingkat, lampion gerbang pada malam hari, dan sate lilit sebagai paket spesial.
+
+## Peningkatan
+
+- **Aksen daerah tercache.** Tint rintangan dan properti kini memakai ulang aksen daerah saat ini dan bukan lagi menyalin dictionary peta pada setiap gambar.
+
 ## v2.18.0
 
 Serantau v2.18.0 menambahkan Makassar dan memvariasikan musik menurut daerah selain waktu hari.
