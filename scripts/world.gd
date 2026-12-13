@@ -808,6 +808,7 @@ func _spawn_obstacle_pattern() -> void:
 			"passed": false,
 			"broken": false,
 			"len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0,
+			"seed": rng.randf(),
 		})
 
 
@@ -1840,6 +1841,18 @@ func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
 		road_points.append(Vector2(_lane_offset_x(edge_z, 1.0, size), _ground_y(edge_z, size)))
 	draw_colored_polygon(road_points, road_color)
 
+	var speck_fracs: Array[float] = [-0.8, -0.35, 0.15, 0.55, 0.85, -0.55, 0.3, -0.1]
+	var speck_base: int = int(floor(scroll_distance_total / 5.0))
+	var speck_offset: float = fmod(scroll_distance_total, 5.0)
+	for speck_i: int in 8:
+		var speck_z: float = float(speck_i) * 5.0 - speck_offset + 2.0
+		if speck_z < 1.0 or speck_z > 65.0:
+			continue
+		var speck_frac: float = speck_fracs[(speck_base + speck_i) % 8]
+		var speck_s: float = _width_scale(size) * _scale_for_z(speck_z)
+		var speck_color: Color = Color(0.0, 0.0, 0.0, 0.10) if (speck_base + speck_i) % 2 == 0 else Color(1.0, 1.0, 1.0, 0.08)
+		_draw_ellipse(Vector2(_lane_offset_x(speck_z, speck_frac, size), _ground_y(speck_z, size)), Vector2(16.0 * speck_s, 4.0 * speck_s), speck_color)
+
 	if _weather_fade > 0.02:
 		var puddle_alpha: float = lerpf(0.30, 0.38, _storm_fade) * _weather_fade
 		var puddle_fracs: Array[float] = [-0.75, 0.35, -0.2, 0.75, -0.5, 0.05]
@@ -2336,12 +2349,14 @@ func _draw_container(obstacle: Dictionary, size: Vector2, accent: Color) -> void
 	var ftl: Vector2 = _container_point(size, far_z, center_off - half_w, height_now)
 	var ftr: Vector2 = _container_point(size, far_z, center_off + half_w, height_now)
 	var fbr: Vector2 = _container_point(size, far_z, center_off + half_w, 0.0)
-	draw_colored_polygon(PackedVector2Array([nr, fbr, ftr, rtr]), accent.darkened(0.25))
+	var container_seed: float = float(obstacle.get("seed", 0.5))
+	var tinted_accent: Color = accent.lightened((container_seed - 0.5) * 0.24) if container_seed >= 0.5 else accent.darkened((0.5 - container_seed) * 0.24)
+	draw_colored_polygon(PackedVector2Array([nr, fbr, ftr, rtr]), tinted_accent.darkened(0.25))
 	for rib_i: int in range(1, 4):
 		var rib_z: float = near_z + length_now * float(rib_i) / 4.0
-		draw_line(_container_point(size, rib_z, center_off + half_w, 0.0), _container_point(size, rib_z, center_off + half_w, height_now), accent.darkened(0.38), maxf(1.5, 3.0 * near_scale))
+		draw_line(_container_point(size, rib_z, center_off + half_w, 0.0), _container_point(size, rib_z, center_off + half_w, height_now), tinted_accent.darkened(0.38), maxf(1.5, 3.0 * near_scale))
 	draw_colored_polygon(PackedVector2Array([nl, nr, rtr, rtl]), _shade(GameConfig.COL_GOLD).darkened(0.08))
-	draw_colored_polygon(PackedVector2Array([rtl, rtr, ftr, ftl]), accent.lightened(0.18))
+	draw_colored_polygon(PackedVector2Array([rtl, rtr, ftr, ftl]), tinted_accent.lightened(0.18))
 	for stripe_i: int in range(1, 3):
 		var stripe_frac: float = float(stripe_i) / 3.0
 		var stripe_z: float = near_z + GameConfig.CONTAINER_RAMP * stripe_frac
@@ -2482,6 +2497,14 @@ func _draw_player(size: Vector2) -> void:
 	]), strap_color, strap_w, true)
 	var package_anchor: Vector2 = _apply_squash(Vector2(shoulder_center.x, shoulder_center.y + 34.0 * s), feet, squash_scale_x, squash_scale_y)
 	_draw_carried_packages(package_anchor, s)
+	var scarf_origin: Vector2 = Vector2(shoulder_center.x - 20.0 * s, shoulder_center.y + 2.0 * s)
+	var scarf_prev: Vector2 = scarf_origin
+	for scarf_i: int in range(1, 5):
+		var scarf_frac: float = float(scarf_i) / 4.0
+		var scarf_wave: float = 0.0 if reduce_motion else sin(run_clock * 9.0 - scarf_frac * 5.0) * 4.0 * s * scarf_frac
+		var scarf_point: Vector2 = Vector2(scarf_origin.x - 42.0 * s * scarf_frac, scarf_origin.y + 14.0 * s * scarf_frac + scarf_wave)
+		draw_line(scarf_prev, scarf_point, _shade(uniform_accent), lerpf(9.0, 3.0, scarf_frac) * s)
+		scarf_prev = scarf_point
 	var head_bob: float = sin(run_phase * 2.0 - 0.7) * 2.5 * s if grounded and not is_sliding else 0.0
 	var look_x: float = 0.0
 	var look_house: Dictionary = _active_house()
@@ -2655,13 +2678,13 @@ func _draw_weather_overlay(size: Vector2) -> void:
 	if state != State.RUNNING:
 		return
 	if not reduce_motion and (invincible_left > 0.0 or speed_mps > 14.0):
-		var streak_alpha: float = 0.16 + 0.12 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
+		var streak_alpha: float = 0.22 + 0.14 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
 		for i: int in 12:
 			var left_side: bool = i % 2 == 0
 			var frac_part: float = fmod(float(i) * 0.618, 1.0)
 			var streak_x: float = size.x * (0.02 + frac_part * 0.10) if left_side else size.x * (0.98 - frac_part * 0.10)
 			var streak_y: float = fmod(float(i * 173) + run_clock * 950.0, size.y + 80.0) - 40.0
-			var streak_len: float = 30.0 + 50.0 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
+			var streak_len: float = 36.0 + 64.0 * clampf(speed_mps / GameConfig.MAX_SPEED, 0.0, 1.0)
 			draw_line(Vector2(streak_x, streak_y), Vector2(streak_x, streak_y + streak_len), Color(1.0, 1.0, 1.0, streak_alpha), 2.0)
 	if current_weather_index == 0 and _weather_fade <= 0.02:
 		return

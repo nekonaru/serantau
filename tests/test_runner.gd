@@ -677,6 +677,10 @@ func test_spawn_invariants() -> bool:
 				if not types_by_lane.has(lane) or int(types_by_lane[lane]) != GameWorld.ObstacleType.FULL:
 					has_passable = true
 			expect(has_passable, "spawn_pattern_has_passable_lane")
+			for obstacle_v2: Variant in world.obstacles:
+				var spawned_obstacle: Dictionary = obstacle_v2 as Dictionary
+				if int(spawned_obstacle.get("type", -1)) == GameWorld.ObstacleType.CONTAINER:
+					expect(spawned_obstacle.has("seed"), "container_spawn_has_seed")
 	world.queue_free()
 	var soak: GameWorld = _make_world()
 	soak.rng.seed = 777
