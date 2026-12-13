@@ -52,6 +52,7 @@ func _initialize() -> void:
 		"test_container_break_drops_package",
 		"test_container_collect_gates",
 		"test_prop_variety",
+		"test_container_skill_streaks",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1065,6 +1066,31 @@ func test_container_collect_gates() -> bool:
 	expect_eq(world.package_count, 0, "roof_skips_ground_package")
 	expect_eq(world.invincible_left, 0.0, "roof_skips_ground_powerup")
 	world.queue_free()
+	return true
+
+
+func test_container_skill_streaks() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.call("debug_spawn_obstacle", 3, 0, 14.0)
+	for i: int in 38:
+		world.advance_simulation(1.0 / 60.0)
+	world.try_jump()
+	for i: int in 50:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.grounded, "roof_landing_grounded")
+	expect(absf(float(world.get("surface_height")) - 1.2) < 0.01, "roof_landing_on_top")
+	expect(int(world.get("streak_count")) >= 1, "roof_landing_bumps_streak")
+	world.queue_free()
+	var near_world: GameWorld = _make_world()
+	near_world.start_run()
+	near_world.set_player_lane_for_test(0)
+	near_world.call("debug_spawn_obstacle", 3, 1, 0.8)
+	for i: int in 10:
+		near_world.advance_simulation(1.0 / 60.0)
+	expect(int(near_world.get("streak_count")) >= 1, "container_near_miss_bumps_streak")
+	near_world.queue_free()
 	return true
 
 

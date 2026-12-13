@@ -596,6 +596,8 @@ func _update_jump(delta: float) -> void:
 		_squash = 1.0
 		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0 - _surface_px()), Color(0.92, 0.88, 0.75, 1.0), 6, 75.0, 0.35, 4.0, 180.0)
 		feedback.emit("land")
+		if surf >= GameConfig.CONTAINER_HEIGHT - 0.001:
+			_bump_streak(1)
 		if slide_after_land:
 			slide_after_land = false
 			_start_slide()
@@ -963,7 +965,12 @@ func _handle_obstacle_crossing(obstacle: Dictionary) -> void:
 	if bool(obstacle.get("broken", false)):
 		return
 	var obstacle_type: int = int(obstacle.get("type", ObstacleType.LOW))
-	if obstacle_type == ObstacleType.CONTAINER or fly_height > 2.0:
+	if obstacle_type == ObstacleType.CONTAINER:
+		var container_diff: float = absf(float(int(obstacle.get("lane", 0))) - player_lane_pos)
+		if state == State.RUNNING and container_diff >= 0.42 and container_diff < 1.05:
+			_near_miss_feedback(obstacle)
+		return
+	if fly_height > 2.0:
 		return
 	var lane: int = int(obstacle.get("lane", 0))
 	var cleared: bool = false
