@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.18.0
+
+Serantau v2.18.0 adds Makassar and varies the music by area as well as time of day.
+
+## New features
+
+- **Makassar area.** An eighth area with a Benteng Rotterdam star-fort silhouette, bastions and a central gate, and coto makassar as the special package.
+
+## Improvements
+
+- **Area music variants.** The music variant now rotates by area plus time of day, so the same hour sounds different in different areas.
+
 ## v2.17.0
 
 Serantau v2.17.0 adds Palembang, tints roadside props by area, and fixes pattern row spacing checks for fast trucks.

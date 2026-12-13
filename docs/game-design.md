@@ -99,14 +99,15 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Bandung:** Gedung Sate silhouette, batagor as the special package.
 - **Semarang:** Lawang Sewu silhouette with arched halls and twin towers, lumpia as the special package.
 - **Palembang:** Ampera bridge silhouette with twin towers, cables, deck, and trusses, pempek as the special package.
+- **Makassar:** Benteng Rotterdam star-fort silhouette with bastions and a central gate, coto makassar as the special package.
 
 The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
-Four more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
+Three more areas stay as later candidates. A new area mechanic is added only after its own small design and play test, never as part of a bulk map batch. The weekly Nusantara Tour starts in Yogyakarta with a seed derived from the current week, locks that map for the run, and stores the best weekly score locally. Tour pattern choices and gaps use local generators seeded by pattern count, independent of prop, package, and power-up rolls.
 
 ## Time and weather
 
-Time advances morning, noon, evening, then night, changing every 400 meters. Evening multiplies delivery money by 1.25. Night shortens view distance, but obstacle outlines and the courier lamp keep patterns readable.
+Time advances morning, noon, evening, then night, changing every 400 meters. The music variant rotates by time plus area index, modulo four. Evening multiplies delivery money by 1.25. Night shortens view distance, but obstacle outlines and the courier lamp keep patterns readable.
 
 Weather starts clear for the first 60 seconds, then changes with a 3 second warning:
 
@@ -140,7 +141,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.17.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, and tinted roadside props.
+8. Post-launch systems shipped through v2.18.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, and area music variants.
 
 ## Zero cost release notes
 

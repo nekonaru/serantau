@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.18.0
+
+Serantau v2.18.0 menambahkan Makassar dan memvariasikan musik menurut daerah selain waktu hari.
+
+## Fitur baru
+
+- **Daerah Makassar.** Daerah kedelapan dengan siluet benteng bintang Benteng Rotterdam, bastion, dan gerbang tengah, dan coto makassar sebagai paket spesial.
+
+## Peningkatan
+
+- **Varian musik daerah.** Varian musik kini berputar menurut daerah ditambah waktu hari, sehingga jam yang sama terdengar berbeda di daerah berbeda.
+
 ## v2.17.0
 
 Serantau v2.17.0 menambahkan Palembang, memberi tint properti pinggir jalan menurut daerah, dan memperbaiki pemeriksaan jarak baris pola untuk truk cepat.
