@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.16.0
+
+Serantau v2.16.0 combines milestone and gate banners, tints obstacles by area, and lights landmarks at night.
+
+## Improvements
+
+- **Combined milestone banner.** At a 1000 meter gate the milestone and welcome banners now combine into one line instead of the milestone hiding the area name.
+- **Clearer daily streak.** The missions header now reads as a streak length in days.
+- **Area-tinted obstacles and houses.** House roofs, overhead banners, truck cabs, and full barriers now blend toward the current area accent.
+- **Lit landmarks at night.** Surabaya deck lights, Yogyakarta windows and Tugu lights, Bandung windows, and Semarang arch lights turn on at night.
+
 ## v2.15.0
 
 Serantau v2.15.0 adds Semarang, 1000 meter milestones, and a visible daily streak.
