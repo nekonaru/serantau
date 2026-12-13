@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.6.0
+
+Serantau v2.6.0 menambahkan truk yang bergerak menyongsong, gerbong barang yang berpasangan, dan pola paket berbentuk.
+
+## Fitur baru
+
+- **Truk bergerak.** Truk kontainer melaju ke arah pemain dan harus dihindari dengan pindah jalur. Klakson memberi peringatan saat truk muncul, dan lewat di sisinya dihitung sebagai near miss.
+- **Gerbong barang berpasangan.** Dua gerbong yang dapat dinaiki muncul dalam satu jalur dengan celah kecil, sehingga lari berlanjut dari satu atap ke atap berikutnya.
+- **Pola paket berbentuk.** Paket kini muncul dalam pola zigzag, diagonal, busur lompatan, dan lurus yang dipandu perpindahan jalur serta lompatan.
+
+## Perbaikan bug
+
+- **Jarak baris dengan baris cepat.** Pola truk menunggu sampai celah pendekatan aman, dan jadwal memperhitungkan panjang gerbong, menjaga jarak baris minimum yang terverifikasi.
+
 ## v2.5.0
 
 Serantau v2.5.0 memulai setiap lari dengan pengejaran satpam depo dan menambahkan Papan Kurir yang dapat diisi ulang.

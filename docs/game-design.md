@@ -48,18 +48,20 @@ Swipes use the dominant axis. One swipe performs one action. Jump input is buffe
 
 ## Obstacles
 
-There are four logical obstacle types:
+There are six logical obstacle types:
 
 - **Low:** jump over it.
 - **High:** slide under it.
 - **Full:** change lane.
 - **Container:** roll up its front ramp or jump onto its roof, run along the top, and drop off the far end. Entering its side at ground level crashes.
+- **Truck:** an oncoming container truck. Change lane, jump over it at drone height, or pass through it while invincible.
+- **Freight:** two coupled container cars in one lane with a 3 meter gap between roofs.
 
-Patterns are picked from checked templates. The gap between patterns scales with current speed so the player always has reaction time. Random single obstacles are never spawned without a pattern check.
+Patterns are picked from checked templates. The gap between patterns scales with current speed so the player always has reaction time. Random single obstacles are never spawned without a pattern check. Truck patterns wait until the closing gap to the previous row is safe, and pattern scheduling accounts for freight length.
 
 ## Packages and delivery
 
-- Packages spawn in small groups on one lane.
+- Packages spawn in small groups: straight lines, zigzags across lanes, diagonals, and jump arcs whose raised middle packages require a jump.
 - The courier carries at most 10 packages on the back.
 - Carrying 7 to 10 packages makes lane changes 25 percent slower.
 - A delivery house appears every 100 to 150 meters and only when the courier carries at least one package.

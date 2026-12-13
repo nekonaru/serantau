@@ -77,6 +77,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | Fitur | Keterangan |
 |---------|-------------|
 | **Tumpukan paket** | Bawa sampai 10 paket. Tumpukan 4 atau lebih membayar x1,5 dan tumpukan 7 atau lebih membayar x2, tetapi tumpukan berat membuat pindah jalur lebih lambat |
+| **Pola paket berbentuk** | Kelompok lurus, zigzag, diagonal, dan busur lompatan memandu pindah jalur dan lompatan |
 | **Pengantaran ke rumah** | Rumah muncul dengan panah dan jalur yang menyala. Capai jalur terluar, lalu geser ke luar untuk melempar bawaanmu |
 | **Meleset tetap aman** | Jika rumah terlewat, paket tetap di punggungmu untuk rumah berikutnya, sedangkan rupiah yang sudah terantar tetap masuk dompet |
 
@@ -97,6 +98,8 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 |---------|-------------|
 | **Tiga daerah** | Bukittinggi dengan Jam Gadang, Jakarta dengan Monas, dan Surabaya dengan Jembatan Suramadu, berganti setiap 500 m melalui gapura bernama |
 | **Kontainer yang bisa dinaiki** | Naiki ramp kontainer atau lompat ke atapnya, berlari di atasnya mengumpulkan paket, lalu turun dari ujung belakang |
+| **Truk bergerak** | Truk kontainer dari arah berlawanan melaju ke arahmu dengan peringatan klakson. Pindah jalur atau lewat di sisinya untuk near miss |
+| **Gerbong barang berpasangan** | Dua gerbong yang bisa dinaiki dalam satu jalur dengan celah kecil, sehingga kamu dapat terus berlari dari atap ke atap |
 | **Siklus siang** | Pagi, siang, sore, dan malam berganti setiap 400 m. Sore membayar x1,25, malam mempersingkat jarak pandang |
 | **Siklus cuaca** | Cerah, hujan, dan badai datang dengan peringatan 3 detik dan membayar x1, x1,5, dan x2. Angin tidak pernah mendorongmu menuju tabrakan |
 
