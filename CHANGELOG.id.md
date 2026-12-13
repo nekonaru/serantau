@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.21.0
+
+Serantau v2.21.0 memutar daerah Tur mingguan ke semua daerah dan menjelaskan truk di Cara Bermain.
+
+## Peningkatan
+
+- **Daerah tur berputar.** Tur Nusantara mingguan kini mengunjungi daerah berbeda setiap minggu menurut nomor minggu, dan layar misi serta ringkasan selesai menamakannya.
+- **Cara Bermain truk dan gerbong.** Cara Bermain kini menjelaskan truk menyongsong serta menaiki kontainer dan gerbong barang.
+
 ## v2.20.0
 
 Serantau v2.20.0 menambahkan Lombok, mencatat jarak terbaikmu per daerah, dan memadatkan koleksi menjadi tiga kolom.
