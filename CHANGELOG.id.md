@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.9.0
+
+Serantau v2.9.0 menyelaraskan rasa kecepatan, near miss, stumble, dan nada pickup serta musik yang adaptif.
+
+## Peningkatan
+
+- **Umpan balik stumble.** Memecahkan jas hujan atau papan kini membuat kurir tersandung sesaat sebelum kebal singkat melanjutkan lari.
+- **Tendangan near miss.** Lewat mepet memberi guncangan kamera kecil di atas whoosh dan hadiah streak.
+- **Garis kecepatan.** Garis kecepatan juga muncul pada streak tinggi, bukan hanya pada kecepatan puncak atau saat kebal.
+- **Nada pickup naik.** Pengambilan paket naik nadanya mengikuti streak, sampai dua belas persen lebih tinggi.
+- **Nada musik adaptif.** Musik naik sedikit pada kecepatan dan streak tinggi, dan kembali ke nada dasar saat lari melambat.
+- **Tangkapan lebih dekat.** Saat pengejaran pembuka berakhir dengan tertangkap, satpam dan anjing bergerak dekat di sisi kurir yang jatuh.
+
 ## v2.8.0
 
 Serantau v2.8.0 menambahkan Yogyakarta dan tantangan Tur Nusantara mingguan secara offline.
