@@ -210,5 +210,11 @@ func _run() -> void:
 	main.call("set_shop_filter", "upgrade")
 	await _wait(0.5)
 	await _save_shot(out_dir, "27-shop-upgrades")
+	main.call("_begin_run")
+	world.set("current_map_index", 4)
+	_advance(world, 30)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "28-bandung")
 	print("matrix done -> ", out_dir)
 	quit(0)

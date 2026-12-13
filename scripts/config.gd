@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.11.0"
+const GAME_VERSION := "2.12.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -113,6 +113,18 @@ const MAPS: Array = [
 		"accent": Color(0.850, 0.550, 0.200, 1.0),
 		"special_color": Color(0.650, 0.380, 0.160, 1.0),
 	},
+	{
+		"id": "bandung",
+		"name": "Bandung",
+		"tagline": "Gedung Sate dan udara sejuk",
+		"special_name": "Batagor",
+		"sky_top": Color(0.430, 0.680, 0.880, 1.0),
+		"sky_bottom": Color(0.840, 0.910, 0.940, 1.0),
+		"ground": Color(0.400, 0.660, 0.470, 1.0),
+		"road": Color(0.310, 0.340, 0.370, 1.0),
+		"accent": Color(0.780, 0.330, 0.220, 1.0),
+		"special_color": Color(0.800, 0.470, 0.180, 1.0),
+	},
 ]
 
 const UPGRADES: Array = [
@@ -141,7 +153,7 @@ const SHOP_ITEMS: Array = [
 	{"id": "courier_default", "category": "courier", "name": "Rio Kurir", "price": 0, "color_a": Color(0.071, 0.200, 0.231, 1.0), "color_b": Color(0.722, 0.537, 0.231, 1.0), "style": "cap", "skin": Color(0.91, 0.71, 0.55, 1.0), "desc": "Kurir pertama Serantau."},
 	{"id": "courier_nadia", "category": "courier", "name": "Nadia", "price": 60000, "color_a": Color(0.850, 0.420, 0.300, 1.0), "color_b": Color(1.0, 0.850, 0.450, 1.0), "style": "bun", "skin": Color(0.94, 0.76, 0.60, 1.0), "desc": "Kurir sanggul yang lincah."},
 	{"id": "courier_bima", "category": "courier", "name": "Bima", "price": 90000, "color_a": Color(0.200, 0.450, 0.850, 1.0), "color_b": Color(0.950, 0.950, 0.900, 1.0), "style": "ponytail", "skin": Color(0.82, 0.62, 0.46, 1.0), "desc": "Kurir ekor kuda yang cepat."},
-	{"id": "courier_sari", "category": "courier", "name": "Sari", "price": 120000, "color_a": Color(0.450, 0.300, 0.650, 1.0), "color_b": Color(0.950, 0.750, 0.250, 1.0), "style": "hijab", "skin": Color(0.96, 0.80, 0.66, 1.0), "desc": "Kurir berhijab yang tangguh."},
+	{"id": "courier_sari", "category": "courier", "name": "Sari", "price": 120000, "color_a": Color(0.450, 0.300, 0.650, 1.0), "color_b": Color(0.960, 0.900, 0.780, 1.0), "style": "hijab", "skin": Color(0.96, 0.80, 0.66, 1.0), "desc": "Kurir berhijab yang tangguh."},
 ]
 
 const MISSIONS: Array = [
