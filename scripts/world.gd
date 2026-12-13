@@ -114,6 +114,7 @@ var safe_until_m: float = GameConfig.SAFE_START_METERS
 var last_map_segment: int = 0
 var pending_next_map: int = -1
 var last_time_segment: int = 0
+var milestone_segment: int = 0
 var special_spawned_this_segment: bool = false
 
 var weather_left: float = 60.0
@@ -322,6 +323,7 @@ func start_run() -> void:
 	last_map_segment = 0
 	pending_next_map = -1
 	last_time_segment = 0
+	milestone_segment = 0
 	special_spawned_this_segment = false
 	weather_left = 60.0
 	weather_warning_left = 0.0
@@ -1553,6 +1555,12 @@ func _update_map_time_weather(delta: float) -> void:
 		current_time_index = (current_time_index + 1) % GameConfig.TIME_NAMES.size()
 		_show_banner(GameConfig.TIME_NAMES[current_time_index] + " hari", 1.6)
 
+	var current_milestone: int = int(distance_m / 1000.0)
+	if current_milestone > milestone_segment:
+		milestone_segment = current_milestone
+		_show_banner(str(current_milestone * 1000) + " m!", 1.6, 3)
+		feedback.emit("milestone")
+
 	if pending_next_map < 0 and GameConfig.map_count() > 1 and not tour_mode:
 		var gate_zone_m: float = float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS - distance_m
 		if gate_zone_m >= 0.0 and gate_zone_m <= GameConfig.SPAWN_DISTANCE:
@@ -2099,6 +2107,33 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			var bandung_tree_x: float = size.x * bandung_tree_frac
 			draw_line(Vector2(bandung_tree_x, horizon), Vector2(bandung_tree_x, horizon - size.x * 0.040), silhouette, 3.0)
 			draw_circle(Vector2(bandung_tree_x, horizon - size.x * 0.056), size.x * 0.024, silhouette.lightened(0.10))
+	elif map_id == "semarang":
+		var sky_bottom: Color = _sky_colors()[1] as Color
+		var hall_x: float = size.x * 0.08
+		var hall_w: float = size.x * 0.84
+		var hall_top: float = horizon - size.x * 0.095
+		draw_rect(Rect2(hall_x, hall_top, hall_w, size.x * 0.095), silhouette)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(hall_x - size.x * 0.015, hall_top),
+			Vector2(hall_x + hall_w * 0.5, hall_top - size.x * 0.035),
+			Vector2(hall_x + hall_w + size.x * 0.015, hall_top),
+		]), silhouette.darkened(0.18))
+		for arch_i: int in 9:
+			var arch_w: float = size.x * 0.052
+			var arch_x: float = hall_x + size.x * 0.055 + float(arch_i) * size.x * 0.092
+			draw_rect(Rect2(arch_x, horizon - size.x * 0.048, arch_w, size.x * 0.048), sky_bottom)
+			draw_circle(Vector2(arch_x + arch_w * 0.5, horizon - size.x * 0.048), arch_w * 0.5, sky_bottom)
+		for tower_frac: float in [0.30, 0.70]:
+			var tower_x: float = size.x * tower_frac
+			var tower_w: float = size.x * 0.075
+			var tower_top: float = horizon - size.x * 0.205
+			draw_rect(Rect2(tower_x - tower_w * 0.5, tower_top + size.x * 0.045, tower_w, horizon - tower_top - size.x * 0.045), silhouette.lightened(0.06))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(tower_x - tower_w * 0.68, tower_top + size.x * 0.048),
+				Vector2(tower_x, tower_top),
+				Vector2(tower_x + tower_w * 0.68, tower_top + size.x * 0.048),
+			]), silhouette.darkened(0.15))
+			draw_rect(Rect2(tower_x - size.x * 0.012, tower_top + size.x * 0.075, size.x * 0.024, size.x * 0.055), sky_bottom)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
