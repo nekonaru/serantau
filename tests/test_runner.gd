@@ -66,6 +66,7 @@ func _initialize() -> void:
 		"test_makassar_and_area_music",
 		"test_bali_and_accent_cache",
 		"test_lombok_and_area_bests",
+		"test_rotating_tour_area",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1658,4 +1659,29 @@ func test_lombok_and_area_bests() -> bool:
 	bests = (save_inst.get("data") as Dictionary).get("area_best_distance", {}) as Dictionary
 	expect_eq(int(bests.get("lombok", 0)), 900, "area_best_keeps_maximum")
 	save_inst.free()
+	return true
+
+
+func test_rotating_tour_area() -> bool:
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var save_inst: Node = save_script.new() as Node
+	save_inst.set("save_path", "user://test_serantau_tour_area.json")
+	save_inst.call("reset_all")
+	expect(save_inst.has_method("tour_map_index"), "tour_map_index_exists")
+	if save_inst.has_method("tour_map_index"):
+		var expected_area: int = int(save_inst.call("tour_week_number")) % GameConfig.map_count()
+		expect_eq(int(save_inst.call("tour_map_index")), expected_area, "tour_map_rotates_by_week")
+	save_inst.free()
+	var world: GameWorld = _make_world()
+	world.call("set_tour_mode", true, 4242, 8)
+	world.start_run()
+	expect_eq(world.current_map_index, 8, "tour_starts_in_given_area")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_tour_label_text"), "tour_label_helper_exists")
+	if main_inst.has_method("_tour_label_text"):
+		expect_eq(String(main_inst.call("_tour_label_text", true, 1234, "Bandung")), "Tur minggu ini (Bandung): rekor 1234", "tour_label_with_record")
+		expect_eq(String(main_inst.call("_tour_label_text", false, 0, "Bandung")), "Tur minggu ini (Bandung): belum ada rekor", "tour_label_without_record")
+	main_inst.free()
 	return true

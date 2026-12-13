@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.21.0
+
+Serantau v2.21.0 rotates the weekly tour through all areas and explains trucks in Cara Bermain.
+
+## Improvements
+
+- **Rotating tour area.** The weekly Nusantara Tour now visits a different area each week by week number, and the missions screen and game over summary name it.
+- **Truck and freight how-to.** Cara Bermain now explains oncoming trucks and riding containers and freight cars.
+
 ## v2.20.0
 
 Serantau v2.20.0 adds Lombok, records your best distance per area, and compacts the collection into three columns.

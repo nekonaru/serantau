@@ -89,6 +89,7 @@ var chase_active: bool = false
 var caught: bool = false
 var tour_mode: bool = false
 var tour_seed: int = 0
+var tour_map_index: int = -1
 var board_ready: bool = false
 var board_charge: int = 0
 var board_breaks: int = 0
@@ -197,9 +198,16 @@ func set_permanent_score_multiplier(value: float) -> void:
 	permanent_score_multiplier = maxf(value, 1.0)
 
 
-func set_tour_mode(enabled: bool, seed_value: int = 0) -> void:
+func set_tour_mode(enabled: bool, seed_value: int = 0, map_index: int = -1) -> void:
 	tour_mode = enabled
 	tour_seed = seed_value
+	tour_map_index = map_index
+
+
+func _resolved_tour_map_index() -> int:
+	if tour_map_index >= 0:
+		return clampi(tour_map_index, 0, GameConfig.map_count() - 1)
+	return clampi(GameConfig.TOUR_MAP_INDEX, 0, GameConfig.map_count() - 1)
 
 
 func set_board_cosmetic(board: Color, accent: Color) -> void:
@@ -298,7 +306,7 @@ func start_run() -> void:
 	_drone_spawn_left = 0.0
 	current_map_index = _random_start_map()
 	if tour_mode:
-		current_map_index = clampi(GameConfig.TOUR_MAP_INDEX, 0, GameConfig.map_count() - 1)
+		current_map_index = _resolved_tour_map_index()
 		rng.seed = tour_seed
 	current_time_index = 0
 	current_weather_index = 0
@@ -527,6 +535,8 @@ func get_run_stats() -> Dictionary:
 		"caught": caught,
 		"board_breaks": board_breaks,
 		"tour_mode": tour_mode,
+		"map_index": current_map_index,
+		"map_name": String(GameConfig.map_data(current_map_index).get("name", "")),
 		"area_distances": area_distances.duplicate(),
 	}
 
@@ -1541,7 +1551,7 @@ func _update_map_time_weather(delta: float) -> void:
 	if segment > last_map_segment:
 		last_map_segment = segment
 		if tour_mode:
-			current_map_index = clampi(GameConfig.TOUR_MAP_INDEX, 0, GameConfig.map_count() - 1)
+			current_map_index = _resolved_tour_map_index()
 		elif pending_next_map >= 0 and pending_next_map != current_map_index:
 			current_map_index = pending_next_map % GameConfig.map_count()
 		else:

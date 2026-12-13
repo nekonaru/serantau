@@ -265,6 +265,10 @@ func tour_seed() -> int:
 	return tour_week_number() * 9973 + 17
 
 
+func tour_map_index() -> int:
+	return int(posmod(float(tour_week_number()), float(GameConfig.map_count())))
+
+
 func record_tour_run(score: int) -> void:
 	var week: int = tour_week_number()
 	if int(data.get("tour_week", 0)) != week:

@@ -70,6 +70,7 @@ var revive_button: Button
 var missions_list: VBoxContainer
 var missions_keys_label: Label
 var tour_label: Label
+var tour_button: Button
 var shop_filter: String = "all"
 var shop_filter_buttons: Dictionary = {}
 var _revived_this_run: bool = false
@@ -1158,7 +1159,7 @@ func _build_missions() -> void:
 	vbox.add_child(missions_list)
 	tour_label = _make_label("", 21, GameConfig.COL_TEAL_DARK)
 	vbox.add_child(tour_label)
-	var tour_button: Button = _make_gold_button("Mulai Tur Nusantara: Yogyakarta")
+	tour_button = _make_gold_button("Mulai Tur Nusantara")
 	tour_button.pressed.connect(func() -> void:
 		_click()
 		_begin_run(true)
@@ -1184,17 +1185,24 @@ func _daily_streak_label(streak: int) -> String:
 	return "Streak harian: " + str(streak) + " hari"
 
 
+func _tour_label_text(has_record: bool, best_score: int, area_name: String) -> String:
+	if has_record:
+		return "Tur minggu ini (" + area_name + "): rekor " + str(best_score)
+	return "Tur minggu ini (" + area_name + "): belum ada rekor"
+
+
 func _refresh_missions() -> void:
 	if missions_list == null:
 		return
 	var perm_mult: float = SaveData.get_score_multiplier()
 	var daily_text: String = _daily_streak_label(int(SaveData.data.get("daily_streak", 0)))
 	missions_keys_label.text = "Kunci: " + str(SaveData.get_keys()) + "  •  Pengganda Kurir x" + str(perm_mult).trim_suffix(".0").replace(".", ",") + "  •  Misi selesai " + str(int(SaveData.data.get("completed_missions", 0))) + ("  •  " + daily_text if daily_text != "" else "")
+	var tour_area_name: String = String(GameConfig.map_data(SaveData.tour_map_index()).get("name", ""))
 	if tour_label != null:
-		if int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0:
-			tour_label.text = "Tur minggu ini: rekor " + str(int(SaveData.data.get("tour_best_score", 0)))
-		else:
-			tour_label.text = "Tur minggu ini: belum ada rekor"
+		var tour_has_record: bool = int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0
+		tour_label.text = _tour_label_text(tour_has_record, int(SaveData.data.get("tour_best_score", 0)), tour_area_name)
+	if tour_button != null:
+		tour_button.text = "Mulai Tur Nusantara: " + tour_area_name
 	for child: Node in missions_list.get_children():
 		missions_list.remove_child(child)
 		child.queue_free()
@@ -1420,6 +1428,7 @@ func _build_howto() -> void:
 		"Makin banyak paket yang terantar, makin besar uangmu.",
 		"Papan Kurir pecah pada satu tabrakan. Kumpulkan paket untuk mengisi ulangnya.",
 		"120 meter pertama: satpam depo mengejar. Tabrakan saat itu berarti tertangkap kecuali papan atau jas hujan menyelamatkanmu.",
+		"Truk melaju ke arahmu: pindah jalur. Naiki kontainer dan gerbong dari ramp atau lompatan.",
 		"Tingkatkan power-up dan selesaikan misi untuk pengganda skor permanen.",
 		"Jangan menabrak rintangan. Tanpa perlindungan, satu tabrakan selesai!",
 	]
@@ -1535,7 +1544,7 @@ func _begin_run(tour: bool = false) -> void:
 	_apply_cosmetics()
 	world.set_upgrade_levels(SaveData.data.get("upgrade_levels", {}) as Dictionary)
 	world.set_permanent_score_multiplier(SaveData.get_score_multiplier())
-	world.set_tour_mode(tour, SaveData.tour_seed() if tour else 0)
+	world.set_tour_mode(tour, SaveData.tour_seed() if tour else 0, SaveData.tour_map_index() if tour else -1)
 	world.start_run()
 	SoundBank.set_music_suspended(false)
 	if SaveData.setting_enabled("music"):
@@ -2077,7 +2086,7 @@ func _update_gameover_labels(progress: float) -> void:
 	if bool(_last_run_stats.get("caught", false)):
 		stats_text += "\nTertangkap satpam depo!"
 	if bool(_last_run_stats.get("tour_mode", false)):
-		stats_text += "\nTur Nusantara: Yogyakarta"
+		stats_text += "\nTur Nusantara: " + String(_last_run_stats.get("map_name", "Yogyakarta"))
 	gameover_stats_label.text = stats_text
 	var best_text: String = ("Rekor baru " if _gameover_new_record else "Rekor ") + str(int(SaveData.data.get("best_score", 0)))
 	if bool(_last_run_stats.get("tour_mode", false)) and int(SaveData.data.get("tour_week", 0)) == SaveData.tour_week_number() and int(SaveData.data.get("tour_best_score", 0)) > 0:
