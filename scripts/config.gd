@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.16.0"
+const GAME_VERSION := "2.17.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -136,6 +136,18 @@ const MAPS: Array = [
 		"road": Color(0.330, 0.330, 0.350, 1.0),
 		"accent": Color(0.720, 0.420, 0.240, 1.0),
 		"special_color": Color(0.850, 0.620, 0.280, 1.0),
+	},
+	{
+		"id": "palembang",
+		"name": "Palembang",
+		"tagline": "Jembatan Ampera dan Sungai Musi",
+		"special_name": "Pempek",
+		"sky_top": Color(0.420, 0.660, 0.880, 1.0),
+		"sky_bottom": Color(0.900, 0.880, 0.740, 1.0),
+		"ground": Color(0.420, 0.620, 0.460, 1.0),
+		"road": Color(0.320, 0.330, 0.360, 1.0),
+		"accent": Color(0.780, 0.280, 0.180, 1.0),
+		"special_color": Color(0.820, 0.550, 0.250, 1.0),
 	},
 ]
 

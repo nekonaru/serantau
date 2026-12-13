@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.17.0
+
+Serantau v2.17.0 adds Palembang, tints roadside props by area, and fixes pattern row spacing checks for fast trucks.
+
+## New features
+
+- **Palembang area.** A seventh area with an Ampera bridge silhouette of twin towers, cables, and trusses, and pempek as the special package.
+
+## Improvements
+
+- **Tinted roadside props.** Lamp posts, shop roofs, and gantry beams and chevrons now blend toward the current area accent.
+- **Lit Jam Gadang clock.** The Bukittinggi tower clock glows at night like the other landmarks.
+
+## Bug fixes
+
+- **Pattern row spacing.** Spawned patterns now carry a row id, so the spacing invariant measures row fronts correctly when a fast truck shares a row with slower obstacles.
+
 ## v2.16.0
 
 Serantau v2.16.0 combines milestone and gate banners, tints obstacles by area, and lights landmarks at night.

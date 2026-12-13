@@ -89,7 +89,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 6, "map_count_six")
+	expect_eq(GameConfig.map_count(), 7, "map_count_seven")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -704,16 +704,15 @@ func test_spawn_invariants() -> bool:
 		soak.advance_simulation(1.0 / 60.0)
 		if step % 60 != 0:
 			continue
-		var row_zs: Array[float] = []
+		var row_fronts: Dictionary = {}
 		for obstacle_v: Variant in soak.obstacles:
 			var obstacle: Dictionary = obstacle_v as Dictionary
 			var z_value: float = float(obstacle.get("z", 0.0))
-			var seen_row: bool = false
-			for row_z: float in row_zs:
-				if is_equal_approx(row_z, z_value):
-					seen_row = true
-			if not seen_row:
-				row_zs.append(z_value)
+			var row_id: int = int(obstacle.get("row", -1000000 - int(z_value * 10.0)))
+			row_fronts[row_id] = minf(float(row_fronts.get(row_id, z_value)), z_value)
+		var row_zs: Array[float] = []
+		for row_id_v: Variant in row_fronts.keys():
+			row_zs.append(float(row_fronts[row_id_v]))
 		row_zs.sort()
 		for row_index: int in range(row_zs.size() - 1):
 			expect(row_zs[row_index + 1] - row_zs[row_index] >= 14.9, "soak_row_spacing")
@@ -1290,6 +1289,9 @@ func test_yogyakarta_and_tour() -> bool:
 	var bandung: Dictionary = GameConfig.map_data(4)
 	expect_eq(String(bandung.get("id", "")), "bandung", "bandung_map_id")
 	expect_eq(String(bandung.get("special_name", "")), "Batagor", "bandung_special_food")
+	var palembang: Dictionary = GameConfig.map_data(6)
+	expect_eq(String(palembang.get("id", "")), "palembang", "palembang_map_id")
+	expect_eq(String(palembang.get("special_name", "")), "Pempek", "palembang_special_food")
 	var sari: Dictionary = GameConfig.shop_item("courier_sari")
 	var sari_accent: Color = sari.get("color_b", Color.BLACK) as Color
 	expect(sari_accent.r > 0.9 and sari_accent.g > 0.85 and sari_accent.b > 0.7, "sari_hijab_cream_accent")
@@ -1539,6 +1541,7 @@ func test_semarang_milestones_and_daily_label() -> bool:
 	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
 	var main_inst: Node = main_script.new() as Node
 	expect_eq(String(main_inst.call("_step_sound_for_map", 5)), "step_semarang", "step_sound_semarang")
+	expect_eq(String(main_inst.call("_step_sound_for_map", 6)), "step_palembang", "step_sound_palembang")
 	expect(main_inst.has_method("_daily_streak_label"), "daily_label_helper_exists")
 	if main_inst.has_method("_daily_streak_label"):
 		expect_eq(String(main_inst.call("_daily_streak_label", 3)), "Streak harian: 3 hari", "daily_label_day_three")
@@ -1548,6 +1551,7 @@ func test_semarang_milestones_and_daily_label() -> bool:
 	var sound_inst: Node = sound_script.new() as Node
 	sound_inst.call("build_streams")
 	expect((sound_inst.get("streams") as Dictionary).has("step_semarang"), "sound_step_semarang")
+	expect((sound_inst.get("streams") as Dictionary).has("step_palembang"), "sound_step_palembang")
 	sound_inst.free()
 	var world: GameWorld = _make_world()
 	world.start_run()

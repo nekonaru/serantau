@@ -917,7 +917,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang"]
 
 
 	func _draw() -> void:
@@ -966,6 +966,24 @@ class FoodIcon:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			draw_line(c + Vector2(-u * 0.16, u * 0.07), c + Vector2(u * 0.16, -u * 0.07), Color(0.35, 0.62, 0.30, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0), u * 0.035)
 			draw_circle(c + Vector2(u * 0.28, u * 0.18), u * 0.09, Color(0.62, 0.34, 0.16, 1.0) if not dim else Color(0.74, 0.72, 0.68, 1.0))
+		elif kind == "palembang":
+			draw_set_transform(c + Vector2(0.0, u * 0.16), 0.0, Vector2(u * 0.44, u * 0.18))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.92, 0.90, 0.84, 1.0) if not dim else Color(0.68, 0.66, 0.62, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for slice_i: int in 3:
+				var slice_center: Vector2 = c + Vector2((float(slice_i) - 1.0) * u * 0.21, -u * 0.04 + float(slice_i % 2) * u * 0.07)
+				draw_set_transform(slice_center, -0.3 + float(slice_i) * 0.25, Vector2(u * 0.15, u * 0.10))
+				draw_circle(Vector2.ZERO, 1.0, Color(0.90, 0.72, 0.48, 1.0) if not dim else Color(0.74, 0.72, 0.68, 1.0))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				draw_circle(slice_center, u * 0.035, Color(0.72, 0.48, 0.24, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+			draw_polyline(PackedVector2Array([
+				c + Vector2(-u * 0.28, -u * 0.14),
+				c + Vector2(-u * 0.08, -u * 0.03),
+				c + Vector2(u * 0.14, -u * 0.12),
+				c + Vector2(u * 0.30, -u * 0.02),
+			]), Color(0.42, 0.24, 0.14, 1.0) if not dim else Color(0.70, 0.68, 0.64, 1.0), u * 0.035)
+			for cucumber_i: int in 3:
+				draw_circle(c + Vector2((float(cucumber_i) - 1.0) * u * 0.12, u * 0.13), u * 0.035, Color(0.45, 0.70, 0.35, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -1989,6 +2007,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_bandung"
 		"semarang":
 			return "step_semarang"
+		"palembang":
+			return "step_palembang"
 	return "step_jakarta"
 
 
