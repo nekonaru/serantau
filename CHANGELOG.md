@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.2.0
+
+Serantau v2.2.0 dresses the street with graffiti walls, overhead gantries, container liveries, road texture, and a trailing courier scarf.
+
+## New features
+
+- **Graffiti walls.** Seeded roadside panels with blob-and-arc graffiti in four color schemes, shaded by time and weather like other props.
+- **Overhead gantries.** Sign bridges spanning the road with a chevron sign, passing overhead as you run under them.
+
+## Improvements
+
+- **Textured asphalt.** Deterministic light and dark speckles scroll with the road surface, breaking up the flat asphalt.
+- **Container liveries.** Containers now tint per spawn seed, so no two look exactly alike.
+- **Trailing scarf.** The courier gains a gold scarf ribbon that streams behind the neck and waves with the run (still under reduce motion).
+- **Stronger speed streaks.** Edge streaks at high velocity are longer and slightly brighter.
+
 ## v2.1.2
 
 Serantau v2.1.2 fixes roof packages being hidden under the container top face.
