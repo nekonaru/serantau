@@ -377,6 +377,7 @@ func get_hud_state() -> Dictionary:
 		"packages": package_count,
 		"speed": speed_mps,
 		"map_name": String(map.get("name", "")),
+		"map_index": current_map_index,
 		"time_name": GameConfig.TIME_NAMES[current_time_index],
 		"time_index": current_time_index,
 		"weather_name": GameConfig.WEATHER_NAMES[current_weather_index],
@@ -2192,6 +2193,31 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 		if palembang_night > 0.05:
 			for deck_light_i: int in 12:
 				draw_circle(Vector2(size.x * (0.04 + float(deck_light_i) * 0.083), ampera_deck_y - 2.0), maxf(2.0, size.x * 0.004), Color(1.0, 0.84, 0.42, palembang_night * 0.9))
+	elif map_id == "makassar":
+		var fort_wall_y: float = horizon - size.x * 0.075
+		draw_rect(Rect2(size.x * 0.10, fort_wall_y, size.x * 0.80, size.x * 0.075), silhouette)
+		for bastion_frac: float in [0.18, 0.50, 0.82]:
+			var bastion_x: float = size.x * bastion_frac
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(bastion_x - size.x * 0.075, fort_wall_y + size.x * 0.010),
+				Vector2(bastion_x, fort_wall_y - size.x * 0.055),
+				Vector2(bastion_x + size.x * 0.075, fort_wall_y + size.x * 0.010),
+				Vector2(bastion_x + size.x * 0.035, fort_wall_y + size.x * 0.050),
+				Vector2(bastion_x - size.x * 0.035, fort_wall_y + size.x * 0.050),
+			]), silhouette.lightened(0.06))
+		for merlon_i: int in 9:
+			var merlon_x: float = size.x * (0.13 + float(merlon_i) * 0.0925)
+			draw_rect(Rect2(merlon_x, fort_wall_y - size.x * 0.014, size.x * 0.030, size.x * 0.014), silhouette.darkened(0.10))
+		var gate_w: float = size.x * 0.075
+		var gate_sky: Color = _sky_colors()[1] as Color
+		draw_rect(Rect2(size.x * 0.5 - gate_w * 0.5, horizon - size.x * 0.045, gate_w, size.x * 0.045), gate_sky)
+		draw_circle(Vector2(size.x * 0.5, horizon - size.x * 0.045), gate_w * 0.5, gate_sky)
+		var makassar_night: float = _night_factor()
+		if makassar_night > 0.05:
+			var makassar_light: Color = Color(1.0, 0.84, 0.42, makassar_night * 0.9)
+			for fort_light_i: int in 8:
+				draw_circle(Vector2(size.x * (0.16 + float(fort_light_i) * 0.095), fort_wall_y + size.x * 0.028), maxf(2.0, size.x * 0.004), makassar_light)
+			draw_circle(Vector2(size.x * 0.5, horizon - size.x * 0.052), maxf(2.5, size.x * 0.005), makassar_light)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90

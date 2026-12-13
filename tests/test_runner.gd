@@ -63,6 +63,7 @@ func _initialize() -> void:
 		"test_mission_bars_step_and_horn",
 		"test_rain_ambience_and_hud_weather",
 		"test_semarang_milestones_and_daily_label",
+		"test_makassar_and_area_music",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -89,7 +90,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 7, "map_count_seven")
+	expect_eq(GameConfig.map_count(), 8, "map_count_eight")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1565,5 +1566,31 @@ func test_semarang_milestones_and_daily_label() -> bool:
 		world.current_map_index = 5
 		var tinted: Color = world.call("_area_tint", Color(0.42, 0.44, 0.50, 1.0), 0.5) as Color
 		expect(tinted.r != 0.42 or tinted.g != 0.44, "area_tint_changes_color")
+	world.queue_free()
+	return true
+
+
+func test_makassar_and_area_music() -> bool:
+	var makassar: Dictionary = GameConfig.map_data(7)
+	expect_eq(String(makassar.get("id", "")), "makassar", "makassar_map_id")
+	expect_eq(String(makassar.get("special_name", "")), "Coto Makassar", "makassar_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 7)), "step_makassar", "step_sound_makassar")
+	expect(main_inst.has_method("_music_variant_for"), "music_variant_helper_exists")
+	if main_inst.has_method("_music_variant_for"):
+		expect_eq(int(main_inst.call("_music_variant_for", 0, 0)), 0, "music_variant_origin")
+		expect_eq(int(main_inst.call("_music_variant_for", 3, 5)), 0, "music_variant_wraps_by_area")
+		expect_eq(int(main_inst.call("_music_variant_for", 1, 2)), 3, "music_variant_area_plus_time")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_makassar"), "sound_step_makassar")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_map_index = 7
+	expect_eq(int(world.get_hud_state().get("map_index", -1)), 7, "hud_map_index")
 	world.queue_free()
 	return true

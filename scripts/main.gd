@@ -917,7 +917,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar"]
 
 
 	func _draw() -> void:
@@ -984,6 +984,20 @@ class FoodIcon:
 			]), Color(0.42, 0.24, 0.14, 1.0) if not dim else Color(0.70, 0.68, 0.64, 1.0), u * 0.035)
 			for cucumber_i: int in 3:
 				draw_circle(c + Vector2((float(cucumber_i) - 1.0) * u * 0.12, u * 0.13), u * 0.035, Color(0.45, 0.70, 0.35, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
+		elif kind == "makassar":
+			draw_set_transform(c + Vector2(0.0, u * 0.10), 0.0, Vector2(u * 0.42, u * 0.24))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.38, 0.50, 0.58, 1.0) if not dim else Color(0.66, 0.68, 0.66, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(c + Vector2(0.0, u * 0.03), 0.0, Vector2(u * 0.35, u * 0.16))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.80, 0.62, 0.38, 1.0) if not dim else Color(0.74, 0.72, 0.68, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for ketupat_i: int in 3:
+				var ketupat_center: Vector2 = c + Vector2((float(ketupat_i) - 1.0) * u * 0.17, -u * 0.08)
+				draw_set_transform(ketupat_center, PI * 0.25, Vector2(u * 0.075, u * 0.075))
+				draw_circle(Vector2.ZERO, 1.0, Color(0.94, 0.90, 0.78, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for shallot_i: int in 4:
+				draw_circle(c + Vector2((float(shallot_i) - 1.5) * u * 0.11, u * 0.045), u * 0.022, Color(0.55, 0.32, 0.16, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -1583,6 +1597,10 @@ func _set_label_text(label: Label, value: String) -> void:
 	label.text = value
 
 
+func _music_variant_for(time_index: int, map_index: int) -> int:
+	return int(posmod(float(time_index + map_index), 4.0))
+
+
 func _hud_bits_text(hud: Dictionary) -> String:
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
@@ -1622,7 +1640,7 @@ func _refresh_hud() -> void:
 	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
 	_set_label_text(keys_label, "Kunci " + str(SaveData.get_keys()))
 	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
-	var variant_index: int = int(hud.get("time_index", 0))
+	var variant_index: int = _music_variant_for(int(hud.get("time_index", 0)), int(hud.get("map_index", 0)))
 	if variant_index != _last_music_variant:
 		_last_music_variant = variant_index
 		SoundBank.set_music_variant(variant_index)
@@ -2009,6 +2027,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_semarang"
 		"palembang":
 			return "step_palembang"
+		"makassar":
+			return "step_makassar"
 	return "step_jakarta"
 
 

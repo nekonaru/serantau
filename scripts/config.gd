@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.17.0"
+const GAME_VERSION := "2.18.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -148,6 +148,18 @@ const MAPS: Array = [
 		"road": Color(0.320, 0.330, 0.360, 1.0),
 		"accent": Color(0.780, 0.280, 0.180, 1.0),
 		"special_color": Color(0.820, 0.550, 0.250, 1.0),
+	},
+	{
+		"id": "makassar",
+		"name": "Makassar",
+		"tagline": "Benteng Rotterdam dan Pantai Losari",
+		"special_name": "Coto Makassar",
+		"sky_top": Color(0.400, 0.670, 0.850, 1.0),
+		"sky_bottom": Color(0.920, 0.880, 0.720, 1.0),
+		"ground": Color(0.460, 0.660, 0.430, 1.0),
+		"road": Color(0.330, 0.340, 0.350, 1.0),
+		"accent": Color(0.150, 0.550, 0.550, 1.0),
+		"special_color": Color(0.750, 0.580, 0.350, 1.0),
 	},
 ]
 
