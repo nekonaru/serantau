@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.19.0
+
+Serantau v2.19.0 adds Bali and caches the area accent used by obstacle tints.
+
+## New features
+
+- **Bali area.** A ninth area with a split temple gate silhouette of two stepped towers, gate lanterns at night, and sate lilit as the special package.
+
+## Improvements
+
+- **Cached area accent.** Obstacle and prop tints now reuse the current area accent instead of copying the map dictionary on every draw.
+
 ## v2.18.0
 
 Serantau v2.18.0 adds Makassar and varies the music by area as well as time of day.

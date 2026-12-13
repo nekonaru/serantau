@@ -917,7 +917,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali"]
 
 
 	func _draw() -> void:
@@ -998,6 +998,21 @@ class FoodIcon:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			for shallot_i: int in 4:
 				draw_circle(c + Vector2((float(shallot_i) - 1.5) * u * 0.11, u * 0.045), u * 0.022, Color(0.55, 0.32, 0.16, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+		elif kind == "bali":
+			draw_set_transform(c + Vector2(0.0, u * 0.18), 0.0, Vector2(u * 0.44, u * 0.16))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.92, 0.90, 0.84, 1.0) if not dim else Color(0.68, 0.66, 0.62, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for skewer_i: int in 3:
+				var skewer_base: Vector2 = c + Vector2(-u * 0.22 + float(skewer_i) * u * 0.16, u * 0.14 - float(skewer_i) * u * 0.03)
+				var skewer_tip: Vector2 = skewer_base + Vector2(u * 0.20, -u * 0.34)
+				draw_line(skewer_base, skewer_tip, Color(0.62, 0.42, 0.22, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0), u * 0.028)
+				for meat_i: int in 3:
+					var meat_t: float = 0.30 + float(meat_i) * 0.22
+					var meat_pos: Vector2 = skewer_base.lerp(skewer_tip, meat_t)
+					draw_set_transform(meat_pos, -0.9, Vector2(u * 0.075, u * 0.050))
+					draw_circle(Vector2.ZERO, 1.0, Color(0.78, 0.48, 0.24, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_circle(c + Vector2(u * 0.30, u * 0.14), u * 0.075, Color(0.55, 0.30, 0.16, 1.0) if not dim else Color(0.72, 0.70, 0.66, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -2029,6 +2044,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_palembang"
 		"makassar":
 			return "step_makassar"
+		"bali":
+			return "step_bali"
 	return "step_jakarta"
 
 

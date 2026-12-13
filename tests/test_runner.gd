@@ -64,6 +64,7 @@ func _initialize() -> void:
 		"test_rain_ambience_and_hud_weather",
 		"test_semarang_milestones_and_daily_label",
 		"test_makassar_and_area_music",
+		"test_bali_and_accent_cache",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -90,7 +91,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 8, "map_count_eight")
+	expect_eq(GameConfig.map_count(), 9, "map_count_nine")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1592,5 +1593,31 @@ func test_makassar_and_area_music() -> bool:
 	world.start_run()
 	world.current_map_index = 7
 	expect_eq(int(world.get_hud_state().get("map_index", -1)), 7, "hud_map_index")
+	world.queue_free()
+	return true
+
+
+func test_bali_and_accent_cache() -> bool:
+	var bali: Dictionary = GameConfig.map_data(8)
+	expect_eq(String(bali.get("id", "")), "bali", "bali_map_id")
+	expect_eq(String(bali.get("special_name", "")), "Sate Lilit", "bali_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 8)), "step_bali", "step_sound_bali")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_bali"), "sound_step_bali")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	expect(world.has_method("_map_accent"), "map_accent_helper_exists")
+	if world.has_method("_map_accent"):
+		world.current_map_index = 5
+		var semarang_accent: Color = world.call("_map_accent") as Color
+		world.current_map_index = 7
+		var makassar_accent: Color = world.call("_map_accent") as Color
+		expect(makassar_accent != semarang_accent, "map_accent_updates_with_area")
 	world.queue_free()
 	return true
