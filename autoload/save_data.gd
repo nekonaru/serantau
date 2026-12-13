@@ -31,6 +31,7 @@ func default_data() -> Dictionary:
 		"completed_missions": 0,
 		"tour_best_score": 0,
 		"tour_week": 0,
+		"area_best_distance": {},
 		"upgrade_levels": {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1},
 		"missions_active": [],
 		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default", "board_default", "courier_default"],
@@ -125,6 +126,14 @@ func _sanitize() -> void:
 	data["completed_missions"] = maxi(int(data.get("completed_missions", 0)), 0)
 	data["tour_best_score"] = maxi(int(data.get("tour_best_score", 0)), 0)
 	data["tour_week"] = maxi(int(data.get("tour_week", 0)), 0)
+	if not (data.get("area_best_distance", null) is Dictionary):
+		data["area_best_distance"] = {}
+	else:
+		var cleaned_bests: Dictionary = {}
+		var raw_bests: Dictionary = data.get("area_best_distance", {}) as Dictionary
+		for best_key_v: Variant in raw_bests.keys():
+			cleaned_bests[String(best_key_v)] = maxi(int(raw_bests[best_key_v]), 0)
+		data["area_best_distance"] = cleaned_bests
 	if not (data.get("upgrade_levels", null) is Dictionary):
 		data["upgrade_levels"] = {"magnet": 1, "drone": 1, "sneakers": 1, "ojek": 1, "board": 1}
 	else:
@@ -389,7 +398,7 @@ func check_missions() -> Array:
 	return completed
 
 
-func record_run(score: int, distance: int, deliveries: int, packages: int, best_streak: int = 0, drone_uses: int = 0) -> void:
+func record_run(score: int, distance: int, deliveries: int, packages: int, best_streak: int = 0, drone_uses: int = 0, area_distances: Dictionary = {}) -> void:
 	data["best_score"] = maxi(int(data.get("best_score", 0)), score)
 	data["best_distance"] = maxi(int(data.get("best_distance", 0)), distance)
 	data["total_runs"] = int(data.get("total_runs", 0)) + 1
@@ -398,6 +407,15 @@ func record_run(score: int, distance: int, deliveries: int, packages: int, best_
 	data["total_distance_m"] = int(data.get("total_distance_m", 0)) + distance
 	data["best_streak"] = maxi(int(data.get("best_streak", 0)), best_streak)
 	data["drone_uses"] = int(data.get("drone_uses", 0)) + maxi(drone_uses, 0)
+	var area_bests: Dictionary = (data.get("area_best_distance", {}) as Dictionary).duplicate()
+	for area_key_v: Variant in area_distances.keys():
+		var area_index: int = int(area_key_v)
+		if area_index < 0 or area_index >= GameConfig.map_count():
+			continue
+		var area_id: String = String(GameConfig.map_data(area_index).get("id", ""))
+		if area_id != "":
+			area_bests[area_id] = maxi(int(area_bests.get(area_id, 0)), int(float(area_distances[area_key_v])))
+	data["area_best_distance"] = area_bests
 	data["first_run_done"] = true
 	save_data()
 	data_changed.emit()
