@@ -58,6 +58,7 @@ func _initialize() -> void:
 		"test_courier_upgrades_and_multiplier",
 		"test_yogyakarta_and_tour",
 		"test_final_polish_feedback",
+		"test_shop_filters_and_hud_polish",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1370,4 +1371,46 @@ func test_final_polish_feedback() -> bool:
 				pitch_seen = true
 		expect(pitch_seen, "pickup_pitch_override_applies")
 	inst.free()
+	return true
+
+
+func test_shop_filters_and_hud_polish() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("set_shop_filter"), "shop_filter_exists")
+	if main_inst.has_method("set_shop_filter"):
+		main_inst.call("set_shop_filter", "courier")
+		expect(bool(main_inst.call("_shop_item_visible", "courier")), "shop_filter_shows_courier")
+		expect(not bool(main_inst.call("_shop_item_visible", "uniform")), "shop_filter_hides_uniform")
+		main_inst.call("set_shop_filter", "upgrade")
+		expect(not bool(main_inst.call("_shop_item_visible", "board")), "shop_filter_upgrade_hides_cosmetic")
+		main_inst.call("set_shop_filter", "all")
+		expect(bool(main_inst.call("_shop_item_visible", "cap")), "shop_filter_all_shows_cap")
+	expect(main_inst.has_method("_step_sound_for_map"), "step_sound_picker_exists")
+	if main_inst.has_method("_step_sound_for_map"):
+		expect_eq(String(main_inst.call("_step_sound_for_map", 2)), "step_surabaya", "step_sound_surabaya")
+		expect_eq(String(main_inst.call("_step_sound_for_map", 3)), "step_yogyakarta", "step_sound_yogyakarta")
+	main_inst.free()
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var save_inst: Node = save_script.new() as Node
+	save_inst.set("save_path", "user://test_serantau_daily_bonus.json")
+	save_inst.call("reset_all")
+	expect(save_inst.has_method("daily_bonus_money"), "daily_bonus_helper_exists")
+	if save_inst.has_method("daily_bonus_money"):
+		expect_eq(int(save_inst.call("daily_bonus_money", 3)), 5000, "daily_bonus_day_three")
+		expect_eq(int(save_inst.call("daily_bonus_money", 7)), 25000, "daily_bonus_day_seven")
+		expect_eq(int(save_inst.call("daily_bonus_money", 10)), 5000, "daily_bonus_day_ten_cycle")
+	save_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	var streams: Dictionary = sound_inst.get("streams") as Dictionary
+	expect(streams.has("step_surabaya"), "sound_step_surabaya")
+	expect(streams.has("step_yogyakarta"), "sound_step_yogyakarta")
+	sound_inst.free()
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_permanent_score_multiplier(2.5)
+	expect_eq(float(world.get_hud_state().get("score_mult", 0.0)), 2.5, "hud_score_multiplier")
+	world.queue_free()
 	return true
