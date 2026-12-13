@@ -81,6 +81,14 @@ var streak_count: int = 0
 var streak_left: float = 0.0
 var run_best_streak: int = 0
 var run_drone_uses: int = 0
+var chase_active: bool = false
+var caught: bool = false
+var board_ready: bool = false
+var board_charge: int = 0
+var board_breaks: int = 0
+var board_color: Color = Color(0.071, 0.200, 0.231, 1.0)
+var board_accent: Color = GameConfig.COL_GOLD
+var _board_break_left: float = 0.0
 var _drone_spawn_left: float = 0.0
 var throw_pose_left: float = 0.0
 var throw_side: int = 0
@@ -152,6 +160,12 @@ func set_cosmetics(uniform: Color, bag: Color, cap: Color, uniform_accent_color:
 	queue_redraw()
 
 
+func set_board_cosmetic(board: Color, accent: Color) -> void:
+	board_color = board
+	board_accent = accent
+	queue_redraw()
+
+
 func set_reduce_flash(enabled: bool) -> void:
 	reduce_flash = enabled
 
@@ -184,8 +198,19 @@ func set_idle_mode() -> void:
 	sneakers_left = 0.0
 	streak_count = 0
 	streak_left = 0.0
+	chase_active = false
+	caught = false
+	board_ready = false
+	board_charge = 0
+	board_breaks = 0
+	_board_break_left = 0.0
 	hint_text = ""
 	banner_text = ""
+	banner_left = 0.0
+	_banner_priority = 0
+	_queued_banner_text = ""
+	_queued_banner_duration = 0.0
+	_queued_banner_priority = 0
 	queue_redraw()
 
 
@@ -221,6 +246,12 @@ func start_run() -> void:
 	streak_left = 0.0
 	run_best_streak = 0
 	run_drone_uses = 0
+	chase_active = true
+	caught = false
+	board_ready = true
+	board_charge = 0
+	board_breaks = 0
+	_board_break_left = 0.0
 	_drone_spawn_left = 0.0
 	current_map_index = _random_start_map()
 	current_time_index = 0
@@ -259,7 +290,13 @@ func start_run() -> void:
 	hint_slid = false
 	house_side = 0
 	house_zone_ready = false
-	_show_banner("Lari! Ambil paket, antar ke rumah.", 2.2)
+	banner_text = ""
+	banner_left = 0.0
+	_banner_priority = 0
+	_queued_banner_text = ""
+	_queued_banner_duration = 0.0
+	_queued_banner_priority = 0
+	_show_banner("Lari! Satpam depo mengejar!", 2.2)
 	queue_redraw()
 
 
@@ -304,6 +341,11 @@ func get_hud_state() -> Dictionary:
 		"fly_left": fly_left,
 		"sneakers_left": sneakers_left,
 		"streak_mult": streak_multiplier(),
+		"chase": chase_active,
+		"caught": caught,
+		"board_ready": board_ready,
+		"board_charge": board_charge,
+		"board_needed": GameConfig.BOARD_RECHARGE_PACKAGES,
 		"house_side": side,
 		"house_zone": zone,
 		"hint": hint_text,
@@ -402,6 +444,10 @@ func advance_simulation(delta: float) -> void:
 		_move_objects(move_speed, delta)
 
 	if state == State.RUNNING:
+		if chase_active and distance_m >= GameConfig.CHASE_DISTANCE_METERS:
+			chase_active = false
+			_show_banner("Lolos dari satpam depo!", 1.8, 2)
+			feedback.emit("escape")
 		_update_lane(delta)
 		_update_jump(delta)
 		_update_spawning()
@@ -423,6 +469,8 @@ func get_run_stats() -> Dictionary:
 		"carried": package_count,
 		"best_streak": run_best_streak,
 		"drone_uses": run_drone_uses,
+		"caught": caught,
+		"board_breaks": board_breaks,
 	}
 
 
@@ -462,6 +510,7 @@ func _update_timers(delta: float) -> void:
 				_drone_spawn_left = 1.1
 				_spawn_air_packages()
 	sneakers_left = maxf(sneakers_left - delta, 0.0)
+	_board_break_left = maxf(_board_break_left - delta, 0.0)
 	if streak_left > 0.0:
 		streak_left -= delta
 		if streak_left <= 0.0:
@@ -1021,6 +1070,20 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 		_spawn_burst(_player_screen_pos() + Vector2(0.0, -70.0), GameConfig.COL_BLUE, 14, 220.0, 0.50, 5.0, 300.0)
 		feedback.emit("shield")
 		return
+	if board_ready:
+		board_ready = false
+		board_charge = 0
+		board_breaks += 1
+		_board_break_left = 0.45
+		invincible_left = maxf(invincible_left, GameConfig.BOARD_INVINCIBLE_DURATION)
+		obstacle["broken"] = true
+		shake_left = 0.25
+		shake_power = 8.0
+		_show_banner("Papan Kurir pecah!", 1.6, 2)
+		_spawn_burst(_player_screen_pos() + Vector2(0.0, 6.0 - _surface_px()), _shade(board_accent), 16, 240.0, 0.50, 5.0, 260.0)
+		feedback.emit("board_break")
+		return
+	caught = chase_active
 	state = State.CRASHED
 	grounded = true
 	jump_height = 0.0
@@ -1034,13 +1097,15 @@ func _hit_obstacle(obstacle: Dictionary) -> void:
 	shake_left = 0.35
 	shake_power = 10.0
 	_spawn_burst(_player_screen_pos() + Vector2(0.0, -70.0), GameConfig.COL_RED, 18, 260.0, 0.60, 6.0, 340.0)
-	feedback.emit("crash")
+	feedback.emit("caught" if caught else "crash")
 	crashed.emit()
 
 
 func revive_run() -> void:
 	if state != State.CRASHED:
 		return
+	chase_active = false
+	caught = false
 	state = State.RUNNING
 	grounded = true
 	jump_height = 0.0
@@ -1074,6 +1139,13 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 		var food_id: String = String(map.get("id", "map")) + "_food"
 		food_collected.emit(food_id)
 		_show_banner("Oleh-oleh: " + String(map.get("special_name", "")), 2.0)
+	if not special and not board_ready:
+		board_charge += 1
+		if board_charge >= GameConfig.BOARD_RECHARGE_PACKAGES:
+			board_ready = true
+			board_charge = 0
+			_show_banner("Papan Kurir siap lagi!", 1.6, 2)
+			feedback.emit("board_ready")
 	if package_count < GameConfig.MAX_PACKAGES:
 		package_count += 1
 		_bump_streak(1)
@@ -1593,6 +1665,7 @@ func _draw() -> void:
 	_draw_landmark(size, horizon)
 	_draw_ground_and_road(size, horizon)
 	_draw_sorted_objects(size)
+	_draw_chasers(size)
 	_draw_player(size)
 	_draw_gate(size)
 	_draw_particles()
@@ -2401,6 +2474,55 @@ func _apply_squash(point: Vector2, feet: Vector2, scale_x: float, scale_y: float
 	return Vector2(feet.x + (point.x - feet.x) * scale_x, feet.y - (feet.y - point.y) * scale_y)
 
 
+func _draw_chasers(size: Vector2) -> void:
+	if not chase_active and not caught:
+		return
+	var progress: float = clampf(distance_m / GameConfig.CHASE_DISTANCE_METERS, 0.0, 1.0)
+	if caught:
+		progress = minf(progress, 0.82)
+	var s: float = _width_scale(size) * lerpf(1.02, 0.52, progress)
+	var player_x: float = _player_screen_pos().x
+	var base_y: float = size.y * 0.985
+	var phase: float = 0.0 if reduce_motion else run_phase
+	var swing: float = sin(phase) * 20.0 * s
+	var guard_feet: Vector2 = Vector2(player_x - (150.0 + progress * 130.0) * _width_scale(size), base_y)
+	var dog_feet: Vector2 = Vector2(player_x + (165.0 + progress * 120.0) * _width_scale(size), base_y + 8.0 * s)
+	var navy: Color = _shade(Color(0.10, 0.16, 0.36, 1.0))
+	var skin: Color = _shade(Color(0.88, 0.66, 0.50, 1.0))
+	_draw_ellipse(guard_feet + Vector2(0.0, 4.0 * s), Vector2(62.0 * s, 12.0 * s), Color(0.0, 0.0, 0.0, 0.22))
+	draw_line(guard_feet + Vector2(-14.0 * s, -72.0 * s), guard_feet + Vector2(-24.0 * s + swing, -4.0 * s), navy, 15.0 * s)
+	draw_line(guard_feet + Vector2(16.0 * s, -72.0 * s), guard_feet + Vector2(26.0 * s - swing, -4.0 * s), navy, 15.0 * s)
+	draw_rect(Rect2(guard_feet.x - 34.0 * s, guard_feet.y - 150.0 * s, 68.0 * s, 84.0 * s), navy)
+	draw_line(guard_feet + Vector2(-34.0 * s, -118.0 * s), guard_feet + Vector2(34.0 * s, -118.0 * s), _shade(GameConfig.COL_GOLD_LIGHT), 8.0 * s)
+	draw_line(guard_feet + Vector2(-32.0 * s, -140.0 * s), guard_feet + Vector2(-58.0 * s + swing * 0.6, -82.0 * s), navy, 13.0 * s)
+	draw_line(guard_feet + Vector2(32.0 * s, -140.0 * s), guard_feet + Vector2(58.0 * s - swing * 0.6, -82.0 * s), navy, 13.0 * s)
+	draw_circle(guard_feet + Vector2(0.0, -172.0 * s), 27.0 * s, skin)
+	draw_colored_polygon(PackedVector2Array([
+		guard_feet + Vector2(-28.0 * s, -188.0 * s),
+		guard_feet + Vector2(28.0 * s, -188.0 * s),
+		guard_feet + Vector2(16.0 * s, -212.0 * s),
+		guard_feet + Vector2(-16.0 * s, -212.0 * s),
+	]), _shade(GameConfig.COL_GOLD))
+	draw_line(guard_feet + Vector2(-30.0 * s, -186.0 * s), guard_feet + Vector2(30.0 * s, -186.0 * s), navy, 7.0 * s)
+	var dog_body: Color = _shade(Color(0.62, 0.42, 0.24, 1.0))
+	var dog_dark: Color = _shade(Color(0.34, 0.22, 0.14, 1.0))
+	_draw_ellipse(dog_feet + Vector2(0.0, 4.0 * s), Vector2(66.0 * s, 11.0 * s), Color(0.0, 0.0, 0.0, 0.20))
+	for leg_x: float in [-34.0, -12.0, 18.0, 40.0]:
+		var leg_swing: float = swing * (0.5 if int(leg_x) % 2 == 0 else -0.5)
+		draw_line(dog_feet + Vector2(leg_x * s, -34.0 * s), dog_feet + Vector2(leg_x * s + leg_swing, -2.0 * s), dog_dark, 9.0 * s)
+	_draw_ellipse(dog_feet + Vector2(0.0, -46.0 * s), Vector2(62.0 * s, 30.0 * s), dog_body)
+	draw_circle(dog_feet + Vector2(56.0 * s, -66.0 * s), 24.0 * s, dog_body)
+	draw_colored_polygon(PackedVector2Array([
+		dog_feet + Vector2(38.0 * s, -82.0 * s),
+		dog_feet + Vector2(50.0 * s, -104.0 * s),
+		dog_feet + Vector2(62.0 * s, -80.0 * s),
+	]), dog_dark)
+	draw_circle(dog_feet + Vector2(74.0 * s, -58.0 * s), 8.0 * s, dog_dark)
+	var tail_wave: float = 0.0 if reduce_motion else sin(phase * 1.6) * 10.0 * s
+	draw_line(dog_feet + Vector2(-56.0 * s, -58.0 * s), dog_feet + Vector2(-82.0 * s, -84.0 * s + tail_wave), dog_dark, 8.0 * s)
+	draw_line(dog_feet + Vector2(34.0 * s, -48.0 * s), dog_feet + Vector2(58.0 * s, -70.0 * s), _shade(GameConfig.COL_RED), 7.0 * s)
+
+
 func _draw_player(size: Vector2) -> void:
 	var s: float = _width_scale(size) * (1.0 + clampf((current_move_speed - 14.0) / 4.0, 0.0, 1.0) * 0.06)
 	var ground_pos: Vector2 = _screen_pos_for(player_lane_pos, 0.0)
@@ -2412,6 +2534,18 @@ func _draw_player(size: Vector2) -> void:
 	var total_height_now: float = jump_height + surface_height + fly_height
 	var shadow_alpha: float = clampf(0.28 - total_height_now * 0.08, 0.08, 0.28)
 	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s - _surface_px()), Vector2(62.0 * s * maxf(1.0 - total_height_now * 0.12, 0.35), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
+	if board_ready and state != State.CRASHED:
+		var board_pos: Vector2 = feet + Vector2(clampf(_lane_velocity * 1.5, -8.0, 8.0) * s, 7.0 * s)
+		_draw_ellipse(board_pos, Vector2(58.0 * s, 10.0 * s), _shade(board_color))
+		draw_line(board_pos + Vector2(-50.0 * s, -2.0 * s), board_pos + Vector2(50.0 * s, -2.0 * s), _shade(board_accent), 5.0 * s)
+		draw_circle(board_pos + Vector2(-34.0 * s, 4.0 * s), 6.0 * s, GameConfig.COL_INK)
+		draw_circle(board_pos + Vector2(34.0 * s, 4.0 * s), 6.0 * s, GameConfig.COL_INK)
+	if _board_break_left > 0.0:
+		var frag_alpha: float = clampf(_board_break_left / 0.45, 0.0, 1.0)
+		var frag_color: Color = _shade(board_accent)
+		frag_color.a *= frag_alpha
+		draw_line(feet + Vector2(-8.0 * s, 8.0 * s), feet + Vector2(-52.0 * s, 22.0 * s), frag_color, 6.0 * s)
+		draw_line(feet + Vector2(10.0 * s, 8.0 * s), feet + Vector2(54.0 * s, 24.0 * s), frag_color, 6.0 * s)
 	var lamp_night_now: float = _night_factor()
 	if lamp_night_now > 0.02:
 		var lamp_points := PackedVector2Array([

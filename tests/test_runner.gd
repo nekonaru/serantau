@@ -53,6 +53,7 @@ func _initialize() -> void:
 		"test_container_collect_gates",
 		"test_prop_variety",
 		"test_container_skill_streaks",
+		"test_opening_chase_and_board",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -215,6 +216,7 @@ func test_world_run() -> bool:
 func test_world_crash() -> bool:
 	var world: GameWorld = _make_world()
 	world.start_run()
+	world.set("board_ready", false)
 	world.set_player_lane_for_test(0)
 	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
 	for i: int in 12:
@@ -355,6 +357,7 @@ func test_gate_safety_and_house_conflicts() -> bool:
 func test_pause_during_crash() -> bool:
 	var world: GameWorld = _make_world()
 	world.start_run()
+	world.set("board_ready", false)
 	world.set_player_lane_for_test(0)
 	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
 	for i: int in 12:
@@ -414,6 +417,7 @@ func test_safe_insets() -> bool:
 func test_no_collect_while_crashed() -> bool:
 	var world: GameWorld = _make_world()
 	world.start_run()
+	world.set("board_ready", false)
 	world.set_player_lane_for_test(0)
 	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 0.6)
 	world.packages.append({"z": 0.6, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false})
@@ -761,6 +765,7 @@ func test_magnet_flyby() -> bool:
 func test_airborne_crash() -> bool:
 	var world: GameWorld = _make_world()
 	world.start_run()
+	world.set("board_ready", false)
 	world.set_player_lane_for_test(0)
 	world.try_jump()
 	for i: int in 6:
@@ -890,6 +895,7 @@ func test_container_surface() -> bool:
 	world.queue_free()
 	var side_world: GameWorld = _make_world()
 	side_world.start_run()
+	side_world.set("board_ready", false)
 	side_world.set_player_lane_for_test(0)
 	side_world.call("debug_spawn_obstacle", 3, 0, 2.0)
 	for i: int in 4:
@@ -1106,4 +1112,40 @@ func test_prop_variety() -> bool:
 	expect(kinds_seen.has("wall"), "prop_wall_spawned")
 	expect(kinds_seen.has("gantry"), "prop_gantry_spawned")
 	world.queue_free()
+	return true
+
+
+func test_opening_chase_and_board() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	expect(world.get("chase_active") == true, "chase_active_at_run_start")
+	expect(world.get("board_ready") == true, "board_ready_at_run_start")
+	world.set_player_lane_for_test(0)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.RUNNING, "board_saves_first_crash")
+	expect(world.get("board_ready") != true, "board_consumed_on_crash")
+	expect(world.invincible_left > 0.0, "board_grants_short_invincibility")
+	world.set("board_charge", 24)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 1, 2.0)
+	world.packages.append({"z": 2.0, "lane": 0, "lane_pos": 0.0, "special": false, "taken": false, "flying": false, "surface": 0.0})
+	for i: int in 10:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.get("board_ready") == true, "board_recharges_from_packages")
+	world.set("board_ready", false)
+	world.set("invincible_left", 0.0)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.CRASHED, "second_crash_ends_run")
+	expect(world.get("caught") == true, "crash_during_chase_is_caught")
+	world.queue_free()
+	var escape_world: GameWorld = _make_world()
+	escape_world.start_run()
+	escape_world.set("distance_m", 119.0)
+	for i: int in 30:
+		escape_world.advance_simulation(1.0 / 60.0)
+	expect(escape_world.get("chase_active") != true, "chase_ends_after_safe_distance")
+	escape_world.queue_free()
 	return true

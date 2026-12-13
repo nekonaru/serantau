@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.4.0"
+const GAME_VERSION := "2.5.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -54,6 +54,9 @@ const DRONE_DURATION := 4.0
 const SNEAKERS_DURATION := 6.0
 const SNEAKERS_JUMP_MULT := 1.35
 const STREAK_TIMEOUT := 4.0
+const CHASE_DISTANCE_METERS := 120.0
+const BOARD_RECHARGE_PACKAGES := 25
+const BOARD_INVINCIBLE_DURATION := 2.0
 
 const WEATHER_NAMES: Array[String] = ["Cerah", "Hujan", "Badai"]
 const TIME_NAMES: Array[String] = ["Pagi", "Siang", "Sore", "Malam"]
@@ -108,6 +111,10 @@ const SHOP_ITEMS: Array = [
 	{"id": "cap_default", "category": "cap", "name": "Topi Kurir", "price": 0, "color_a": Color(0.722, 0.537, 0.231, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Topi emas dengan napas kecil."},
 	{"id": "cap_cream", "category": "cap", "name": "Topi Krim", "price": 20000, "color_a": Color(0.976, 0.953, 0.902, 1.0), "color_b": Color(0.071, 0.200, 0.231, 1.0), "desc": "Topi krem yang lembut."},
 	{"id": "cap_red", "category": "cap", "name": "Topi Merah", "price": 50000, "color_a": Color(0.850, 0.270, 0.220, 1.0), "color_b": Color(0.976, 0.953, 0.902, 1.0), "desc": "Topi merah yang mudah terlihat."},
+	{"id": "board_default", "category": "board", "name": "Papan Kurir Klasik", "price": 0, "color_a": Color(0.071, 0.200, 0.231, 1.0), "color_b": Color(0.722, 0.537, 0.231, 1.0), "desc": "Papan andalan. Melindungi sekali setiap lari."},
+	{"id": "board_teal", "category": "board", "name": "Papan Kurir Teal", "price": 30000, "color_a": Color(0.071, 0.450, 0.500, 1.0), "color_b": Color(0.55, 0.95, 0.90, 1.0), "desc": "Kulit papan teal dengan garis terang."},
+	{"id": "board_red", "category": "board", "name": "Papan Kurir Merah", "price": 60000, "color_a": Color(0.780, 0.220, 0.180, 1.0), "color_b": Color(1.0, 0.80, 0.45, 1.0), "desc": "Kulit papan merah yang mencolok."},
+	{"id": "board_gold", "category": "board", "name": "Papan Kurir Emas", "price": 120000, "color_a": Color(0.850, 0.600, 0.180, 1.0), "color_b": Color(1.0, 0.95, 0.70, 1.0), "desc": "Kulit papan emas untuk kurir tercepat."},
 ]
 
 const MISSIONS: Array = [
