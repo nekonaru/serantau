@@ -809,11 +809,15 @@ func _update_spawning() -> void:
 			next_obstacle_at = maxf(next_obstacle_at, safe_until_m)
 		else:
 			if _spawn_obstacle_pattern():
-				var gap_seconds: float = rng.randf_range(1.15, 1.55)
-				if distance_m < 250.0:
-					gap_seconds = rng.randf_range(1.35, 1.70)
-				elif distance_m >= 800.0:
-					gap_seconds = rng.randf_range(1.0, 1.30)
+				var gap_seconds: float
+				if tour_mode:
+					gap_seconds = _tour_gap_seconds()
+				else:
+					gap_seconds = rng.randf_range(1.15, 1.55)
+					if distance_m < 250.0:
+						gap_seconds = rng.randf_range(1.35, 1.70)
+					elif distance_m >= 800.0:
+						gap_seconds = rng.randf_range(1.0, 1.30)
 				var gap: float = maxf(15.0, speed_mps * gap_seconds) + _last_spawn_extra
 				next_obstacle_at = distance_m + gap
 			else:
@@ -836,6 +840,16 @@ func _update_spawning() -> void:
 	if distance_m >= next_powerup_at:
 		_spawn_powerup()
 		next_powerup_at = distance_m + rng.randf_range(620.0, 950.0)
+
+
+func _tour_gap_seconds() -> float:
+	var local_rng := RandomNumberGenerator.new()
+	local_rng.seed = tour_seed + 555000 + _pattern_spawn_count * 104729
+	if distance_m < 250.0:
+		return local_rng.randf_range(1.35, 1.70)
+	if distance_m >= 800.0:
+		return local_rng.randf_range(1.0, 1.30)
+	return local_rng.randf_range(1.15, 1.55)
 
 
 func _spawn_prop() -> void:
@@ -921,7 +935,12 @@ func _spawn_obstacle_pattern() -> bool:
 		var pool: Array = _pattern_pool()
 		if pool.is_empty():
 			return false
-		pattern = _resolve_house_pattern_conflict(pool[rng.randi_range(0, pool.size() - 1)] as Array)
+		var pick_rng: RandomNumberGenerator = rng
+		if tour_mode:
+			var local_rng := RandomNumberGenerator.new()
+			local_rng.seed = tour_seed + _pattern_spawn_count * 7919
+			pick_rng = local_rng
+		pattern = _resolve_house_pattern_conflict(pool[pick_rng.randi_range(0, pool.size() - 1)] as Array)
 	if _pattern_has_truck(pattern) and not _truck_spawn_clearance():
 		_pending_pattern = pattern.duplicate()
 		return false

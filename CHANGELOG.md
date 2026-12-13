@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.11.0
+
+Serantau v2.11.0 makes the weekly tour truly pattern-seeded and clears the HUD status layout.
+
+## Improvements
+
+- **Deterministic tour patterns.** Tour obstacle choices and gaps now use their own seeded generator by pattern count, so roadside props and package rolls cannot shift the weekly course.
+- **Music reset in menu.** Returning to the menu resets the adaptive music pitch to its base value.
+- **Clearer HUD stacking.** Status effects use one shared text builder and the house direction label sits below them instead of overlapping.
+- **Tour record on game over.** Tour runs now show the weekly tour record beside the overall record when one exists.
+
 ## v2.10.0
 
 Serantau v2.10.0 makes the shop browsable, the daily bonus visible, and the run score clearer.
