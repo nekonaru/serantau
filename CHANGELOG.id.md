@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.16.0
+
+Serantau v2.16.0 menggabungkan banner milestone dan gerbang, memberi tint area pada rintangan, dan menyalakan landmark pada malam hari.
+
+## Peningkatan
+
+- **Banner milestone gabungan.** Pada gerbang 1000 meter, banner milestone dan selamat datang kini menjadi satu baris dan bukan lagi milestone menyembunyikan nama daerah.
+- **Streak harian lebih jelas.** Header misi kini terbaca sebagai panjang streak dalam hari.
+- **Rintangan dan rumah bertint area.** Atap rumah, banner overhead, kabin truk, dan penghalang penuh kini berpadu menuju aksen daerah saat ini.
+- **Landmark menyala malam hari.** Lampu dek Surabaya, jendela dan lampu Tugu Yogyakarta, jendela Bandung, dan lampu lengkung Semarang menyala pada malam hari.
+
 ## v2.15.0
 
 Serantau v2.15.0 menambahkan Semarang, penanda 1000 meter, dan streak harian yang terlihat.

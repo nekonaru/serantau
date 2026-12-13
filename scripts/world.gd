@@ -1514,7 +1514,14 @@ func _try_deliver(dir: int) -> bool:
 	return true
 
 
+func _area_tint(base: Color, amount: float) -> Color:
+	var map: Dictionary = GameConfig.map_data(current_map_index)
+	var accent: Color = map.get("accent", GameConfig.COL_RED) as Color
+	return _shade(base).lerp(_shade(accent), clampf(amount, 0.0, 1.0))
+
+
 func _update_map_time_weather(delta: float) -> void:
+	var gate_text: String = ""
 	var segment: int = int(distance_m / GameConfig.MAP_LENGTH_METERS)
 	if segment > last_map_segment:
 		last_map_segment = segment
@@ -1546,7 +1553,8 @@ func _update_map_time_weather(delta: float) -> void:
 				obstacle["z"] = float(obstacle.get("z", 0.0)) + GameConfig.MAP_SAFE_METERS
 				obstacles[i] = obstacle
 		var map: Dictionary = GameConfig.map_data(current_map_index)
-		_show_banner("Selamat datang di " + String(map.get("name", "")), 2.4, 2)
+		gate_text = "Selamat datang di " + String(map.get("name", ""))
+		_show_banner(gate_text, 2.4, 2)
 		feedback.emit("gate")
 
 	var time_segment: int = int(distance_m / GameConfig.TIME_LENGTH_METERS)
@@ -1558,7 +1566,10 @@ func _update_map_time_weather(delta: float) -> void:
 	var current_milestone: int = int(distance_m / 1000.0)
 	if current_milestone > milestone_segment:
 		milestone_segment = current_milestone
-		_show_banner(str(current_milestone * 1000) + " m!", 1.6, 3)
+		var milestone_text: String = str(current_milestone * 1000) + " m!"
+		if gate_text != "":
+			milestone_text += " • " + gate_text
+		_show_banner(milestone_text, 1.6, 3)
 		feedback.emit("milestone")
 
 	if pending_next_map < 0 and GameConfig.map_count() > 1 and not tour_mode:
@@ -2042,6 +2053,10 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			Vector2(size.x * 0.21, horizon),
 		]), silhouette)
 		draw_circle(Vector2(size.x * 0.225, horizon - size.x * 0.035), size.x * 0.012, silhouette)
+		var surabaya_night: float = _night_factor()
+		if surabaya_night > 0.05:
+			for light_i: int in 12:
+				draw_circle(Vector2(size.x * (0.04 + float(light_i) * 0.083), deck_y - 2.0), maxf(2.0, size.x * 0.004), Color(1.0, 0.84, 0.42, surabaya_night * 0.9))
 	elif map_id == "yogyakarta":
 		var roof_rng := RandomNumberGenerator.new()
 		roof_rng.seed = 55
@@ -2075,6 +2090,13 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			var tree_x: float = size.x * tree_x_frac
 			draw_line(Vector2(tree_x, horizon), Vector2(tree_x, horizon - size.x * 0.045), silhouette, 3.0)
 			draw_circle(Vector2(tree_x, horizon - size.x * 0.062), size.x * 0.026, silhouette.lightened(0.10))
+		var yogyakarta_night: float = _night_factor()
+		if yogyakarta_night > 0.05:
+			var light_color: Color = Color(1.0, 0.84, 0.42, yogyakarta_night * 0.9)
+			for light_frac: float in [0.14, 0.24, 0.38, 0.62, 0.74, 0.86]:
+				draw_rect(Rect2(size.x * light_frac, horizon - size.x * 0.032, maxf(4.0, size.x * 0.008), maxf(5.0, size.x * 0.010)), light_color)
+			for light_step: int in 3:
+				draw_circle(Vector2(tugu_x, tugu_top + size.x * (0.07 + float(light_step) * 0.055)), maxf(2.0, size.x * 0.004), light_color)
 	elif map_id == "bandung":
 		var city_rng := RandomNumberGenerator.new()
 		city_rng.seed = 88
@@ -2107,6 +2129,12 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			var bandung_tree_x: float = size.x * bandung_tree_frac
 			draw_line(Vector2(bandung_tree_x, horizon), Vector2(bandung_tree_x, horizon - size.x * 0.040), silhouette, 3.0)
 			draw_circle(Vector2(bandung_tree_x, horizon - size.x * 0.056), size.x * 0.024, silhouette.lightened(0.10))
+		var bandung_night: float = _night_factor()
+		if bandung_night > 0.05:
+			var bandung_light: Color = Color(1.0, 0.84, 0.42, bandung_night * 0.9)
+			for window_i: int in range(-2, 3):
+				draw_rect(Rect2(center_x + float(window_i) * size.x * 0.048 - size.x * 0.005, horizon - size.x * 0.048, maxf(5.0, size.x * 0.010), maxf(6.0, size.x * 0.013)), bandung_light)
+			draw_rect(Rect2(center_x - size.x * 0.006, horizon - size.x * 0.150, maxf(5.0, size.x * 0.012), maxf(7.0, size.x * 0.016)), bandung_light)
 	elif map_id == "semarang":
 		var sky_bottom: Color = _sky_colors()[1] as Color
 		var hall_x: float = size.x * 0.08
@@ -2134,6 +2162,11 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 				Vector2(tower_x + tower_w * 0.68, tower_top + size.x * 0.048),
 			]), silhouette.darkened(0.15))
 			draw_rect(Rect2(tower_x - size.x * 0.012, tower_top + size.x * 0.075, size.x * 0.024, size.x * 0.055), sky_bottom)
+		var semarang_night: float = _night_factor()
+		if semarang_night > 0.05:
+			for arch_light_i: int in 9:
+				var arch_light_x: float = hall_x + size.x * 0.055 + float(arch_light_i) * size.x * 0.092 + size.x * 0.026
+				draw_circle(Vector2(arch_light_x, horizon - size.x * 0.026), maxf(2.5, size.x * 0.005), Color(1.0, 0.84, 0.42, semarang_night * 0.9))
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
@@ -2496,7 +2529,7 @@ func _draw_house(house: Dictionary, size: Vector2) -> void:
 		s *= 1.0 + 0.035 * sin(run_clock * 8.0)
 	var delivered: bool = bool(house.get("delivered", false))
 	var wall: Color = _shade(Color(0.97, 0.90, 0.76, 1.0))
-	var roof: Color = _shade(GameConfig.COL_RED.darkened(0.08))
+	var roof: Color = _area_tint(GameConfig.COL_RED.darkened(0.08), 0.35)
 	draw_rect(Rect2(x - 62.0 * s, y - 92.0 * s, 124.0 * s, 92.0 * s), wall)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(x - 76.0 * s, y - 92.0 * s),
@@ -2681,7 +2714,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		draw_line(base + Vector2(-54.0 * s, 0.0), base + Vector2(-54.0 * s, -152.0 * s), post_color, 9.0 * s)
 		draw_line(base + Vector2(54.0 * s, 0.0), base + Vector2(54.0 * s, -152.0 * s), post_color, 9.0 * s)
 		var banner_rect := Rect2(base.x - 62.0 * s, base.y - 154.0 * s, 124.0 * s, 60.0 * s)
-		draw_rect(banner_rect, _shade(GameConfig.COL_GOLD))
+		draw_rect(banner_rect, _area_tint(GameConfig.COL_GOLD, 0.35))
 		_draw_polyline(PackedVector2Array([
 			banner_rect.position,
 			banner_rect.position + Vector2(banner_rect.size.x, 0.0),
@@ -2712,7 +2745,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 		draw_line(cargo_rect.position + Vector2(10.0 * s, 28.0 * s), cargo_rect.position + Vector2(cargo_rect.size.x - 10.0 * s, 28.0 * s), accent, 9.0 * s)
 		draw_line(cargo_rect.position + Vector2(10.0 * s, 48.0 * s), cargo_rect.position + Vector2(cargo_rect.size.x - 10.0 * s, 48.0 * s), _shade(GameConfig.COL_TEAL_DARK), 5.0 * s)
 		var cab_rect := Rect2(base.x - 56.0 * s, base.y - 96.0 * s, 112.0 * s, 96.0 * s)
-		draw_rect(cab_rect, _shade(GameConfig.COL_RED))
+		draw_rect(cab_rect, _area_tint(GameConfig.COL_RED, 0.30))
 		draw_rect(Rect2(cab_rect.position + Vector2(10.0 * s, 10.0 * s), Vector2(cab_rect.size.x - 20.0 * s, 34.0 * s)), _shade(Color(0.45, 0.75, 0.92, 1.0)))
 		draw_rect(Rect2(cab_rect.position + Vector2(0.0, cab_rect.size.y - 14.0 * s), Vector2(cab_rect.size.x, 14.0 * s)), _shade(GameConfig.COL_TEAL_DARK))
 		var headlight_color: Color = GameConfig.COL_GOLD_LIGHT if _cart_blink_on(z) else _shade(Color(0.75, 0.62, 0.30, 1.0))
@@ -2725,7 +2758,7 @@ func _draw_obstacle(obstacle: Dictionary, size: Vector2) -> void:
 	else:
 		_draw_ellipse(base + Vector2(0.0, 2.0 * s), Vector2(70.0 * s, 11.0 * s), Color(0.0, 0.0, 0.0, 0.20))
 		var rect := Rect2(base.x - 54.0 * s, base.y - 158.0 * s, 108.0 * s, 158.0 * s)
-		draw_rect(rect, _shade(Color(0.42, 0.44, 0.50, 1.0)))
+		draw_rect(rect, _area_tint(Color(0.42, 0.44, 0.50, 1.0), 0.28))
 		_draw_polyline(PackedVector2Array([
 			rect.position,
 			rect.position + Vector2(rect.size.x, 0.0),

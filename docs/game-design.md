@@ -22,7 +22,7 @@ The game ships as a sideloaded Android APK built with Godot. Windows builds are 
 
 The view is fake 3D from behind and slightly above the courier. Far objects are small near the vanishing point and grow as they approach. The player stays at a fixed screen position near the bottom. The road, lanes, houses, and roadside props move toward the player by distance in meters.
 
-The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain. Shield and board saves trigger a brief stumble wobble, near misses add a small camera kick, speed lines appear at high speed or high streak, pickup pitch rises with streak, and music pitch rises in discrete steps with speed and streak. A caught courier is drawn with the guard and dog close beside them.
+The visual direction uses the supplied Serantau identity: deep teal, warm gold, cream, and bright flat colors with strong outlines. Obstacles keep a bright outline at night and in rain. Shield and board saves trigger a brief stumble wobble, near misses add a small camera kick, speed lines appear at high speed or high streak, pickup pitch rises with streak, and music pitch rises in discrete steps with speed and streak. A caught courier is drawn with the guard and dog close beside them. House roofs, overhead banners, truck cabs, and full barriers blend toward the current area accent, and landmarks gain warm window and deck lights at night.
 
 ## Controls
 
@@ -40,7 +40,7 @@ Swipes use the dominant axis. One swipe performs one action. Jump input is buffe
 
 - Start speed is 8 meters per second.
 - Speed rises by 0.5 every 200 meters, up to 18 meters per second.
-- A banner and chime mark every 1000 meters.
+- A banner and chime mark every 1000 meters, combining with the welcome banner when a gate falls on the same distance.
 - One crash ends the run unless a shield, the Courier board, or an invincibility effect is active, or the courier spends one key to revive once per run.
 - Every run opens with a 120 meter chase by a depot guard and dog. A crash during the chase is a catch unless a shield or board saves the run. Escaping the chase distance ends the pursuit.
 - Every obstacle pattern must leave at least one valid solution.
@@ -139,7 +139,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.15.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, and distance milestones.
+8. Post-launch systems shipped through v2.16.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, the weekly Nusantara Tour, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, and night landmark lights.
 
 ## Zero cost release notes
 
