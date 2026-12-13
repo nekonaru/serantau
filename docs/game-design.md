@@ -103,6 +103,7 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Bali:** split temple gate silhouette with two stepped towers, sate lilit as the special package. Cultural structures stay respectful roadside decoration with lantern lights at night.
 - **Lombok:** Mount Rinjani cone silhouette with crater notch and slope lake, ayam taliwang as the special package.
 - **Medan:** Istana Maimun silhouette with three domes, arched facade, and side towers, bika ambon as the special package.
+- **Solo:** Keraton silhouette with a stepped central gate and layered palace roofs, timlo solo as the special package. Cultural structures stay respectful roadside decoration with lantern lights at night.
 
 The map changes every 500 meters through a welcome gate whose banner names the destination area. The first 45 meters after a gate are obstacle free and show the area name. The maps differ only in backdrop, colors, obstacle skins, and special package. They share the same gameplay rules.
 
@@ -144,7 +145,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.22.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, and best distance per area.
+8. Post-launch systems shipped through v2.23.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, and best distance per area.
 
 ## Zero cost release notes
 

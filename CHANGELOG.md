@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.23.0
+
+Serantau v2.23.0 adds Solo, completing the twelve-area collection grid.
+
+## New features
+
+- **Solo area.** A twelfth area with a Keraton silhouette of a stepped central gate and layered palace roofs, and timlo solo as the special package.
+
 ## v2.22.0
 
 Serantau v2.22.0 adds Medan and keeps your best tour score per area.
