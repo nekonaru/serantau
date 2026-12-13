@@ -160,5 +160,15 @@ func _run() -> void:
 	_advance(world, 2)
 	await _wait(0.2)
 	await _save_shot(out_dir, "20-street-art")
+	main.call("_begin_run")
+	_advance(world, 30)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "21-chase-board")
+	world.call("debug_spawn_obstacle", 0, 0, 1.0)
+	_advance(world, 12)
+	await process_frame
+	await process_frame
+	await _save_shot(out_dir, "22-board-break")
 	print("matrix done -> ", out_dir)
 	quit(0)

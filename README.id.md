@@ -67,8 +67,10 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | Fitur | Keterangan |
 |---------|-------------|
 | **Runner tiga jalur** | Geser atau pakai tombol untuk pindah jalur, lompat melewati rintangan rendah, dan meluncur di bawah rintangan tinggi |
+| **Pengejaran pembuka** | Satpam depo dan anjing mengejarmu selama 120 m pertama. Tabrakan saat itu berarti tertangkap kecuali jas hujan atau papan menyelamatkanmu |
+| **Papan Kurir** | Papan yang dibawa setiap lari pecah pada satu tabrakan dan bukan mengakhiri lari. Kumpulkan 25 paket untuk mengisi ulangnya |
 | **Pola rintangan terperiksa** | Setiap pola menyisakan jalan yang sah dan mengatur jarak baris menurut kecepatan saat ini, sehingga lari tetap adil pada 18 m/detik |
-| **Kenaikan kecepatan** | Kecepatan naik dari 8 m/detik sampai 18 m/detik setiap 200 m, dengan tabrakan sekali selesai dan mulai lagi seketika |
+| **Kenaikan kecepatan** | Kecepatan naik dari 8 m/detik sampai 18 m/detik setiap 200 m, dengan mulai lagi seketika setelah tabrakan |
 
 ### Pengantaran
 
@@ -102,7 +104,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 
 | Fitur | Keterangan |
 |---------|-------------|
-| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, dan topi kosmetik. Kosmetik tidak pernah mengubah gameplay |
+| **Toko kurir** | Belanjakan rupiah hasil antaran untuk seragam, tas, topi, dan kulit papan kosmetik. Kosmetik tidak pernah mengubah gameplay |
 | **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial. Kumpulkan sekali untuk membuka keripik sanjai, kerak telor, atau rawon selamanya |
 | **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci. Kunci menghidupkanmu sekali per lari dari layar selesai |
 | **Simpanan lokal** | Dompet, kunci, rekor, kosmetik, koleksi, misi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |

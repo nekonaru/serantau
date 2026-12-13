@@ -29,11 +29,12 @@ func default_data() -> Dictionary:
 		"daily_last_date": "",
 		"daily_streak": 0,
 		"missions_active": [],
-		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default"],
+		"owned_cosmetics": ["uniform_default", "tas_default", "cap_default", "board_default"],
 		"equipped": {
 			"uniform": "uniform_default",
 			"bag": "tas_default",
 			"cap": "cap_default",
+			"board": "board_default",
 		},
 		"collection": {},
 		"settings": {
@@ -119,9 +120,9 @@ func _sanitize() -> void:
 	if not (data.get("daily_last_date", null) is String):
 		data["daily_last_date"] = ""
 	if not (data.get("owned_cosmetics", null) is Array):
-		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default"]
+		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default", "board_default"]
 	if not (data.get("equipped", null) is Dictionary):
-		data["equipped"] = {"uniform": "uniform_default", "bag": "tas_default", "cap": "cap_default"}
+		data["equipped"] = {"uniform": "uniform_default", "bag": "tas_default", "cap": "cap_default", "board": "board_default"}
 	if not (data.get("collection", null) is Dictionary):
 		data["collection"] = {}
 	if not (data.get("settings", null) is Dictionary):
@@ -133,7 +134,7 @@ func _sanitize() -> void:
 
 func _restore_starters_and_validate_nested() -> void:
 	var owned: Array = data.get("owned_cosmetics", []) as Array
-	for starter: String in ["uniform_default", "tas_default", "cap_default"]:
+	for starter: String in ["uniform_default", "tas_default", "cap_default", "board_default"]:
 		if not owned.has(starter):
 			owned.append(starter)
 	data["owned_cosmetics"] = owned
@@ -142,6 +143,7 @@ func _restore_starters_and_validate_nested() -> void:
 		"uniform": "uniform_default",
 		"bag": "tas_default",
 		"cap": "cap_default",
+		"board": "board_default",
 	}
 	for category_v: Variant in equipped_defaults.keys():
 		var category: String = String(category_v)

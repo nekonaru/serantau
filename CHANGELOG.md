@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.5.0
+
+Serantau v2.5.0 starts every run with a depot guard chase and adds a rechargeable Courier board.
+
+## New features
+
+- **Opening chase.** A depot guard and dog chase the courier through the first 120 meters. Crashing during the chase means caught unless a shield or board saves the run.
+- **Courier board.** Every run starts with a board that breaks on one crash and grants brief invincibility. Collect 25 packages to recharge it, and buy cosmetic board skins in the shop.
+
+## Bug fixes
+
+- **Stale banners.** Starting a new run now clears queued banners from the previous run.
+
 ## v2.4.0
 
 Serantau v2.4.0 darkens the sky with the weather and draws a lightning bolt with storm flashes.

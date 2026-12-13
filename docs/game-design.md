@@ -40,7 +40,8 @@ Swipes use the dominant axis. One swipe performs one action. Jump input is buffe
 
 - Start speed is 8 meters per second.
 - Speed rises by 0.5 every 200 meters, up to 18 meters per second.
-- One crash ends the run unless a shield or invincibility effect is active, or the courier spends one key to revive once per run.
+- One crash ends the run unless a shield, the Courier board, or an invincibility effect is active, or the courier spends one key to revive once per run.
+- Every run opens with a 120 meter chase by a depot guard and dog. A crash during the chase is a catch unless a shield or board saves the run. Escaping the chase distance ends the pursuit.
 - Every obstacle pattern must leave at least one valid solution.
 - The first 40 meters of a run contain no obstacles.
 - Pause is automatic when the app loses focus.
@@ -84,6 +85,7 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Drone Kurir:** flies over every obstacle for 4 seconds, gathering a spawned line of airborne packages. Ground pickups are skipped while high, unless the magnet is active.
 - **Sepatu Lari:** jumps at 1.35 times the normal velocity for 6 seconds.
 - **Paket Misteri:** pays a random reward of rupiah, one key, or a random other power-up.
+- **Courier board:** equipped for every run. One fatal crash breaks it and grants 2 seconds of invincibility instead of ending the run. Collecting 25 packages recharges it. Board skins are cosmetic only.
 
 ## Maps
 
@@ -113,7 +115,7 @@ Screens are the main menu, how to play, shop, collection, missions, settings, pa
 
 Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, owned and equipped cosmetics, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; keys revive once per run. The first play session of each day grants a daily key reward on a 7-day cycle.
 
-The shop sells cosmetics only, paid with earned in-game money. Prices live in config and are tuned after measured runs.
+The shop sells cosmetics only, paid with earned in-game money. Prices live in config and are tuned after measured runs. Shop categories are uniform, bag, cap, and board skin.
 
 ## Performance rules
 

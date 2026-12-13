@@ -841,6 +841,8 @@ class CourierPreview:
 	var bag_accent: Color = Color(0.976, 0.953, 0.902, 1.0)
 	var cap_color: Color = Color(0.722, 0.537, 0.231, 1.0)
 	var cap_accent: Color = Color(0.071, 0.200, 0.231, 1.0)
+	var board_color: Color = Color(0.071, 0.200, 0.231, 1.0)
+	var board_accent: Color = Color(0.722, 0.537, 0.231, 1.0)
 	var _bob_time: float = 0.0
 
 	func _init() -> void:
@@ -859,6 +861,10 @@ class CourierPreview:
 		if not SaveData.setting_enabled("reduce_motion"):
 			c.y += sin(_bob_time * 2.4) * 3.0 * s
 		var skin: Color = Color(0.91, 0.71, 0.55, 1.0)
+		draw_set_transform(c + Vector2(0.0, 34.0 * s), 0.0, Vector2(34.0 * s, 7.0 * s))
+		draw_circle(Vector2.ZERO, 1.0, board_color)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_line(c + Vector2(-24.0 * s, 34.0 * s), c + Vector2(24.0 * s, 34.0 * s), board_accent, 3.0 * s)
 		draw_line(c + Vector2(-24.0 * s, 0.0), c + Vector2(-33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
 		draw_line(c + Vector2(24.0 * s, 0.0), c + Vector2(33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
 		draw_rect(Rect2(c.x - 26.0 * s, c.y - 6.0 * s, 52.0 * s, 48.0 * s), uniform_color)
@@ -1431,6 +1437,12 @@ func _refresh_hud() -> void:
 		_last_music_variant = variant_index
 		SoundBank.set_music_variant(variant_index)
 	var bits: Array[String] = []
+	if bool(hud.get("chase", false)):
+		bits.append("Dikejar satpam!")
+	if bool(hud.get("board_ready", false)):
+		bits.append("Papan siap")
+	elif int(hud.get("board_needed", 0)) > 0:
+		bits.append("Papan " + str(int(hud.get("board_charge", 0))) + "/" + str(int(hud.get("board_needed", 0))))
 	if bool(hud.get("shield", false)):
 		bits.append("Jas Hujan aktif")
 	if float(hud.get("invincible_left", 0.0)) > 0.0:
@@ -1466,6 +1478,7 @@ func _refresh_shop() -> void:
 		var preview_uniform: Dictionary = GameConfig.shop_item(SaveData.equipped_id("uniform"))
 		var preview_bag: Dictionary = GameConfig.shop_item(SaveData.equipped_id("bag"))
 		var preview_cap: Dictionary = GameConfig.shop_item(SaveData.equipped_id("cap"))
+		var preview_board: Dictionary = GameConfig.shop_item(SaveData.equipped_id("board"))
 		if not preview_uniform.is_empty():
 			shop_preview.uniform_color = preview_uniform.get("color_a", GameConfig.COL_TEAL) as Color
 			shop_preview.uniform_accent = preview_uniform.get("color_b", GameConfig.COL_GOLD) as Color
@@ -1475,8 +1488,11 @@ func _refresh_shop() -> void:
 		if not preview_cap.is_empty():
 			shop_preview.cap_color = preview_cap.get("color_a", GameConfig.COL_GOLD) as Color
 			shop_preview.cap_accent = preview_cap.get("color_b", GameConfig.COL_TEAL_DARK) as Color
+		if not preview_board.is_empty():
+			shop_preview.board_color = preview_board.get("color_a", GameConfig.COL_TEAL) as Color
+			shop_preview.board_accent = preview_board.get("color_b", GameConfig.COL_GOLD) as Color
 		shop_preview.queue_redraw()
-		shop_equipped_label.text = "Seragam: " + String(preview_uniform.get("name", "-")) + "\nTas: " + String(preview_bag.get("name", "-")) + "\nTopi: " + String(preview_cap.get("name", "-"))
+		shop_equipped_label.text = "Seragam: " + String(preview_uniform.get("name", "-")) + "\nTas: " + String(preview_bag.get("name", "-")) + "\nTopi: " + String(preview_cap.get("name", "-")) + "\nPapan: " + String(preview_board.get("name", "-"))
 	for child: Node in shop_list.get_children():
 		shop_list.remove_child(child)
 		child.queue_free()
@@ -1622,6 +1638,9 @@ func _apply_cosmetics() -> void:
 	var bag_accent: Color = (bag_item.get("color_b", GameConfig.COL_CREAM) as Color) if not bag_item.is_empty() else GameConfig.COL_CREAM
 	var cap_accent: Color = (cap_item.get("color_b", GameConfig.COL_TEAL_DARK) as Color) if not cap_item.is_empty() else GameConfig.COL_TEAL_DARK
 	world.set_cosmetics(uniform_color, bag_color, cap_color, uniform_accent, bag_accent, cap_accent)
+	var board_item: Dictionary = GameConfig.shop_item(SaveData.equipped_id("board"))
+	if not board_item.is_empty():
+		world.set_board_cosmetic(board_item.get("color_a", GameConfig.COL_TEAL) as Color, board_item.get("color_b", GameConfig.COL_GOLD) as Color)
 
 
 func _on_delivery_made(amount: int, _package_count: int) -> void:
@@ -1693,6 +1712,16 @@ func _on_world_feedback(kind: String) -> void:
 		"shield":
 			SoundBank.play("shield")
 			_vibrate(90)
+		"board_break":
+			SoundBank.play("board_break")
+			_vibrate(110)
+		"board_ready":
+			SoundBank.play("board_ready")
+		"caught":
+			SoundBank.play("caught")
+			_vibrate(180)
+		"escape":
+			SoundBank.play("escape")
 		"crash":
 			SoundBank.play("crash")
 			_vibrate(160)
