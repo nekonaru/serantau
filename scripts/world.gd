@@ -969,6 +969,7 @@ func _spawn_obstacle_pattern() -> bool:
 			"broken": false,
 			"len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0,
 			"seed": rng.randf(),
+			"row": _pattern_spawn_count,
 		})
 	return true
 
@@ -984,6 +985,7 @@ func _spawn_freight_lane(lane: int, near_far_z: float) -> void:
 			"len": GameConfig.CONTAINER_LEN,
 			"seed": rng.randf(),
 			"freight_segment": segment,
+			"row": _pattern_spawn_count,
 		})
 
 
@@ -2167,6 +2169,29 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			for arch_light_i: int in 9:
 				var arch_light_x: float = hall_x + size.x * 0.055 + float(arch_light_i) * size.x * 0.092 + size.x * 0.026
 				draw_circle(Vector2(arch_light_x, horizon - size.x * 0.026), maxf(2.5, size.x * 0.005), Color(1.0, 0.84, 0.42, semarang_night * 0.9))
+	elif map_id == "palembang":
+		var ampera_deck_y: float = horizon - size.x * 0.055
+		for ampera_frac: float in [0.32, 0.68]:
+			var ampera_x: float = size.x * ampera_frac
+			var ampera_top: float = horizon - size.x * 0.20
+			draw_rect(Rect2(ampera_x - size.x * 0.020, ampera_top, size.x * 0.040, horizon - ampera_top), silhouette)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(ampera_x - size.x * 0.032, ampera_top + size.x * 0.012),
+				Vector2(ampera_x, ampera_top - size.x * 0.045),
+				Vector2(ampera_x + size.x * 0.032, ampera_top + size.x * 0.012),
+			]), silhouette.darkened(0.15))
+			for cable_side: float in [-1.0, 1.0]:
+				for cable_i: int in range(1, 4):
+					draw_line(Vector2(ampera_x, ampera_top + size.x * 0.015), Vector2(ampera_x + cable_side * float(cable_i) * size.x * 0.085, ampera_deck_y), silhouette, 2.0)
+		draw_rect(Rect2(0.0, ampera_deck_y, size.x, maxf(3.0, size.x * 0.008)), silhouette)
+		for truss_i: int in 8:
+			var truss_x: float = size.x * (0.06 + float(truss_i) * 0.11)
+			draw_line(Vector2(truss_x, ampera_deck_y + size.x * 0.008), Vector2(truss_x + size.x * 0.055, horizon), silhouette, 2.0)
+			draw_line(Vector2(truss_x + size.x * 0.055, ampera_deck_y + size.x * 0.008), Vector2(truss_x, horizon), silhouette, 2.0)
+		var palembang_night: float = _night_factor()
+		if palembang_night > 0.05:
+			for deck_light_i: int in 12:
+				draw_circle(Vector2(size.x * (0.04 + float(deck_light_i) * 0.083), ampera_deck_y - 2.0), maxf(2.0, size.x * 0.004), Color(1.0, 0.84, 0.42, palembang_night * 0.9))
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
@@ -2221,6 +2246,10 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 			Vector2(tower_x, base_y - size.x * 0.27),
 		]), silhouette)
 		draw_circle(Vector2(tower_x, base_y - size.x * 0.155), tower_w * 0.28, GameConfig.COL_CREAM)
+		var bukittinggi_night: float = _night_factor()
+		if bukittinggi_night > 0.05:
+			draw_circle(Vector2(tower_x, base_y - size.x * 0.155), tower_w * 0.42, Color(1.0, 0.84, 0.42, bukittinggi_night * 0.35))
+			draw_rect(Rect2(tower_x - tower_w * 0.18, base_y - size.x * 0.105, tower_w * 0.36, size.x * 0.018), Color(1.0, 0.84, 0.42, bukittinggi_night * 0.9))
 
 
 func _draw_ground_and_road(size: Vector2, horizon: float) -> void:
@@ -2444,7 +2473,7 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 		"bush":
 			_draw_ellipse(Vector2(x, y - 12.0 * s), Vector2(34.0 * s, 16.0 * s), _shade(GameConfig.COL_GREEN.darkened(0.18)))
 		"lamp":
-			draw_line(Vector2(x, y), Vector2(x, y - 92.0 * s), _shade(GameConfig.COL_TEAL), 5.0 * s)
+			draw_line(Vector2(x, y), Vector2(x, y - 92.0 * s), _area_tint(GameConfig.COL_TEAL, 0.25), 5.0 * s)
 			draw_circle(Vector2(x, y - 98.0 * s), 9.0 * s, Color(1.0, 0.85, 0.40, 1.0))
 			var lamp_night: float = _night_factor()
 			if lamp_night > 0.02:
@@ -2457,7 +2486,7 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 				Vector2(x + 46.0 * s, y - 62.0 * s),
 				Vector2(x + 34.0 * s, y - 84.0 * s),
 				Vector2(x - 34.0 * s, y - 84.0 * s),
-			]), _shade(GameConfig.COL_RED))
+			]), _area_tint(GameConfig.COL_RED, 0.35))
 		"wall":
 			var wall_seed: float = float(prop.get("seed", 0.5))
 			var wall_rect := Rect2(x - 78.0 * s, y - 66.0 * s, 156.0 * s, 66.0 * s)
@@ -2481,7 +2510,7 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 			var gantry_post: Color = _shade(GameConfig.COL_TEAL_DARK)
 			draw_line(Vector2(gantry_left_x, y), Vector2(gantry_left_x, gantry_top), gantry_post, maxf(2.0, 7.0 * s))
 			draw_line(Vector2(gantry_right_x, y), Vector2(gantry_right_x, gantry_top), gantry_post, maxf(2.0, 7.0 * s))
-			draw_rect(Rect2(gantry_left_x, gantry_top, gantry_right_x - gantry_left_x, 24.0 * s), _shade(GameConfig.COL_TEAL))
+			draw_rect(Rect2(gantry_left_x, gantry_top, gantry_right_x - gantry_left_x, 24.0 * s), _area_tint(GameConfig.COL_TEAL, 0.30))
 			var sign_w: float = 170.0 * s
 			var sign_center_x: float = (gantry_left_x + gantry_right_x) * 0.5
 			var sign_rect := Rect2(sign_center_x - sign_w * 0.5, gantry_top + 30.0 * s, sign_w, 38.0 * s)
@@ -2495,8 +2524,8 @@ func _draw_prop(prop: Dictionary, size: Vector2) -> void:
 			var sign_cy: float = sign_rect.position.y + sign_rect.size.y * 0.5
 			for chevron_i: int in 3:
 				var chevron_cx: float = sign_center_x + (float(chevron_i) - 1.0) * 34.0 * s
-				draw_line(Vector2(chevron_cx - 12.0 * s, sign_cy - 11.0 * s), Vector2(chevron_cx, sign_cy), _shade(GameConfig.COL_GOLD), 5.0 * s)
-				draw_line(Vector2(chevron_cx, sign_cy), Vector2(chevron_cx - 12.0 * s, sign_cy + 11.0 * s), _shade(GameConfig.COL_GOLD), 5.0 * s)
+				draw_line(Vector2(chevron_cx - 12.0 * s, sign_cy - 11.0 * s), Vector2(chevron_cx, sign_cy), _area_tint(GameConfig.COL_GOLD, 0.25), 5.0 * s)
+				draw_line(Vector2(chevron_cx, sign_cy), Vector2(chevron_cx - 12.0 * s, sign_cy + 11.0 * s), _area_tint(GameConfig.COL_GOLD, 0.25), 5.0 * s)
 		"kid":
 			_draw_mini_person(Vector2(x, y), s, Color(0.95, 0.75, 0.45, 1.0), GameConfig.COL_BLUE)
 		_:
