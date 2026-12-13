@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.1.0
+
+Serantau v2.1.0 mendandani pinggir jalan dengan dinding grafiti dan gapura overhead, serta menambah detail gerak kecil di sekitar kontainer dan pindah jalur.
+
+## Fitur baru
+
+- **Dinding grafiti dan gapura.** Properti pinggir jalan kini mencakup panel grafiti ber-seed dengan empat skema warna dan gapura tanda overhead dengan papan chevron yang membentang melintasi jalan.
+
+## Peningkatan
+
+- **Rusuk kontainer.** Sisi kontainer mendapat garis rusuk vertikal mengikuti perspektif.
+- **Debu pindah jalur.** Pindah jalur kini meniupkan sedikit debu di kaki kurir.
+- **Zoom kecepatan.** Kurir membesar hingga 6 persen pada kecepatan puncak untuk rasa melaju yang halus.
+- **Bayangan baris tinggi.** Tanda slide-under kini memberi bayangan tanah seperti rintangan lainnya.
+
 ## v2.0.8
 
 Serantau v2.0.8 menampilkan jumlah kunci pada heads-up display.

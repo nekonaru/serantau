@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.1.0
+
+Serantau v2.1.0 dresses the roadside with graffiti walls and overhead gantries, and adds small motion details around containers and lane changes.
+
+## New features
+
+- **Graffiti walls and gantries.** Roadside props now include seeded graffiti panels in four color schemes and overhead sign gantries with chevron signs spanning the road.
+
+## Improvements
+
+- **Container ribs.** Container sides gain vertical rib lines following the perspective.
+- **Lane-change dust.** Changing lanes now puffs a little dust at the courier's feet.
+- **Speed zoom.** The courier grows up to 6 percent at top speed for a subtle sense of rushing forward.
+- **High-barrier shadows.** Slide-under signs now cast a ground shadow like the other obstacles.
+
 ## v2.0.8
 
 Serantau v2.0.8 shows the key count in the heads-up display.

@@ -51,6 +51,7 @@ func _initialize() -> void:
 		"test_container_top_collect",
 		"test_container_break_drops_package",
 		"test_container_collect_gates",
+		"test_prop_variety",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1059,5 +1060,20 @@ func test_container_collect_gates() -> bool:
 		world.advance_simulation(1.0 / 60.0)
 	expect_eq(world.package_count, 0, "roof_skips_ground_package")
 	expect_eq(world.invincible_left, 0.0, "roof_skips_ground_powerup")
+	world.queue_free()
+	return true
+
+
+func test_prop_variety() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.rng.seed = 99
+	for i: int in 200:
+		world.call("_spawn_prop")
+	var kinds_seen: Dictionary = {}
+	for prop_v: Variant in world.props:
+		kinds_seen[String((prop_v as Dictionary).get("kind", ""))] = true
+	expect(kinds_seen.has("wall"), "prop_wall_spawned")
+	expect(kinds_seen.has("gantry"), "prop_gantry_spawned")
 	world.queue_free()
 	return true
