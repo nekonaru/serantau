@@ -206,7 +206,7 @@ func _run() -> void:
 	_advance(world, 30)
 	await process_frame
 	await process_frame
-	await _save_shot(out_dir, "26-yogyakarta-tour")
+	await _save_shot(out_dir, "26-tour-area")
 	main.call("_show_shop")
 	main.call("set_shop_filter", "upgrade")
 	await _wait(0.5)
