@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.3.0
+
+Serantau v2.3.0 adds drifting cloud shadows and daytime birds to the world.
+
+## Improvements
+
+- **Cloud shadows.** Soft dark ellipses drift across the ground and road at half the world speed, so the existing clouds finally cast visible shade.
+- **Daytime birds.** Three small birds flap across the sky in clear weather, freezing still under reduce motion and resting at night.
+
 ## v2.2.0
 
 Serantau v2.2.0 dresses the street with graffiti walls, overhead gantries, container liveries, road texture, and a trailing courier scarf.
