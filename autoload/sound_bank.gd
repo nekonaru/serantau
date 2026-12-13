@@ -20,6 +20,9 @@ const SAMPLE_OVERRIDES: Dictionary = {
 var streams: Dictionary = {}
 var players: Array[AudioStreamPlayer] = []
 var music_player: AudioStreamPlayer
+var rain_player: AudioStreamPlayer
+var rain_level: int = 0
+var rain_started: bool = false
 var music_started: bool = false
 var _music_fade_tween: Tween
 var _pending_music_stream: AudioStream
@@ -35,6 +38,10 @@ func _ready() -> void:
 	music_player.bus = "Master"
 	add_child(music_player)
 	music_player.finished.connect(_on_music_finished)
+	rain_player = AudioStreamPlayer.new()
+	rain_player.bus = "Master"
+	add_child(rain_player)
+	rain_player.finished.connect(_on_rain_finished)
 	build_streams()
 
 
@@ -63,6 +70,7 @@ func build_streams() -> void:
 	streams["step_bandung"] = _noise_stream(0.07, 0.12, 720.0)
 	streams["land"] = _noise_stream(0.09, 0.16, 300.0)
 	streams["weather"] = _noise_stream(0.45, 0.20, 600.0)
+	streams["rain_ambient"] = _noise_stream(3.0, 0.50, 1800.0)
 	streams["shield"] = _tone_stream([220.0, 330.0], 0.14, 0.40)
 	streams["crash"] = _noise_stream(0.35, 0.50, 320.0)
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
@@ -77,6 +85,8 @@ func build_streams() -> void:
 		streams["music_" + str(variant_index)] = _music_stream_variant(variant_index)
 	_apply_sample_overrides()
 	music_player.stream = streams["music_0"] as AudioStream
+	if rain_player != null:
+		rain_player.stream = streams["rain_ambient"] as AudioStream
 	apply_volumes()
 
 
@@ -126,6 +136,37 @@ func set_music_intensity(level: int) -> void:
 			music_player.pitch_scale = 1.0
 
 
+func set_rain_intensity(level: int) -> void:
+	rain_level = clampi(level, 0, 2)
+	if rain_player == null:
+		return
+	if rain_level <= 0 or not _sfx_enabled():
+		rain_started = false
+		if rain_player.playing:
+			rain_player.stop()
+		return
+	if rain_player.stream == null and streams.has("rain_ambient"):
+		rain_player.stream = streams["rain_ambient"] as AudioStream
+	_update_rain_volume()
+	rain_started = true
+	if not rain_player.playing:
+		rain_player.play()
+
+
+func _update_rain_volume() -> void:
+	if rain_player == null:
+		return
+	var factor: float = 0.16 if rain_level >= 2 else 0.10
+	var volume: float = _setting_float("sfx_volume", 1.0) * factor
+	rain_player.volume_db = linear_to_db(maxf(volume, 0.001)) if volume > 0.01 else -80.0
+
+
+func _on_rain_finished() -> void:
+	if rain_started and rain_level > 0 and _sfx_enabled():
+		_update_rain_volume()
+		rain_player.play()
+
+
 func apply_volumes() -> void:
 	if music_player == null:
 		return
@@ -134,6 +175,8 @@ func apply_volumes() -> void:
 		_music_fade_tween.kill()
 	var music_volume: float = _setting_float("music_volume", 0.8)
 	music_player.volume_db = linear_to_db(maxf(music_volume, 0.001)) if music_volume > 0.01 else -80.0
+	if rain_started:
+		_update_rain_volume()
 
 
 func fade_music(scale_factor: float, duration: float) -> void:

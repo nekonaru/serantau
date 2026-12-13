@@ -56,6 +56,7 @@ var panel_margins: Array[MarginContainer] = []
 var _hud_text_cache: Dictionary = {}
 var _last_music_variant: int = -1
 var _last_music_intensity: int = -1
+var _last_rain_level: int = -1
 var setting_motion: CheckBox
 var music_volume_slider: HSlider
 var sfx_volume_slider: HSlider
@@ -440,7 +441,9 @@ func _build_hud() -> void:
 	powerup_label.offset_left = -400.0
 	powerup_label.offset_right = -16.0
 	powerup_label.offset_top = 78.0
-	powerup_label.offset_bottom = 110.0
+	powerup_label.offset_bottom = 142.0
+	powerup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	powerup_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	powerup_label.add_theme_constant_override("outline_size", 6)
 	powerup_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
 	hud_root.add_child(powerup_label)
@@ -449,8 +452,8 @@ func _build_hud() -> void:
 	delivery_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	delivery_label.offset_left = -320.0
 	delivery_label.offset_right = 320.0
-	delivery_label.offset_top = 122.0
-	delivery_label.offset_bottom = 168.0
+	delivery_label.offset_top = 150.0
+	delivery_label.offset_bottom = 196.0
 	delivery_label.add_theme_constant_override("outline_size", 8)
 	delivery_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.90))
 	hud_root.add_child(delivery_label)
@@ -1021,7 +1024,7 @@ func _build_shop() -> void:
 	filter_grid.add_theme_constant_override("h_separation", 8)
 	filter_grid.add_theme_constant_override("v_separation", 8)
 	vbox.add_child(filter_grid)
-	var filter_defs: Array = [["Semua", "all"], ["Kurir", "courier"], ["Papan", "board"], ["Alat", "gear"], ["Upgrade", "upgrade"]]
+	var filter_defs: Array = [["Semua", "all"], ["Kurir", "courier"], ["Papan", "board"], ["Gaya", "gear"], ["Upgrade", "upgrade"]]
 	for filter_def_v: Variant in filter_defs:
 		var filter_def: Array = filter_def_v as Array
 		var filter_id: String = String(filter_def[1])
@@ -1337,6 +1340,7 @@ func _build_howto() -> void:
 		"Saat sudah dekat, geser ke arah rumah untuk melempar paket.",
 		"Makin banyak paket yang terantar, makin besar uangmu.",
 		"Papan Kurir pecah pada satu tabrakan. Kumpulkan paket untuk mengisi ulangnya.",
+		"120 meter pertama: satpam depo mengejar. Tabrakan saat itu berarti tertangkap kecuali papan atau jas hujan menyelamatkanmu.",
 		"Tingkatkan power-up dan selesaikan misi untuk pengganda skor permanen.",
 		"Jangan menabrak rintangan. Tanpa perlindungan, satu tabrakan selesai!",
 	]
@@ -1376,7 +1380,9 @@ func _show_only(panel_name: String) -> void:
 func _show_menu() -> void:
 	screen = Screen.MENU
 	_last_music_intensity = 0
+	_last_rain_level = 0
 	SoundBank.set_music_intensity(0)
+	SoundBank.set_rain_intensity(0)
 	SoundBank.set_music_suspended(false)
 	SoundBank.apply_volumes()
 	world.set_idle_mode()
@@ -1508,7 +1514,7 @@ func _apply_safe_area() -> void:
 		powerup_label.offset_top = 78.0 + insets.y
 		powerup_label.offset_right = -16.0 - insets.z
 	if delivery_label != null:
-		delivery_label.offset_top = 122.0 + insets.y
+		delivery_label.offset_top = 150.0 + insets.y
 	if hint_label != null:
 		hint_label.offset_bottom = -92.0 - insets.w
 	if menu_logo_rect != null:
@@ -1589,6 +1595,10 @@ func _refresh_hud() -> void:
 	if intensity != _last_music_intensity:
 		_last_music_intensity = intensity
 		SoundBank.set_music_intensity(intensity)
+	var rain_level: int = int(hud.get("weather_index", 0)) if screen == Screen.PLAYING else 0
+	if rain_level != _last_rain_level:
+		_last_rain_level = rain_level
+		SoundBank.set_rain_intensity(rain_level)
 	_set_label_text(powerup_label, _hud_bits_text(hud))
 	var side: int = int(hud.get("house_side", 0))
 	if side != 0:
