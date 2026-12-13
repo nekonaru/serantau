@@ -68,6 +68,7 @@ func _initialize() -> void:
 		"test_lombok_and_area_bests",
 		"test_rotating_tour_area",
 		"test_medan_and_tour_area_bests",
+		"test_solo_area",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -94,7 +95,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 11, "map_count_eleven")
+	expect_eq(GameConfig.map_count(), 12, "map_count_twelve")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1718,4 +1719,20 @@ func test_medan_and_tour_area_bests() -> bool:
 		(save_inst.get("data") as Dictionary)["tour_best_by_area"] = by_area
 		expect_eq(int(save_inst.call("tour_best_for_area", "medan")), 0, "tour_area_best_expires_next_cycle")
 	save_inst.free()
+	return true
+
+
+func test_solo_area() -> bool:
+	var solo: Dictionary = GameConfig.map_data(11)
+	expect_eq(String(solo.get("id", "")), "solo", "solo_map_id")
+	expect_eq(String(solo.get("special_name", "")), "Timlo Solo", "solo_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 11)), "step_solo", "step_sound_solo")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_solo"), "sound_step_solo")
+	sound_inst.free()
 	return true

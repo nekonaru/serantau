@@ -918,7 +918,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok", "medan"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok", "medan", "solo"]
 
 
 	func _draw() -> void:
@@ -1039,6 +1039,20 @@ class FoodIcon:
 					var hole_pos: Vector2 = c + Vector2((float(hole_col) - 2.0) * u * 0.11, -u * 0.10 + float(hole_row) * u * 0.08)
 					if absf(hole_pos.x - c.x) < u * 0.30 and absf(hole_pos.y - c.y) < u * 0.16:
 						draw_circle(hole_pos, u * 0.026, Color(0.62, 0.40, 0.16, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+		elif kind == "solo":
+			draw_set_transform(c + Vector2(0.0, u * 0.10), 0.0, Vector2(u * 0.42, u * 0.24))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.48, 0.58, 0.66, 1.0) if not dim else Color(0.66, 0.68, 0.66, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(c + Vector2(0.0, u * 0.03), 0.0, Vector2(u * 0.35, u * 0.16))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.88, 0.80, 0.62, 1.0) if not dim else Color(0.74, 0.72, 0.68, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_circle(c + Vector2(-u * 0.12, -u * 0.04), u * 0.075, Color(0.78, 0.58, 0.34, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0))
+			draw_circle(c + Vector2(u * 0.10, -u * 0.06), u * 0.065, Color(0.97, 0.94, 0.84, 1.0) if not dim else Color(0.82, 0.80, 0.76, 1.0))
+			draw_circle(c + Vector2(u * 0.10, -u * 0.06), u * 0.032, Color(0.92, 0.62, 0.22, 1.0) if not dim else Color(0.86, 0.84, 0.80, 1.0))
+			for mushroom_i: int in 3:
+				draw_circle(c + Vector2((float(mushroom_i) - 1.0) * u * 0.13, u * 0.05), u * 0.045, Color(0.62, 0.48, 0.34, 1.0) if not dim else Color(0.82, 0.80, 0.76, 1.0))
+			for celery_i: int in 3:
+				draw_circle(c + Vector2((float(celery_i) - 1.0) * u * 0.09, -u * 0.13), u * 0.028, Color(0.42, 0.68, 0.32, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -2088,6 +2102,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_lombok"
 		"medan":
 			return "step_medan"
+		"solo":
+			return "step_solo"
 	return "step_jakarta"
 
 

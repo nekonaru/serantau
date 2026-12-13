@@ -2323,6 +2323,43 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 				draw_circle(Vector2(size.x * (0.30 + float(dome_light_i) * 0.10), palace_y - size.x * 0.018), maxf(2.0, size.x * 0.004), medan_light)
 			for arch_light_i: int in 7:
 				draw_circle(Vector2(size.x * (0.221 + float(arch_light_i) * 0.095), horizon - size.x * 0.024), maxf(2.0, size.x * 0.004), medan_light)
+	elif map_id == "solo":
+		var keraton_base_y: float = horizon
+		draw_rect(Rect2(size.x * 0.08, keraton_base_y - size.x * 0.045, size.x * 0.84, size.x * 0.045), silhouette)
+		for wing_side: float in [-1.0, 1.0]:
+			var wing_center_x: float = size.x * 0.5 + wing_side * size.x * 0.27
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(wing_center_x - size.x * 0.155, keraton_base_y - size.x * 0.045),
+				Vector2(wing_center_x, keraton_base_y - size.x * 0.105),
+				Vector2(wing_center_x + size.x * 0.155, keraton_base_y - size.x * 0.045),
+			]), silhouette.lightened(0.05))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(wing_center_x - size.x * 0.105, keraton_base_y - size.x * 0.082),
+				Vector2(wing_center_x, keraton_base_y - size.x * 0.122),
+				Vector2(wing_center_x + size.x * 0.105, keraton_base_y - size.x * 0.082),
+			]), silhouette.darkened(0.12))
+		var kori_x: float = size.x * 0.5
+		for tier_i: int in 4:
+			var tier_frac: float = float(tier_i) / 4.0
+			var tier_w: float = lerpf(size.x * 0.150, size.x * 0.062, tier_frac)
+			var tier_y: float = keraton_base_y - size.x * (0.020 + tier_frac * 0.150)
+			var tier_h: float = size.x * 0.042
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(kori_x - tier_w * 0.5, tier_y),
+				Vector2(kori_x + tier_w * 0.5, tier_y),
+				Vector2(kori_x + tier_w * 0.36, tier_y - tier_h),
+				Vector2(kori_x - tier_w * 0.36, tier_y - tier_h),
+			]), silhouette.lightened(float(tier_i) * 0.025))
+		var gate_sky: Color = _sky_colors()[1] as Color
+		draw_rect(Rect2(kori_x - size.x * 0.020, keraton_base_y - size.x * 0.055, size.x * 0.040, size.x * 0.055), gate_sky)
+		draw_circle(Vector2(kori_x, keraton_base_y - size.x * 0.055), size.x * 0.020, gate_sky)
+		var solo_night: float = _night_factor()
+		if solo_night > 0.05:
+			var solo_light: Color = Color(1.0, 0.84, 0.42, solo_night * 0.9)
+			for lantern_frac: float in [0.18, 0.32, 0.68, 0.82]:
+				draw_circle(Vector2(size.x * lantern_frac, keraton_base_y - size.x * 0.032), maxf(2.5, size.x * 0.005), solo_light)
+			for tier_light_i: int in 3:
+				draw_circle(Vector2(kori_x, keraton_base_y - size.x * (0.075 + float(tier_light_i) * 0.045)), maxf(2.0, size.x * 0.004), solo_light)
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
