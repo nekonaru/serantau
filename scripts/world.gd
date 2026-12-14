@@ -381,9 +381,12 @@ func get_hud_state() -> Dictionary:
 	var house: Dictionary = _active_house()
 	var side: int = 0
 	var zone: bool = false
+	var house_distance: int = 0
 	if not house.is_empty():
 		side = int(house.get("side", 0))
+		house_distance = maxi(int(round(float(house.get("z", 0.0)))), 0)
 		zone = float(house.get("z", 999.0)) <= GameConfig.HOUSE_ZONE_METERS
+	var next_gate_m: int = maxi(int(round(float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS - distance_m)), 0)
 	var map: Dictionary = GameConfig.map_data(current_map_index)
 	return {
 		"distance": int(floor(distance_m)),
@@ -412,6 +415,8 @@ func get_hud_state() -> Dictionary:
 		"board_needed": board_needed(),
 		"house_side": side,
 		"house_zone": zone,
+		"house_distance": house_distance,
+		"next_gate_m": next_gate_m,
 		"hint": hint_text,
 		"banner": banner_text if banner_left > 0.0 else "",
 		"banner_alpha": clampf(banner_left, 0.0, 1.0),
@@ -541,6 +546,7 @@ func get_run_stats() -> Dictionary:
 		"map_index": current_map_index,
 		"map_name": String(GameConfig.map_data(current_map_index).get("name", "")),
 		"area_distances": area_distances.duplicate(),
+		"run_seconds": int(run_clock),
 	}
 
 
