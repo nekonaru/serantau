@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.28.0
+
+Serantau v2.28.0 menambahkan pengaturan outline tebal untuk aksesibilitas dan isyarat berakhirnya streak.
+
+## Peningkatan
+
+- **Pengaturan outline tebal.** Pengaturan kini menawarkan Outline tebal, menebalkan outline rintangan dan paket agar lebih mudah dibaca pada kecepatan tinggi.
+- **Isyarat akhir streak.** Kehilangan streak lima atau lebih kini memainkan nada turun yang lembut.
+
 ## v2.27.0
 
 Serantau v2.27.0 menampilkan kecepatanmu di HUD, total jarak di koleksi, dan menambahkan getaran kecil.

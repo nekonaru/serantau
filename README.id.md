@@ -227,7 +227,7 @@ Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di 
 - Belanjakan rupiah hasil antaran untuk seragam, tas, dan topi di toko
 - Buru paket spesial di setiap daerah untuk melengkapi koleksi makanan
 - Selesaikan misi kurir untuk rupiah dan kunci; habiskan satu kunci untuk revive sekali per lari sesudah crash
-- Di Pengaturan, aktifkan atau matikan musik, efek suara, getaran, kilat petir, dan gerakan, serta atur volume musik dan efek secara terpisah
+- Di Pengaturan, aktifkan atau matikan musik, efek suara, getaran, kilat petir, gerakan, dan outline tebal, serta atur volume musik dan efek secara terpisah
 
 ---
 
