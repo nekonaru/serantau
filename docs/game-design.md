@@ -33,8 +33,9 @@ The visual direction uses the supplied Serantau identity: deep teal, warm gold, 
 | Jump | Swipe up | Up arrow, W, or Space |
 | Slide | Swipe down | Down arrow or S |
 | Pause | Pause button | Esc or P |
-| Confirm in menu and game over | Tap the button | Enter, keypad Enter, or Space |
+| Confirm in menu, pause, and game over | Tap the button | Enter, keypad Enter, or Space |
 | Start weekly tour from menu | Tur Nusantara menu button | T |
+| Menu shortcuts | Tap the menu button | M missions, C collection, S settings, H how to play |
 
 Swipes use the dominant axis. One swipe performs one action. Jump input is buffered briefly so a slightly early swipe still counts.
 
@@ -147,7 +148,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.30.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, the pause run summary with details and current-area distance, the menu tour shortcut, the T tour shortcut, keyboard confirmation, HUD distances, total play time, speed readout, total distance, feedback haptics, thick outlines, the streak expiry cue, and the HUD streak timer.
+8. Post-launch systems shipped through v2.31.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, the pause run summary with details and current-area distance, the menu tour shortcut, the T tour shortcut, keyboard confirmation including pause resume, menu keyboard shortcuts, HUD distances, total play time, speed readout, total distance, feedback haptics, thick outlines, the streak expiry cue, and the HUD streak timer.
 
 ## Zero cost release notes
 

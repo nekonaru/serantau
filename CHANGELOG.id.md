@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.31.0
+
+Serantau v2.31.0 menambahkan pintasan keyboard menu dan konfirmasi lanjut dari jeda.
+
+## Peningkatan
+
+- **Pintasan menu.** Di menu utama, M membuka misi, C membuka koleksi, S membuka pengaturan, H membuka Cara Bermain, dan T memulai tur.
+- **Konfirmasi lanjut jeda.** Enter, keypad Enter, dan Space kini melanjutkan dari panel jeda selain mengonfirmasi di menu dan selesai.
+
 ## v2.30.0
 
 Serantau v2.30.0 menambahkan jarak daerah saat ini pada panel jeda, kontrol desktop pada Cara Bermain, dan pintasan T untuk tur.

@@ -215,22 +215,40 @@ func _unhandled_input(event: InputEvent) -> void:
 		if InputMap.has_action("pause") and event.is_action_pressed("pause"):
 			is_pause = true
 		if _is_confirm_key(code):
-			if screen == Screen.MENU:
+			var confirm_action: String = _confirm_action_for_screen(screen)
+			if confirm_action == "play":
 				_click()
 				_on_play_pressed()
 				get_viewport().set_input_as_handled()
 				return
-			if screen == Screen.GAMEOVER:
+			if confirm_action == "resume":
+				_click()
+				_resume_game()
+				get_viewport().set_input_as_handled()
+				return
+			if confirm_action == "restart":
 				_record_run_stats(_last_run_stats)
 				_click()
 				_begin_run()
 				get_viewport().set_input_as_handled()
 				return
-		if _is_tour_key(code) and screen == Screen.MENU:
-			_click()
-			_on_tour_pressed()
-			get_viewport().set_input_as_handled()
-			return
+		if screen == Screen.MENU:
+			var shortcut_action: String = _menu_shortcut_action(code)
+			if shortcut_action != "":
+				_click()
+				match shortcut_action:
+					"tour":
+						_on_tour_pressed()
+					"missions":
+						_show_missions()
+					"collection":
+						_show_collection()
+					"settings":
+						_show_settings()
+					"howto":
+						_show_howto(false)
+				get_viewport().set_input_as_handled()
+				return
 		if not is_pause:
 			return
 		match screen:
@@ -1484,7 +1502,7 @@ func _build_howto() -> void:
 	var lines: Array[String] = [
 		"Geser kiri atau kanan untuk pindah jalur.",
 		"Geser atas untuk melompat. Geser bawah untuk meluncur.",
-		"Desktop: tombol panah atau WASD untuk bergerak, Esc untuk jeda, T untuk tur dari menu.",
+		"Desktop: panah/WASD bergerak, Esc jeda. Di menu: M misi, C koleksi, S pengaturan, H bantuan, T tur.",
 		"Kumpulkan paket sampai tumpukanmu besar.",
 		"Saat rumah terlihat, pergi ke jalur terluar di sisinya.",
 		"Saat sudah dekat, geser ke arah rumah untuk melempar paket.",
@@ -1575,6 +1593,31 @@ func _show_howto(from_first_run: bool) -> void:
 
 func _is_confirm_key(code: int) -> bool:
 	return code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE
+
+
+func _confirm_action_for_screen(screen_value: int) -> String:
+	if screen_value == Screen.MENU:
+		return "play"
+	if screen_value == Screen.PAUSED:
+		return "resume"
+	if screen_value == Screen.GAMEOVER:
+		return "restart"
+	return ""
+
+
+func _menu_shortcut_action(code: int) -> String:
+	match code:
+		KEY_T:
+			return "tour"
+		KEY_M:
+			return "missions"
+		KEY_C:
+			return "collection"
+		KEY_S:
+			return "settings"
+		KEY_H:
+			return "howto"
+	return ""
 
 
 func _is_tour_key(code: int) -> bool:
