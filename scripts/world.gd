@@ -48,6 +48,9 @@ var _pending_pattern: Array = []
 var _last_spawn_extra: float = 0.0
 var _accent_cache_index: int = -1
 var _accent_cache: Color = Color.WHITE
+var _sky_cache_key: String = ""
+var _sky_cache: Array = []
+var _sky_cache_hits: int = 0
 var _near_miss_cooldown: float = 0.0
 var _weather_fade: float = 0.0
 var _storm_fade: float = 0.0
@@ -1936,6 +1939,10 @@ func _sky_blend() -> float:
 
 
 func _sky_colors() -> Array:
+	var cache_key: String = str(current_map_index) + ":" + str(current_time_index) + ":" + str(int(distance_m * 2.0))
+	if cache_key == _sky_cache_key and not _sky_cache.is_empty():
+		_sky_cache_hits += 1
+		return _sky_cache.duplicate()
 	var map: Dictionary = GameConfig.map_data(current_map_index)
 	var blend: float = _sky_blend()
 	var current_palette: Array = _time_palette(current_time_index, map)
@@ -1947,7 +1954,10 @@ func _sky_colors() -> Array:
 		night_factor = 1.0 - blend
 	elif (current_time_index + 1) % 4 == 3:
 		night_factor = blend
-	return [top, bottom, night_factor]
+	var result: Array = [top, bottom, night_factor]
+	_sky_cache_key = cache_key
+	_sky_cache = result.duplicate()
+	return result
 
 
 func _draw_sky(size: Vector2, horizon: float) -> void:

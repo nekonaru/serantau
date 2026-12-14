@@ -69,6 +69,7 @@ func _initialize() -> void:
 		"test_rotating_tour_area",
 		"test_medan_and_tour_area_bests",
 		"test_solo_area",
+		"test_sky_cache_and_pause_stats",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1735,4 +1736,25 @@ func test_solo_area() -> bool:
 	sound_inst.call("build_streams")
 	expect((sound_inst.get("streams") as Dictionary).has("step_solo"), "sound_step_solo")
 	sound_inst.free()
+	return true
+
+
+func test_sky_cache_and_pause_stats() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("distance_m", 100.0)
+	world.call("_sky_colors")
+	world.call("_sky_colors")
+	var hits_v: Variant = world.get("_sky_cache_hits")
+	expect(hits_v != null and int(hits_v) >= 1, "sky_colors_cached")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_pause_stats_text"), "pause_stats_helper_exists")
+	if main_inst.has_method("_pause_stats_text"):
+		var text: String = String(main_inst.call("_pause_stats_text", {"distance": 1234, "money_run": 7500, "deliveries": 2, "packages_delivered": 9, "score": 1309}))
+		expect(text.contains("1234 m"), "pause_stats_distance")
+		expect(text.contains("Rp7.500"), "pause_stats_money")
+		expect(text.contains("1309"), "pause_stats_score")
+	main_inst.free()
 	return true

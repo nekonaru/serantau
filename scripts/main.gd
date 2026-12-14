@@ -38,6 +38,7 @@ var shop_list: VBoxContainer
 var collection_grid: GridContainer
 var collection_stats_label: Label
 var gameover_stats_label: Label
+var pause_stats_label: Label
 var gameover_best_label: Label
 
 var setting_music: CheckBox
@@ -764,6 +765,8 @@ func _build_pause() -> void:
 	vbox.add_theme_constant_override("separation", 14)
 	margin.add_child(vbox)
 	vbox.add_child(_make_label("Jeda", 40, GameConfig.COL_TEAL_DARK))
+	pause_stats_label = _make_label("", 24, GameConfig.COL_TEAL_DARK)
+	vbox.add_child(pause_stats_label)
 	var resume_button: Button = _make_gold_button("Lanjut")
 	resume_button.pressed.connect(func() -> void:
 		_click()
@@ -876,10 +879,6 @@ class CourierPreview:
 		if not SaveData.setting_enabled("reduce_motion"):
 			c.y += sin(_bob_time * 2.4) * 3.0 * s
 		var skin: Color = courier_skin
-		draw_set_transform(c + Vector2(0.0, 34.0 * s), 0.0, Vector2(34.0 * s, 7.0 * s))
-		draw_circle(Vector2.ZERO, 1.0, board_color)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_line(c + Vector2(-24.0 * s, 34.0 * s), c + Vector2(24.0 * s, 34.0 * s), board_accent, 3.0 * s)
 		draw_line(c + Vector2(-24.0 * s, 0.0), c + Vector2(-33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
 		draw_line(c + Vector2(24.0 * s, 0.0), c + Vector2(33.0 * s, 30.0 * s), uniform_color, 9.0 * s)
 		draw_rect(Rect2(c.x - 26.0 * s, c.y - 6.0 * s, 52.0 * s, 48.0 * s), uniform_color)
@@ -903,6 +902,10 @@ class CourierPreview:
 				draw_circle(c + Vector2(-13.0 * s, -38.0 * s), 6.0 * s, Color(0.16, 0.10, 0.08, 1.0))
 			elif courier_style == "ponytail":
 				draw_line(c + Vector2(-11.0 * s, -36.0 * s), c + Vector2(-19.0 * s, -8.0 * s), Color(0.16, 0.10, 0.08, 1.0), 6.0 * s)
+		draw_set_transform(c + Vector2(0.0, 34.0 * s), 0.0, Vector2(34.0 * s, 7.0 * s))
+		draw_circle(Vector2.ZERO, 1.0, board_color)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_line(c + Vector2(-24.0 * s, 34.0 * s), c + Vector2(24.0 * s, 34.0 * s), board_accent, 3.0 * s)
 
 
 class FoodIcon:
@@ -1579,10 +1582,16 @@ func _begin_run(tour: bool = false) -> void:
 		SoundBank.start_music()
 
 
+func _pause_stats_text(stats: Dictionary) -> String:
+	return "Jarak " + str(int(stats.get("distance", 0))) + " m\nUang lari " + GameConfig.format_rupiah(int(stats.get("money_run", 0))) + "\nPaket terantar " + str(int(stats.get("deliveries", 0))) + " kali (" + str(int(stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(int(stats.get("score", 0)))
+
+
 func _pause_game() -> void:
 	if screen != Screen.PLAYING:
 		return
 	screen = Screen.PAUSED
+	if pause_stats_label != null:
+		pause_stats_label.text = _pause_stats_text(world.get_run_stats())
 	world.pause_game()
 	SoundBank.set_music_suspended(true)
 	hud_root.visible = true
