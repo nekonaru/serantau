@@ -52,6 +52,7 @@ var _reduce_motion_on: bool = false
 var howto_start_button: Button
 var howto_back_button: Button
 var _run_recorded: bool = true
+var _pending_tour_start: bool = false
 var hud_top_panel: PanelContainer
 var panel_margins: Array[MarginContainer] = []
 var _hud_text_cache: Dictionary = {}
@@ -211,6 +212,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		var is_pause: bool = code == KEY_BACK or code == KEY_ESCAPE or code == KEY_P
 		if InputMap.has_action("pause") and event.is_action_pressed("pause"):
 			is_pause = true
+		if _is_confirm_key(code):
+			if screen == Screen.MENU:
+				_click()
+				_on_play_pressed()
+				get_viewport().set_input_as_handled()
+				return
+			if screen == Screen.GAMEOVER:
+				_record_run_stats(_last_run_stats)
+				_click()
+				_begin_run()
+				get_viewport().set_input_as_handled()
+				return
 		if not is_pause:
 			return
 		match screen:
@@ -226,7 +239,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Screen.HOWTO:
 				if howto_from_first_run:
 					_click()
-					_begin_run()
+					_begin_run(_pending_tour_start)
 				else:
 					_click("back")
 					_show_menu()
@@ -736,6 +749,15 @@ func _build_menu() -> void:
 	)
 	_connect_press_anim(missions_button, false)
 	menu_secondary_grid.add_child(missions_button)
+	var tour_button_menu: Button = _make_icon_button("Tur Nusantara", "mission", false, 56.0, 22)
+	tour_button_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tour_button_menu.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tour_button_menu.pressed.connect(func() -> void:
+		_click()
+		_on_tour_pressed()
+	)
+	_connect_press_anim(tour_button_menu, false)
+	menu_secondary_grid.add_child(tour_button_menu)
 	menu_tagline_label = _make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan.  •  v" + GameConfig.GAME_VERSION, 20, GameConfig.COL_CREAM)
 	menu_tagline_label.add_theme_constant_override("outline_size", 6)
 	menu_tagline_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
@@ -1470,7 +1492,7 @@ func _build_howto() -> void:
 	howto_start_button = _make_gold_button("Mulai Lari", 68.0)
 	howto_start_button.pressed.connect(func() -> void:
 		_click()
-		_begin_run()
+		_begin_run(_pending_tour_start)
 	)
 	vbox.add_child(howto_start_button)
 	howto_back_button = _make_gold_button("Kembali")
@@ -1540,11 +1562,23 @@ func _show_howto(from_first_run: bool) -> void:
 	howto_back_button.visible = not from_first_run
 
 
+func _is_confirm_key(code: int) -> bool:
+	return code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE
+
+
 func _on_play_pressed() -> void:
 	if SaveData.is_first_run():
 		_show_howto(true)
 	else:
 		_begin_run()
+
+
+func _on_tour_pressed() -> void:
+	if SaveData.is_first_run():
+		_pending_tour_start = true
+		_show_howto(true)
+	else:
+		_begin_run(true)
 
 
 func _record_run_stats(stats: Dictionary) -> void:
@@ -1563,6 +1597,7 @@ func _record_current_run_if_needed() -> void:
 
 
 func _begin_run(tour: bool = false) -> void:
+	_pending_tour_start = false
 	_run_recorded = false
 	_revived_this_run = false
 	if revive_button != null:
