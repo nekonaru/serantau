@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.30.0
+
+Serantau v2.30.0 adds current-area distance to the pause panel, desktop controls to Cara Bermain, and a T tour shortcut.
+
+## Improvements
+
+- **Pause area distance.** The pause summary now reports meters run in the current area.
+- **Desktop controls in how-to.** Cara Bermain now lists arrow and WASD movement, Esc pause, and the T tour shortcut.
+- **T tour shortcut.** Pressing T in the main menu starts the weekly tour directly, through Cara Bermain first on a first run.
+
 ## v2.29.0
 
 Serantau v2.29.0 shows the streak timer in the HUD and adds run details to the pause panel.

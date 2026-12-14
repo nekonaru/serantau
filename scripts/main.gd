@@ -226,6 +226,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				_begin_run()
 				get_viewport().set_input_as_handled()
 				return
+		if _is_tour_key(code) and screen == Screen.MENU:
+			_click()
+			_on_tour_pressed()
+			get_viewport().set_input_as_handled()
+			return
 		if not is_pause:
 			return
 		match screen:
@@ -1479,6 +1484,7 @@ func _build_howto() -> void:
 	var lines: Array[String] = [
 		"Geser kiri atau kanan untuk pindah jalur.",
 		"Geser atas untuk melompat. Geser bawah untuk meluncur.",
+		"Desktop: tombol panah atau WASD untuk bergerak, Esc untuk jeda, T untuk tur dari menu.",
 		"Kumpulkan paket sampai tumpukanmu besar.",
 		"Saat rumah terlihat, pergi ke jalur terluar di sisinya.",
 		"Saat sudah dekat, geser ke arah rumah untuk melempar paket.",
@@ -1571,6 +1577,10 @@ func _is_confirm_key(code: int) -> bool:
 	return code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE
 
 
+func _is_tour_key(code: int) -> bool:
+	return code == KEY_T
+
+
 func _on_play_pressed() -> void:
 	if SaveData.is_first_run():
 		_show_howto(true)
@@ -1630,6 +1640,11 @@ func _pause_stats_text(stats: Dictionary) -> String:
 		text += "\nPapan pecah " + str(int(stats.get("board_breaks", 0))) + " kali"
 	if bool(stats.get("caught", false)):
 		text += "\nTertangkap satpam depo!"
+	var area_distances: Dictionary = stats.get("area_distances", {}) as Dictionary
+	var area_index: int = int(stats.get("map_index", -1))
+	var area_distance: float = float(area_distances.get(area_index, area_distances.get(str(area_index), 0.0)))
+	if area_distance > 0.0:
+		text += "\nDi daerah ini " + str(int(round(area_distance))) + " m"
 	return text
 
 
