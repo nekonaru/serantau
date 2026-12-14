@@ -74,6 +74,7 @@ func _initialize() -> void:
 		"test_hud_distances_and_playtime",
 		"test_speed_label_and_total_distance",
 		"test_outline_boost_and_streak_end",
+		"test_streak_timer_and_pause_details",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1866,4 +1867,26 @@ func test_outline_boost_and_streak_end() -> bool:
 	save_inst.call("load_data")
 	expect(not bool(save_inst.call("setting_enabled", "outline_boost")), "outline_setting_defaults_off")
 	save_inst.free()
+	return true
+
+
+func test_streak_timer_and_pause_details() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("streak_count", 10)
+	world.set("streak_left", 2.5)
+	var hud: Dictionary = world.get_hud_state()
+	expect(absf(float(hud.get("streak_left", -1.0)) - 2.5) < 0.001, "hud_streak_left")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	if main_inst.has_method("_hud_bits_text"):
+		var bits: String = String(main_inst.call("_hud_bits_text", {"streak_mult": 1.5, "streak_left": 2.5, "score_mult": 1.0}))
+		expect(bits.contains("Streak x1,5 (3 dtk)"), "hud_bits_streak_timer")
+	if main_inst.has_method("_pause_stats_text"):
+		var text: String = String(main_inst.call("_pause_stats_text", {"distance": 1234, "money_run": 7500, "deliveries": 2, "packages_delivered": 9, "score": 1309, "best_streak": 7, "board_breaks": 1, "caught": true}))
+		expect(text.contains("Streak terbaik 7"), "pause_stats_best_streak")
+		expect(text.contains("Papan pecah 1 kali"), "pause_stats_board_breaks")
+		expect(text.contains("Tertangkap satpam depo!"), "pause_stats_caught")
+	main_inst.free()
 	return true
