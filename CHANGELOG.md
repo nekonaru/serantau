@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.24.0
+
+Serantau v2.24.0 adds run stats to the pause panel and caches sky colors per frame.
+
+## Improvements
+
+- **Pause run summary.** The pause panel now shows distance, run money, deliveries, and score before you choose to resume, restart, or leave.
+- **Sky color cache.** Sky palettes are cached by map, time, and half-meter distance bucket instead of rebuilt for every lookup in a frame.
+- **Clearer shop board preview.** The preview board now draws over the courier feet so the equipped board skin is visible.
+
 ## v2.23.0
 
 Serantau v2.23.0 adds Solo, completing the twelve-area collection grid.

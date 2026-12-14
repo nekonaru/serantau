@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.24.0
+
+Serantau v2.24.0 menambahkan ringkasan lari pada panel jeda dan menyimpan warna langit dalam cache per frame.
+
+## Peningkatan
+
+- **Ringkasan lari jeda.** Panel jeda kini menampilkan jarak, uang lari, pengantaran, dan skor sebelum kamu memilih lanjut, mulai lagi, atau keluar.
+- **Cache warna langit.** Palet langit disimpan dalam cache menurut peta, waktu, dan bucket jarak setengah meter dan bukan lagi dibangun ulang untuk setiap pencarian dalam satu frame.
+- **Preview papan toko lebih jelas.** Papan preview kini digambar di atas kaki kurir sehingga kulit papan yang terpasang terlihat.
+
 ## v2.23.0
 
 Serantau v2.23.0 menambahkan Solo, melengkapi grid koleksi dua belas daerah.

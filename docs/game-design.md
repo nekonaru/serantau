@@ -123,7 +123,7 @@ Lightning flashes can be reduced in settings. While playing, rain and storm also
 
 ## Screens and save data
 
-Screens are the main menu, how to play, shop, collection, missions, settings, pause, and game over. The HUD shows distance, run money, carried packages, active power-up state, streak multiplier, permanent score multiplier above x1, delivery guidance, and the pause button. Footsteps use a generated sound per area.
+Screens are the main menu, how to play, shop, collection, missions, settings, pause with the current run summary, and game over. The HUD shows distance, run money, carried packages, active power-up state, streak multiplier, permanent score multiplier above x1, delivery guidance, and the pause button. Footsteps use a generated sound per area.
 
 Local save data holds wallet money, keys, best score, best distance, best streak, lifetime totals (runs, deliveries, packages, distance, drone flights), daily claim state, completed mission count, weekly tour best scores by area and the legacy weekly marker, best distance per area, power-up upgrade levels, owned and equipped cosmetics and couriers, collected regional foods, three active missions with baselines, and settings for volumes, vibration, reduced flashes, and reduced motion. Save data uses a versioned JSON file under `user://` and is validated on load. Three rotating missions pay rupiah and keys; each completion raises the permanent score multiplier by 0.1 up to x5. Keys revive once per run. The first play session of each day grants a daily reward on a 7-day cycle: keys every day, plus bonus rupiah on days 3 and 7, and the popup reports both parts.
 
@@ -131,7 +131,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 
 ## Performance rules
 
-- Pool obstacles, packages, houses, and props. Do not create nodes every frame.
+- Pool obstacles, packages, houses, and props. Do not create nodes every frame. Cache sky colors by map, time, and half-meter distance bucket within a frame.
 - Cap pixel ratio for rendering cost on mid-range phones.
 - Avoid dynamic lights. Fake the courier lamp with a transparent polygon.
 - Test on a real mid-range Android phone before release.
@@ -145,7 +145,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.23.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, and best distance per area.
+8. Post-launch systems shipped through v2.24.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, and the pause run summary.
 
 ## Zero cost release notes
 
