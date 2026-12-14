@@ -76,6 +76,7 @@ func _initialize() -> void:
 		"test_outline_boost_and_streak_end",
 		"test_streak_timer_and_pause_details",
 		"test_pause_area_distance_and_tour_key",
+		"test_menu_shortcuts_and_resume_confirm",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1903,5 +1904,26 @@ func test_pause_area_distance_and_tour_key() -> bool:
 	if main_inst.has_method("_is_tour_key"):
 		expect(bool(main_inst.call("_is_tour_key", KEY_T)), "tour_key_t")
 		expect(not bool(main_inst.call("_is_tour_key", KEY_ENTER)), "tour_key_rejects_enter")
+	main_inst.free()
+	return true
+
+
+func test_menu_shortcuts_and_resume_confirm() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_menu_shortcut_action"), "menu_shortcut_helper_exists")
+	if main_inst.has_method("_menu_shortcut_action"):
+		expect_eq(String(main_inst.call("_menu_shortcut_action", KEY_T)), "tour", "menu_shortcut_tour")
+		expect_eq(String(main_inst.call("_menu_shortcut_action", KEY_M)), "missions", "menu_shortcut_missions")
+		expect_eq(String(main_inst.call("_menu_shortcut_action", KEY_C)), "collection", "menu_shortcut_collection")
+		expect_eq(String(main_inst.call("_menu_shortcut_action", KEY_S)), "settings", "menu_shortcut_settings")
+		expect_eq(String(main_inst.call("_menu_shortcut_action", KEY_H)), "howto", "menu_shortcut_howto")
+		expect_eq(String(main_inst.call("_menu_shortcut_action", KEY_A)), "", "menu_shortcut_unknown_empty")
+	expect(main_inst.has_method("_confirm_action_for_screen"), "confirm_action_helper_exists")
+	if main_inst.has_method("_confirm_action_for_screen"):
+		expect_eq(String(main_inst.call("_confirm_action_for_screen", 0)), "play", "confirm_action_menu_play")
+		expect_eq(String(main_inst.call("_confirm_action_for_screen", 2)), "resume", "confirm_action_pause_resume")
+		expect_eq(String(main_inst.call("_confirm_action_for_screen", 3)), "restart", "confirm_action_gameover_restart")
+		expect_eq(String(main_inst.call("_confirm_action_for_screen", 1)), "", "confirm_action_playing_empty")
 	main_inst.free()
 	return true
