@@ -72,6 +72,7 @@ func _initialize() -> void:
 		"test_sky_cache_and_pause_stats",
 		"test_menu_tour_and_confirm_keys",
 		"test_hud_distances_and_playtime",
+		"test_speed_label_and_total_distance",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1804,4 +1805,23 @@ func test_hud_distances_and_playtime() -> bool:
 	save_inst.call("record_run", 50, 300, 0, 0, 0, 0, {}, 59)
 	expect_eq(int((save_inst.get("data") as Dictionary).get("total_play_seconds", 0)), 3720, "playtime_accumulates")
 	save_inst.free()
+	return true
+
+
+func test_speed_label_and_total_distance() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_distance_label_text"), "distance_label_helper_exists")
+	expect(main_inst.has_method("_format_total_distance"), "total_distance_helper_exists")
+	expect(main_inst.has_method("_collection_stats_text"), "collection_stats_helper_exists")
+	if main_inst.has_method("_distance_label_text"):
+		expect_eq(String(main_inst.call("_distance_label_text", {"distance": 2600, "speed": 18.0})), "Jarak 2600 m  •  65 km/jam", "distance_label_with_speed")
+	if main_inst.has_method("_format_total_distance"):
+		expect_eq(String(main_inst.call("_format_total_distance", 850)), "850 m", "total_distance_meters")
+		expect_eq(String(main_inst.call("_format_total_distance", 1234)), "1,2 km", "total_distance_kilometers")
+	if main_inst.has_method("_collection_stats_text"):
+		var text: String = String(main_inst.call("_collection_stats_text", 3, 12, 80, 39, 195, 3720, 1234))
+		expect(text.contains("Main 62 mnt"), "collection_stats_playtime")
+		expect(text.contains("Jarak 1,2 km"), "collection_stats_total_distance")
+	main_inst.free()
 	return true
