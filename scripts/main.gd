@@ -1182,6 +1182,7 @@ func _build_collection() -> void:
 	vbox.add_child(_make_label("Koleksi Oleh-oleh", 38, GameConfig.COL_TEAL_DARK))
 	_add_gold_rule(vbox)
 	collection_stats_label = _make_label("", 22, GameConfig.COL_TEAL_DARK)
+	collection_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(collection_stats_label)
 	collection_grid = GridContainer.new()
 	collection_grid.columns = 3
@@ -1710,6 +1711,24 @@ func _music_variant_for(time_index: int, map_index: int) -> int:
 	return int(posmod(float(time_index + map_index), 4.0))
 
 
+func _distance_label_text(hud: Dictionary) -> String:
+	return "Jarak " + str(int(hud.get("distance", 0))) + " m  •  " + str(int(round(float(hud.get("speed", 0.0)) * 3.6))) + " km/jam"
+
+
+func _format_total_distance(total_m: int) -> String:
+	if total_m < 1000:
+		return str(total_m) + " m"
+	return ("%0.1f" % snappedf(float(total_m) / 1000.0, 0.1)).replace(".", ",") + " km"
+
+
+func _collection_stats_text(unlocked_count: int, map_count: int, total_runs: int, deliveries: int, packages: int, play_seconds: int, total_distance_m: int) -> String:
+	var text: String = "Oleh-oleh " + str(unlocked_count) + "/" + str(map_count) + "  •  Lari " + str(total_runs) + "  •  Antar " + str(deliveries) + " kali (" + str(packages) + " paket)"
+	if play_seconds > 0:
+		text += "  •  Main " + str(play_seconds / 60) + " mnt"
+	text += "  •  Jarak " + _format_total_distance(total_distance_m)
+	return text
+
+
 func _map_label_text(hud: Dictionary) -> String:
 	var text: String = String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", ""))
 	var gate_m: int = int(hud.get("next_gate_m", 0))
@@ -1762,7 +1781,7 @@ func _hud_bits_text(hud: Dictionary) -> String:
 
 func _refresh_hud() -> void:
 	var hud: Dictionary = world.get_hud_state()
-	_set_label_text(distance_label, "Jarak " + str(int(hud.get("distance", 0))) + " m")
+	_set_label_text(distance_label, _distance_label_text(hud))
 	_set_label_text(money_label, GameConfig.format_rupiah(int(hud.get("money_run", 0))) + " lari")
 	var count: int = int(hud.get("packages", 0))
 	var mult_text: String = ""
@@ -1983,9 +2002,7 @@ func _refresh_collection() -> void:
 		var area_best: int = int((SaveData.data.get("area_best_distance", {}) as Dictionary).get(String(map.get("id", "")), 0))
 		var area_text: String = String(map.get("name", "")) + ("\n" + GameConfig.format_distance(float(area_best)) + " terbaik" if area_best > 0 else "")
 		vbox.add_child(_make_label(area_text, 19, Color(0.30, 0.42, 0.44, 1.0)))
-	var play_seconds: int = int(SaveData.data.get("total_play_seconds", 0))
-	var play_text: String = "  •  Main " + str(play_seconds / 60) + " mnt" if play_seconds > 0 else ""
-	collection_stats_label.text = "Oleh-oleh " + str(unlocked_count) + "/" + str(GameConfig.map_count()) + "  •  Lari " + str(int(SaveData.data.get("total_runs", 0))) + "  •  Antar " + str(int(SaveData.data.get("total_deliveries", 0))) + " kali (" + str(int(SaveData.data.get("total_packages", 0))) + " paket)" + play_text
+	collection_stats_label.text = _collection_stats_text(unlocked_count, GameConfig.map_count(), int(SaveData.data.get("total_runs", 0)), int(SaveData.data.get("total_deliveries", 0)), int(SaveData.data.get("total_packages", 0)), int(SaveData.data.get("total_play_seconds", 0)), int(SaveData.data.get("total_distance_m", 0)))
 
 
 func _refresh_settings_controls() -> void:
@@ -2114,6 +2131,7 @@ func _on_world_feedback(kind: String) -> void:
 			SoundBank.play("unlock")
 		"whoosh":
 			SoundBank.play("whoosh")
+			_vibrate(20)
 		"throw":
 			SoundBank.play("whoosh")
 		"miss":
@@ -2129,13 +2147,16 @@ func _on_world_feedback(kind: String) -> void:
 			_vibrate(110)
 		"board_ready":
 			SoundBank.play("board_ready")
+			_vibrate(35)
 		"caught":
 			SoundBank.play("caught")
 			_vibrate(180)
 		"escape":
 			SoundBank.play("escape")
+			_vibrate(25)
 		"horn":
 			SoundBank.play("horn")
+			_vibrate(40)
 		"crash":
 			SoundBank.play("crash")
 			_vibrate(160)

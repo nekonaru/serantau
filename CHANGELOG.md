@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.27.0
+
+Serantau v2.27.0 shows your speed in the HUD, total distance in the collection, and adds small haptics.
+
+## Improvements
+
+- **Speed readout.** The distance label now also shows current speed in km/h.
+- **Total distance.** Collection stats now include your lifetime distance, formatted in meters or kilometers.
+- **Feedback haptics.** Near misses, board recharge, escapes, and truck horns now add a short vibration when haptics are enabled.
+
 ## v2.26.0
 
 Serantau v2.26.0 shows house and gate distances in the HUD and records total play time.
