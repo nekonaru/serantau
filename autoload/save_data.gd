@@ -24,6 +24,7 @@ func default_data() -> Dictionary:
 		"total_deliveries": 0,
 		"total_packages": 0,
 		"total_distance_m": 0,
+		"total_play_seconds": 0,
 		"best_streak": 0,
 		"drone_uses": 0,
 		"daily_last_date": "",
@@ -121,6 +122,7 @@ func _sanitize() -> void:
 	data["total_packages"] = maxi(int(data.get("total_packages", 0)), 0)
 	data["keys"] = maxi(int(data.get("keys", 0)), 0)
 	data["total_distance_m"] = maxi(int(data.get("total_distance_m", 0)), 0)
+	data["total_play_seconds"] = maxi(int(data.get("total_play_seconds", 0)), 0)
 	data["best_streak"] = maxi(int(data.get("best_streak", 0)), 0)
 	data["drone_uses"] = maxi(int(data.get("drone_uses", 0)), 0)
 	data["daily_streak"] = maxi(int(data.get("daily_streak", 0)), 0)
@@ -430,7 +432,7 @@ func check_missions() -> Array:
 	return completed
 
 
-func record_run(score: int, distance: int, deliveries: int, packages: int, best_streak: int = 0, drone_uses: int = 0, area_distances: Dictionary = {}) -> void:
+func record_run(score: int, distance: int, deliveries: int, packages: int, best_streak: int = 0, drone_uses: int = 0, area_distances: Dictionary = {}, play_seconds: int = 0) -> void:
 	data["best_score"] = maxi(int(data.get("best_score", 0)), score)
 	data["best_distance"] = maxi(int(data.get("best_distance", 0)), distance)
 	data["total_runs"] = int(data.get("total_runs", 0)) + 1
@@ -448,6 +450,7 @@ func record_run(score: int, distance: int, deliveries: int, packages: int, best_
 		if area_id != "":
 			area_bests[area_id] = maxi(int(area_bests.get(area_id, 0)), int(float(area_distances[area_key_v])))
 	data["area_best_distance"] = area_bests
+	data["total_play_seconds"] = int(data.get("total_play_seconds", 0)) + maxi(play_seconds, 0)
 	data["first_run_done"] = true
 	save_data()
 	data_changed.emit()

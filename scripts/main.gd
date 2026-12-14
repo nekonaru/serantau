@@ -1585,7 +1585,7 @@ func _record_run_stats(stats: Dictionary) -> void:
 	if _run_recorded:
 		return
 	_run_recorded = true
-	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)), stats.get("area_distances", {}) as Dictionary)
+	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)), stats.get("area_distances", {}) as Dictionary, int(stats.get("run_seconds", 0)))
 	if bool(stats.get("tour_mode", false)):
 		var tour_area_id: String = String(GameConfig.map_data(int(stats.get("map_index", SaveData.tour_map_index()))).get("id", ""))
 		SaveData.record_tour_run(int(stats.get("score", 0)), tour_area_id)
@@ -1710,6 +1710,29 @@ func _music_variant_for(time_index: int, map_index: int) -> int:
 	return int(posmod(float(time_index + map_index), 4.0))
 
 
+func _map_label_text(hud: Dictionary) -> String:
+	var text: String = String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", ""))
+	var gate_m: int = int(hud.get("next_gate_m", 0))
+	if gate_m > 0:
+		text += "  •  " + str(gate_m) + " m"
+	return text
+
+
+func _delivery_label_text(hud: Dictionary) -> String:
+	var side: int = int(hud.get("house_side", 0))
+	if side == 0:
+		return ""
+	var side_name: String = "KIRI" if side < 0 else "KANAN"
+	var text: String = ("<< RUMAH DI " if side < 0 else "RUMAH DI ") + side_name
+	if bool(hud.get("house_zone", false)):
+		text += "  GESER!"
+	else:
+		text += " " + str(int(hud.get("house_distance", 0))) + " m"
+	if side > 0:
+		text += " >>"
+	return text
+
+
 func _hud_bits_text(hud: Dictionary) -> String:
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
@@ -1748,7 +1771,7 @@ func _refresh_hud() -> void:
 		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
 	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
 	_set_label_text(keys_label, "Kunci " + str(SaveData.get_keys()))
-	_set_label_text(map_label, String(hud.get("map_name", "")) + "  •  " + String(hud.get("time_name", "")) + "  •  " + String(hud.get("weather_name", "")))
+	_set_label_text(map_label, _map_label_text(hud))
 	var variant_index: int = _music_variant_for(int(hud.get("time_index", 0)), int(hud.get("map_index", 0)))
 	if variant_index != _last_music_variant:
 		_last_music_variant = variant_index
@@ -1764,15 +1787,7 @@ func _refresh_hud() -> void:
 		_last_rain_level = rain_level
 		SoundBank.set_rain_intensity(rain_level)
 	_set_label_text(powerup_label, _hud_bits_text(hud))
-	var side: int = int(hud.get("house_side", 0))
-	if side != 0:
-		var side_name: String = "KIRI" if side < 0 else "KANAN"
-		var delivery_text: String = ("<< RUMAH DI " if side < 0 else "RUMAH DI ") + side_name + ("  GESER!" if bool(hud.get("house_zone", false)) else "")
-		if side > 0:
-			delivery_text += " >>"
-		_set_label_text(delivery_label, delivery_text)
-	else:
-		_set_label_text(delivery_label, "")
+	_set_label_text(delivery_label, _delivery_label_text(hud))
 	_set_label_text(hint_label, String(hud.get("hint", "")))
 	_set_label_text(banner_label, String(hud.get("banner", "")))
 	banner_label.modulate.a = clampf(float(hud.get("banner_alpha", 0.0)) * 1.6, 0.0, 1.0)
@@ -1968,7 +1983,9 @@ func _refresh_collection() -> void:
 		var area_best: int = int((SaveData.data.get("area_best_distance", {}) as Dictionary).get(String(map.get("id", "")), 0))
 		var area_text: String = String(map.get("name", "")) + ("\n" + GameConfig.format_distance(float(area_best)) + " terbaik" if area_best > 0 else "")
 		vbox.add_child(_make_label(area_text, 19, Color(0.30, 0.42, 0.44, 1.0)))
-	collection_stats_label.text = "Oleh-oleh " + str(unlocked_count) + "/" + str(GameConfig.map_count()) + "  •  Lari " + str(int(SaveData.data.get("total_runs", 0))) + "  •  Antar " + str(int(SaveData.data.get("total_deliveries", 0))) + " kali (" + str(int(SaveData.data.get("total_packages", 0))) + " paket)"
+	var play_seconds: int = int(SaveData.data.get("total_play_seconds", 0))
+	var play_text: String = "  •  Main " + str(play_seconds / 60) + " mnt" if play_seconds > 0 else ""
+	collection_stats_label.text = "Oleh-oleh " + str(unlocked_count) + "/" + str(GameConfig.map_count()) + "  •  Lari " + str(int(SaveData.data.get("total_runs", 0))) + "  •  Antar " + str(int(SaveData.data.get("total_deliveries", 0))) + " kali (" + str(int(SaveData.data.get("total_packages", 0))) + " paket)" + play_text
 
 
 func _refresh_settings_controls() -> void:

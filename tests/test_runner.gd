@@ -71,6 +71,7 @@ func _initialize() -> void:
 		"test_solo_area",
 		"test_sky_cache_and_pause_stats",
 		"test_menu_tour_and_confirm_keys",
+		"test_hud_distances_and_playtime",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1772,4 +1773,35 @@ func test_menu_tour_and_confirm_keys() -> bool:
 		expect(not bool(main_inst.call("_is_confirm_key", KEY_A)), "confirm_rejects_letter")
 	expect(main_inst.has_method("_on_tour_pressed"), "tour_button_handler_exists")
 	main_inst.free()
+	return true
+
+
+func test_hud_distances_and_playtime() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("distance_m", 260.0)
+	world.debug_spawn_house(-1, 34.0)
+	var hud: Dictionary = world.get_hud_state()
+	expect_eq(int(hud.get("house_distance", -1)), 34, "hud_house_distance")
+	expect_eq(int(hud.get("next_gate_m", -1)), 240, "hud_next_gate_distance")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_map_label_text"), "map_label_helper_exists")
+	expect(main_inst.has_method("_delivery_label_text"), "delivery_label_helper_exists")
+	if main_inst.has_method("_map_label_text"):
+		expect_eq(String(main_inst.call("_map_label_text", {"map_name": "Jakarta", "time_name": "Pagi", "weather_name": "Cerah", "next_gate_m": 240})), "Jakarta  •  Pagi  •  Cerah  •  240 m", "map_label_with_gate_distance")
+	if main_inst.has_method("_delivery_label_text"):
+		expect_eq(String(main_inst.call("_delivery_label_text", {"house_side": -1, "house_distance": 34, "house_zone": false})), "<< RUMAH DI KIRI 34 m", "delivery_label_with_distance")
+		expect_eq(String(main_inst.call("_delivery_label_text", {"house_side": 1, "house_distance": 12, "house_zone": true})), "RUMAH DI KANAN  GESER! >>", "delivery_label_zone_priority")
+	main_inst.free()
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var save_inst: Node = save_script.new() as Node
+	save_inst.set("save_path", "user://test_serantau_playtime.json")
+	save_inst.call("reset_all")
+	save_inst.call("record_run", 100, 900, 1, 3, 0, 0, {}, 3661)
+	expect_eq(int((save_inst.get("data") as Dictionary).get("total_play_seconds", 0)), 3661, "playtime_recorded")
+	save_inst.call("record_run", 50, 300, 0, 0, 0, 0, {}, 59)
+	expect_eq(int((save_inst.get("data") as Dictionary).get("total_play_seconds", 0)), 3720, "playtime_accumulates")
+	save_inst.free()
 	return true
