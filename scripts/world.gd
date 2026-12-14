@@ -60,6 +60,7 @@ var house_side: int = 0
 var house_zone_ready: bool = false
 var reduce_flash: bool = false
 var reduce_motion: bool = false
+var outline_boost: bool = false
 var tutorial_enabled: bool = true
 
 var obstacles: Array[Dictionary] = []
@@ -225,6 +226,11 @@ func set_reduce_flash(enabled: bool) -> void:
 
 func set_reduce_motion(enabled: bool) -> void:
 	reduce_motion = enabled
+
+
+func set_outline_boost(enabled: bool) -> void:
+	outline_boost = enabled
+	queue_redraw()
 
 
 func set_tutorial_enabled(enabled: bool) -> void:
@@ -591,6 +597,8 @@ func _update_timers(delta: float) -> void:
 	if streak_left > 0.0:
 		streak_left -= delta
 		if streak_left <= 0.0:
+			if streak_count >= 5:
+				feedback.emit("streak_end")
 			streak_count = 0
 
 
@@ -2804,7 +2812,10 @@ func _outline_color() -> Color:
 
 
 func _outline_width_factor() -> float:
-	return lerpf(1.0, 1.6, maxf(_night_factor(), _storm_fade))
+	var factor: float = lerpf(1.0, 1.6, maxf(_night_factor(), _storm_fade))
+	if outline_boost:
+		factor *= 1.6
+	return factor
 
 
 func _cart_blink_on(z: float) -> bool:

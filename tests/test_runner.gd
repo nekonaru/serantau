@@ -73,6 +73,7 @@ func _initialize() -> void:
 		"test_menu_tour_and_confirm_keys",
 		"test_hud_distances_and_playtime",
 		"test_speed_label_and_total_distance",
+		"test_outline_boost_and_streak_end",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1824,4 +1825,45 @@ func test_speed_label_and_total_distance() -> bool:
 		expect(text.contains("Main 62 mnt"), "collection_stats_playtime")
 		expect(text.contains("Jarak 1,2 km"), "collection_stats_total_distance")
 	main_inst.free()
+	return true
+
+
+func test_outline_boost_and_streak_end() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.current_time_index = 1
+	world.set("distance_m", 400.0)
+	var base_width: float = float(world.call("_outline_width_factor"))
+	expect(world.has_method("set_outline_boost"), "outline_boost_exists")
+	if world.has_method("set_outline_boost"):
+		world.call("set_outline_boost", true)
+		expect(float(world.call("_outline_width_factor")) > base_width + 0.4, "outline_boost_widens_lines")
+	else:
+		expect(false, "outline_boost_widens_lines")
+	var seen: Array[String] = []
+	world.feedback.connect(func(kind: String) -> void: seen.append(kind))
+	world.set("streak_count", 5)
+	world.set("streak_left", 0.01)
+	world.advance_simulation(0.02)
+	expect(seen.has("streak_end"), "streak_end_cue_at_five")
+	world.set("streak_count", 1)
+	world.set("streak_left", 0.01)
+	seen.clear()
+	world.advance_simulation(0.02)
+	expect_eq(seen.count("streak_end"), 0, "streak_end_silent_below_five")
+	world.queue_free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("streak_end"), "sound_streak_end")
+	sound_inst.free()
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var save_inst: Node = save_script.new() as Node
+	save_inst.set("save_path", "user://test_serantau_outline.json")
+	var corrupt: FileAccess = FileAccess.open("user://test_serantau_outline.json", FileAccess.WRITE)
+	corrupt.store_string(JSON.stringify({"version": 1, "settings": {"outline_boost": "ya"}}))
+	corrupt.close()
+	save_inst.call("load_data")
+	expect(not bool(save_inst.call("setting_enabled", "outline_boost")), "outline_setting_defaults_off")
+	save_inst.free()
 	return true

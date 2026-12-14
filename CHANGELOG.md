@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.28.0
+
+Serantau v2.28.0 adds a thick outline accessibility setting and a streak expiry cue.
+
+## Improvements
+
+- **Thick outlines setting.** Settings now offer Outline tebal, widening obstacle and package outlines for easier reading at speed.
+- **Streak expiry cue.** Losing a streak of five or more now plays a soft falling tone.
+
 ## v2.27.0
 
 Serantau v2.27.0 shows your speed in the HUD, total distance in the collection, and adds small haptics.

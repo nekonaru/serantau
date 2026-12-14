@@ -51,6 +51,7 @@ func default_data() -> Dictionary:
 			"vibration": true,
 			"reduce_flash": false,
 			"reduce_motion": false,
+			"outline_boost": false,
 			"music_volume": 0.8,
 			"sfx_volume": 1.0,
 		},
@@ -206,6 +207,7 @@ func _restore_starters_and_validate_nested() -> void:
 		"vibration": true,
 		"reduce_flash": false,
 		"reduce_motion": false,
+		"outline_boost": false,
 	}
 	for setting_key_v: Variant in setting_defaults.keys():
 		var setting_key: String = String(setting_key_v)
