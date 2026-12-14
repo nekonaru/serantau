@@ -71,7 +71,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | **Papan Kurir** | Papan yang dibawa setiap lari pecah pada satu tabrakan dan bukan mengakhiri lari. Kumpulkan 25 paket untuk mengisi ulangnya |
 | **Pola rintangan terperiksa** | Setiap pola menyisakan jalan yang sah dan mengatur jarak baris menurut kecepatan saat ini, sehingga lari tetap adil pada 18 m/detik |
 | **Kenaikan kecepatan** | Kecepatan naik dari 8 m/detik sampai 18 m/detik setiap 200 m, dengan mulai lagi seketika setelah tabrakan |
-| **Rasa kecepatan** | Garis kecepatan, tendangan kamera near miss, animasi tersandung setelah selamat, nada pickup mengikuti streak, dan musik yang naik mengikuti kecepatan |
+| **Rasa kecepatan** | Garis kecepatan, tendangan kamera near miss, animasi tersandung setelah selamat, nada pickup mengikuti streak, musik yang naik mengikuti kecepatan, dan bacaan km/jam |
 
 ### Pengantaran
 

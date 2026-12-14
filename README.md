@@ -71,7 +71,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | **Courier board** | A board carried every run breaks on one crash instead of ending the run. Collect 25 packages to recharge it |
 | **Checked obstacle patterns** | Every pattern leaves a valid path and spaces rows by current speed, so runs stay fair at 18 m/s |
 | **Speed ramp** | Speed climbs from 8 m/s to 18 m/s every 200 m, with instant restart after a crash |
-| **Speed feel** | Speed lines, a near miss camera kick, stumble animation after a save, streak pitched pickups, and music that rises with speed |
+| **Speed feel** | Speed lines, a near miss camera kick, stumble animation after a save, streak pitched pickups, music that rises with speed, and a km/h readout |
 
 ### Deliveries
 

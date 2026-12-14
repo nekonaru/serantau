@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.27.0
+
+Serantau v2.27.0 menampilkan kecepatanmu di HUD, total jarak di koleksi, dan menambahkan getaran kecil.
+
+## Peningkatan
+
+- **Bacaan kecepatan.** Label jarak kini juga menampilkan kecepatan saat ini dalam km/jam.
+- **Total jarak.** Statistik koleksi kini menyertakan jarak seumur hidupmu, diformat dalam meter atau kilometer.
+- **Getaran umpan balik.** Near miss, papan terisi ulang, lolos, dan klakson truk kini menambah getaran singkat saat getaran aktif.
+
 ## v2.26.0
 
 Serantau v2.26.0 menampilkan jarak rumah dan gerbang di HUD dan mencatat total waktu bermain.
