@@ -60,6 +60,7 @@ var _last_music_variant: int = -1
 var _last_music_intensity: int = -1
 var _last_rain_level: int = -1
 var setting_motion: CheckBox
+var setting_outline: CheckBox
 var music_volume_slider: HSlider
 var sfx_volume_slider: HSlider
 var shop_preview: CourierPreview
@@ -113,6 +114,7 @@ func _ready() -> void:
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
 	_reduce_motion_on = SaveData.setting_enabled("reduce_motion")
 	world.set_reduce_motion(_reduce_motion_on)
+	world.set_outline_boost(SaveData.setting_enabled("outline_boost"))
 	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
 	get_tree().root.size_changed.connect(_apply_safe_area)
 	call_deferred("_apply_safe_area")
@@ -1339,11 +1341,13 @@ func _build_settings() -> void:
 	setting_vibration = _make_check("Getaran", "vibration")
 	setting_flash = _make_check("Kurangi kilat petir", "reduce_flash")
 	setting_motion = _make_check("Kurangi gerakan", "reduce_motion")
+	setting_outline = _make_check("Outline tebal", "outline_boost")
 	vbox.add_child(setting_music)
 	vbox.add_child(setting_sfx)
 	vbox.add_child(setting_vibration)
 	vbox.add_child(setting_flash)
 	vbox.add_child(setting_motion)
+	vbox.add_child(setting_outline)
 	music_volume_slider = _add_volume_row(vbox, "Volume musik", "music_volume")
 	sfx_volume_slider = _add_volume_row(vbox, "Volume efek", "sfx_volume")
 	reset_button = _make_button("Hapus Semua Data")
@@ -2013,6 +2017,7 @@ func _refresh_settings_controls() -> void:
 	setting_vibration.set_pressed_no_signal(SaveData.setting_enabled("vibration"))
 	setting_flash.set_pressed_no_signal(SaveData.setting_enabled("reduce_flash"))
 	setting_motion.set_pressed_no_signal(SaveData.setting_enabled("reduce_motion"))
+	setting_outline.set_pressed_no_signal(SaveData.setting_enabled("outline_boost"))
 	music_volume_slider.set_value_no_signal(SaveData.setting_float("music_volume", 0.8) * 100.0)
 	sfx_volume_slider.set_value_no_signal(SaveData.setting_float("sfx_volume", 1.0) * 100.0)
 	reset_armed = false
@@ -2030,6 +2035,8 @@ func _on_setting_toggled(enabled: bool, key: String) -> void:
 	elif key == "reduce_motion":
 		_reduce_motion_on = enabled
 		world.set_reduce_motion(enabled)
+	elif key == "outline_boost":
+		world.set_outline_boost(enabled)
 
 
 func _on_reset_pressed() -> void:
@@ -2045,6 +2052,7 @@ func _on_reset_pressed() -> void:
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
 	_reduce_motion_on = SaveData.setting_enabled("reduce_motion")
 	world.set_reduce_motion(_reduce_motion_on)
+	world.set_outline_boost(SaveData.setting_enabled("outline_boost"))
 	_apply_cosmetics()
 	_refresh_settings_controls()
 	_refresh_menu_labels()
@@ -2157,6 +2165,8 @@ func _on_world_feedback(kind: String) -> void:
 		"horn":
 			SoundBank.play("horn")
 			_vibrate(40)
+		"streak_end":
+			SoundBank.play("streak_end")
 		"crash":
 			SoundBank.play("crash")
 			_vibrate(160)

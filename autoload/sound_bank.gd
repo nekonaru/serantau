@@ -86,6 +86,7 @@ func build_streams() -> void:
 	streams["caught"] = _tone_stream([392.0, 329.63, 261.63, 196.0], 0.16, 0.38)
 	streams["escape"] = _sweep_stream(520.0, 980.0, 0.28, 0.30)
 	streams["horn"] = _tone_stream([233.08, 233.08, 174.61], 0.16, 0.36)
+	streams["streak_end"] = _tone_stream([349.23, 261.63], 0.12, 0.25)
 	streams["miss"] = _tone_stream([330.0, 220.0], 0.11, 0.30)
 	streams["unlock"] = _tone_stream([659.25, 783.99, 987.77, 1318.5], 0.09, 0.34)
 	for variant_index: int in 4:
