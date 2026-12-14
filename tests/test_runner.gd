@@ -75,6 +75,7 @@ func _initialize() -> void:
 		"test_speed_label_and_total_distance",
 		"test_outline_boost_and_streak_end",
 		"test_streak_timer_and_pause_details",
+		"test_pause_area_distance_and_tour_key",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1888,5 +1889,19 @@ func test_streak_timer_and_pause_details() -> bool:
 		expect(text.contains("Streak terbaik 7"), "pause_stats_best_streak")
 		expect(text.contains("Papan pecah 1 kali"), "pause_stats_board_breaks")
 		expect(text.contains("Tertangkap satpam depo!"), "pause_stats_caught")
+	main_inst.free()
+	return true
+
+
+func test_pause_area_distance_and_tour_key() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	if main_inst.has_method("_pause_stats_text"):
+		var text: String = String(main_inst.call("_pause_stats_text", {"distance": 1234, "money_run": 7500, "deliveries": 2, "packages_delivered": 9, "score": 1309, "map_index": 3, "area_distances": {3: 123.0}}))
+		expect(text.contains("Di daerah ini 123 m"), "pause_stats_current_area_distance")
+	expect(main_inst.has_method("_is_tour_key"), "tour_key_helper_exists")
+	if main_inst.has_method("_is_tour_key"):
+		expect(bool(main_inst.call("_is_tour_key", KEY_T)), "tour_key_t")
+		expect(not bool(main_inst.call("_is_tour_key", KEY_ENTER)), "tour_key_rejects_enter")
 	main_inst.free()
 	return true
