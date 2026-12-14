@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.26.0
+
+Serantau v2.26.0 menampilkan jarak rumah dan gerbang di HUD dan mencatat total waktu bermain.
+
+## Peningkatan
+
+- **Jarak rumah.** Label arah rumah kini menampilkan sisa meter menuju zona pengantaran.
+- **Jarak gerbang berikutnya.** Label daerah di atas kini menampilkan meter menuju gerbang daerah berikutnya.
+- **Total waktu bermain.** Lari yang selesai menambahkan detik aktifnya ke total seumur hidup yang ditampilkan pada statistik koleksi setelah tercatat.
+
 ## v2.25.0
 
 Serantau v2.25.0 menambahkan jalan pintas Tur Nusantara di menu dan konfirmasi keyboard.

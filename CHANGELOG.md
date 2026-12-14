@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.26.0
+
+Serantau v2.26.0 shows house and gate distances in the HUD and records total play time.
+
+## Improvements
+
+- **House distance.** The house direction label now shows meters remaining until the delivery zone.
+- **Next gate distance.** The area label at the top now shows meters until the next area gate.
+- **Play time total.** Finished runs add their active seconds to a lifetime total shown in the collection stats once recorded.
+
 ## v2.25.0
 
 Serantau v2.25.0 adds a Tur Nusantara menu shortcut and keyboard confirmation.
