@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.29.0
+
+Serantau v2.29.0 menampilkan timer streak di HUD dan menambahkan detail lari pada panel jeda.
+
+## Peningkatan
+
+- **Timer streak.** Teks streak HUD kini menampilkan sisa detik sebelum pengganda berakhir.
+- **Detail lari jeda.** Panel jeda kini juga melaporkan streak terbaik, papan pecah, dan tangkapan pengejaran bila berlaku.
+
 ## v2.28.0
 
 Serantau v2.28.0 menambahkan pengaturan outline tebal untuk aksesibilitas dan isyarat berakhirnya streak.

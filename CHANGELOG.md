@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.29.0
+
+Serantau v2.29.0 shows the streak timer in the HUD and adds run details to the pause panel.
+
+## Improvements
+
+- **Streak timer.** The HUD streak text now shows remaining seconds before the multiplier expires.
+- **Pause run details.** The pause panel now also reports best streak, board breaks, and a chase catch when they apply.
+
 ## v2.28.0
 
 Serantau v2.28.0 adds a thick outline accessibility setting and a streak expiry cue.

@@ -1623,7 +1623,14 @@ func _begin_run(tour: bool = false) -> void:
 
 
 func _pause_stats_text(stats: Dictionary) -> String:
-	return "Jarak " + str(int(stats.get("distance", 0))) + " m\nUang lari " + GameConfig.format_rupiah(int(stats.get("money_run", 0))) + "\nPaket terantar " + str(int(stats.get("deliveries", 0))) + " kali (" + str(int(stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(int(stats.get("score", 0)))
+	var text: String = "Jarak " + str(int(stats.get("distance", 0))) + " m\nUang lari " + GameConfig.format_rupiah(int(stats.get("money_run", 0))) + "\nPaket terantar " + str(int(stats.get("deliveries", 0))) + " kali (" + str(int(stats.get("packages_delivered", 0))) + " paket)\nSkor " + str(int(stats.get("score", 0)))
+	if int(stats.get("best_streak", 0)) > 0:
+		text += "\nStreak terbaik " + str(int(stats.get("best_streak", 0)))
+	if int(stats.get("board_breaks", 0)) > 0:
+		text += "\nPapan pecah " + str(int(stats.get("board_breaks", 0))) + " kali"
+	if bool(stats.get("caught", false)):
+		text += "\nTertangkap satpam depo!"
+	return text
 
 
 func _pause_game() -> void:
@@ -1776,7 +1783,11 @@ func _hud_bits_text(hud: Dictionary) -> String:
 		bits.append("Sepatu " + str(int(ceilf(float(hud.get("sneakers_left", 0.0))))) + " dtk")
 	var streak_mult: float = float(hud.get("streak_mult", 1.0))
 	if streak_mult > 1.01:
-		bits.append("Streak x" + str(streak_mult).replace(".", ","))
+		var streak_text: String = "Streak x" + str(streak_mult).replace(".", ",")
+		var streak_left: float = float(hud.get("streak_left", 0.0))
+		if streak_left > 0.0:
+			streak_text += " (" + str(int(ceilf(streak_left))) + " dtk)"
+		bits.append(streak_text)
 	var score_mult: float = float(hud.get("score_mult", 1.0))
 	if score_mult > 1.01:
 		bits.append("Skor x" + str(score_mult).trim_suffix(".0").replace(".", ","))
