@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.25.0
+
+Serantau v2.25.0 menambahkan jalan pintas Tur Nusantara di menu dan konfirmasi keyboard.
+
+## Peningkatan
+
+- **Jalan pintas tur menu.** Grid menu utama kini mempunyai tombol Tur Nusantara yang memulai tur mingguan langsung, mengisi sel keenam yang kosong.
+- **Konfirmasi keyboard.** Enter, keypad Enter, dan Space memulai lari dari menu dan memulai lagi dari selesai pada desktop.
+
 ## v2.24.0
 
 Serantau v2.24.0 menambahkan ringkasan lari pada panel jeda dan menyimpan warna langit dalam cache per frame.

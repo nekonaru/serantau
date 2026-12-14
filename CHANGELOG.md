@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.25.0
+
+Serantau v2.25.0 adds a Tur Nusantara menu shortcut and keyboard confirmation.
+
+## Improvements
+
+- **Menu tour shortcut.** The main menu grid now has a Tur Nusantara button that starts the weekly tour directly, filling the empty sixth cell.
+- **Keyboard confirmation.** Enter, keypad Enter, and Space start a run from the menu and restart from game over on desktop.
+
 ## v2.24.0
 
 Serantau v2.24.0 adds run stats to the pause panel and caches sky colors per frame.
