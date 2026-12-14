@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.30.0
+
+Serantau v2.30.0 menambahkan jarak daerah saat ini pada panel jeda, kontrol desktop pada Cara Bermain, dan pintasan T untuk tur.
+
+## Peningkatan
+
+- **Jarak daerah jeda.** Ringkasan jeda kini melaporkan meter yang ditempuh di daerah saat ini.
+- **Kontrol desktop di cara bermain.** Cara Bermain kini mencantumkan gerakan panah dan WASD, jeda Esc, dan pintasan T untuk tur.
+- **Pintasan T tur.** Menekan T di menu utama memulai tur mingguan langsung, melewati Cara Bermain terlebih dahulu pada lari pertama.
+
 ## v2.29.0
 
 Serantau v2.29.0 menampilkan timer streak di HUD dan menambahkan detail lari pada panel jeda.
