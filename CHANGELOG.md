@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.31.0
+
+Serantau v2.31.0 adds menu keyboard shortcuts and pause resume confirmation.
+
+## Improvements
+
+- **Menu shortcuts.** In the main menu, M opens missions, C opens collection, S opens settings, H opens Cara Bermain, and T starts the tour.
+- **Pause resume confirmation.** Enter, keypad Enter, and Space now resume from the pause panel as well as confirming in the menu and game over.
+
 ## v2.30.0
 
 Serantau v2.30.0 adds current-area distance to the pause panel, desktop controls to Cara Bermain, and a T tour shortcut.
