@@ -70,6 +70,7 @@ func _initialize() -> void:
 		"test_medan_and_tour_area_bests",
 		"test_solo_area",
 		"test_sky_cache_and_pause_stats",
+		"test_menu_tour_and_confirm_keys",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1756,5 +1757,19 @@ func test_sky_cache_and_pause_stats() -> bool:
 		expect(text.contains("1234 m"), "pause_stats_distance")
 		expect(text.contains("Rp7.500"), "pause_stats_money")
 		expect(text.contains("1309"), "pause_stats_score")
+	main_inst.free()
+	return true
+
+
+func test_menu_tour_and_confirm_keys() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_is_confirm_key"), "confirm_key_helper_exists")
+	if main_inst.has_method("_is_confirm_key"):
+		expect(bool(main_inst.call("_is_confirm_key", KEY_ENTER)), "confirm_enter")
+		expect(bool(main_inst.call("_is_confirm_key", KEY_KP_ENTER)), "confirm_keypad_enter")
+		expect(bool(main_inst.call("_is_confirm_key", KEY_SPACE)), "confirm_space")
+		expect(not bool(main_inst.call("_is_confirm_key", KEY_A)), "confirm_rejects_letter")
+	expect(main_inst.has_method("_on_tour_pressed"), "tour_button_handler_exists")
 	main_inst.free()
 	return true

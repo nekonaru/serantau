@@ -33,6 +33,7 @@ The visual direction uses the supplied Serantau identity: deep teal, warm gold, 
 | Jump | Swipe up | Up arrow, W, or Space |
 | Slide | Swipe down | Down arrow or S |
 | Pause | Pause button | Esc or P |
+| Confirm in menu and game over | Tap the button | Enter, keypad Enter, or Space |
 
 Swipes use the dominant axis. One swipe performs one action. Jump input is buffered briefly so a slightly early swipe still counts.
 
@@ -145,7 +146,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.24.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, and the pause run summary.
+8. Post-launch systems shipped through v2.25.0: rideable containers, drone flight, streaks, daily rewards, missions with keys and revive, the opening chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, the pause run summary, the menu tour shortcut, and keyboard confirmation.
 
 ## Zero cost release notes
 
