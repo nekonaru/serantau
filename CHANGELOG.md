@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.32.0
+
+Serantau v2.32.0 adds full gamepad support for gameplay and menus.
+
+## New features
+
+- **Gamepad controls.** D-pad and left stick move and jump or slide, A jumps and confirms, B slides or goes back, and Start pauses or resumes.
+
 ## v2.31.0
 
 Serantau v2.31.0 adds menu keyboard shortcuts and pause resume confirmation.
