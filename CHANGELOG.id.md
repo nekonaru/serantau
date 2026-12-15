@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.32.0
+
+Serantau v2.32.0 menambahkan dukungan gamepad penuh untuk gameplay dan menu.
+
+## Fitur baru
+
+- **Kontrol gamepad.** D-pad dan stik kiri bergerak serta lompat atau meluncur, A lompat dan konfirmasi, B meluncur atau kembali, dan Start jeda atau lanjut.
+
 ## v2.31.0
 
 Serantau v2.31.0 menambahkan pintasan keyboard menu dan konfirmasi lanjut dari jeda.
