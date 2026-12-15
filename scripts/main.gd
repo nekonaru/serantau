@@ -1024,7 +1024,7 @@ class FoodIcon:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func uses_food_silhouette() -> bool:
-		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok", "medan", "solo"]
+		return kind in ["bukittinggi", "jakarta", "surabaya", "yogyakarta", "bandung", "semarang", "palembang", "makassar", "bali", "lombok", "medan", "solo", "pontianak"]
 
 
 	func _draw() -> void:
@@ -1159,6 +1159,18 @@ class FoodIcon:
 				draw_circle(c + Vector2((float(mushroom_i) - 1.0) * u * 0.13, u * 0.05), u * 0.045, Color(0.62, 0.48, 0.34, 1.0) if not dim else Color(0.82, 0.80, 0.76, 1.0))
 			for celery_i: int in 3:
 				draw_circle(c + Vector2((float(celery_i) - 1.0) * u * 0.09, -u * 0.13), u * 0.028, Color(0.42, 0.68, 0.32, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
+		elif kind == "pontianak":
+			draw_set_transform(c + Vector2(0.0, u * 0.16), 0.0, Vector2(u * 0.44, u * 0.17))
+			draw_circle(Vector2.ZERO, 1.0, Color(0.92, 0.90, 0.84, 1.0) if not dim else Color(0.68, 0.66, 0.62, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for dumpling_i: int in 3:
+				var dumpling_center: Vector2 = c + Vector2((float(dumpling_i) - 1.0) * u * 0.20, -u * 0.03 + float(dumpling_i % 2) * u * 0.05)
+				draw_set_transform(dumpling_center, -0.25 + float(dumpling_i) * 0.20, Vector2(u * 0.14, u * 0.085))
+				draw_circle(Vector2.ZERO, 1.0, Color(0.96, 0.90, 0.76, 1.0) if not dim else Color(0.76, 0.74, 0.70, 1.0))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				draw_arc(dumpling_center + Vector2(0.0, -u * 0.015), u * 0.055, PI * 1.15, PI * 1.85, 10, Color(0.78, 0.62, 0.38, 1.0) if not dim else Color(0.80, 0.78, 0.74, 1.0), u * 0.020)
+			for chili_i: int in 3:
+				draw_circle(c + Vector2((float(chili_i) - 1.0) * u * 0.12, u * 0.10), u * 0.024, Color(0.82, 0.28, 0.18, 1.0) if not dim else Color(0.78, 0.76, 0.72, 1.0))
 		elif kind == "jakarta":
 			var pan_color: Color = Color(0.45, 0.45, 0.48, 1.0) if dim else Color(0.25, 0.25, 0.28, 1.0)
 			var top_color: Color = Color(0.62, 0.62, 0.62, 1.0) if dim else Color(0.95, 0.62, 0.22, 1.0)
@@ -2321,6 +2333,8 @@ func _step_sound_for_map(map_index: int) -> String:
 			return "step_medan"
 		"solo":
 			return "step_solo"
+		"pontianak":
+			return "step_pontianak"
 	return "step_jakarta"
 
 

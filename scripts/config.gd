@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.32.0"
+const GAME_VERSION := "2.33.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -208,6 +208,18 @@ const MAPS: Array = [
 		"road": Color(0.330, 0.340, 0.360, 1.0),
 		"accent": Color(0.620, 0.450, 0.240, 1.0),
 		"special_color": Color(0.720, 0.580, 0.340, 1.0),
+	},
+	{
+		"id": "pontianak",
+		"name": "Pontianak",
+		"tagline": "Tugu Khatulistiwa dan Sungai Kapuas",
+		"special_name": "Choi Pan",
+		"sky_top": Color(0.450, 0.700, 0.860, 1.0),
+		"sky_bottom": Color(0.930, 0.900, 0.750, 1.0),
+		"ground": Color(0.430, 0.640, 0.440, 1.0),
+		"road": Color(0.330, 0.340, 0.360, 1.0),
+		"accent": Color(0.200, 0.550, 0.600, 1.0),
+		"special_color": Color(0.880, 0.720, 0.450, 1.0),
 	},
 ]
 

@@ -78,6 +78,7 @@ func _initialize() -> void:
 		"test_pause_area_distance_and_tour_key",
 		"test_menu_shortcuts_and_resume_confirm",
 		"test_gamepad_actions_registered",
+		"test_pontianak_area",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -104,7 +105,7 @@ func expect_eq(actual: Variant, expected: Variant, label: String) -> void:
 
 
 func test_speed_curve() -> bool:
-	expect_eq(GameConfig.map_count(), 12, "map_count_twelve")
+	expect_eq(GameConfig.map_count(), 13, "map_count_thirteen")
 	expect_eq(GameConfig.speed_for_distance(0.0), 8.0, "speed_start")
 	expect_eq(GameConfig.speed_for_distance(200.0), 8.5, "speed_step")
 	expect_eq(GameConfig.speed_for_distance(100000.0), 18.0, "speed_cap")
@@ -1941,4 +1942,20 @@ func test_gamepad_actions_registered() -> bool:
 				has_gamepad_event = true
 		expect(has_gamepad_event, "gamepad_event_for_" + action_name)
 	main_inst.free()
+	return true
+
+
+func test_pontianak_area() -> bool:
+	var pontianak: Dictionary = GameConfig.map_data(12)
+	expect_eq(String(pontianak.get("id", "")), "pontianak", "pontianak_map_id")
+	expect_eq(String(pontianak.get("special_name", "")), "Choi Pan", "pontianak_special_food")
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect_eq(String(main_inst.call("_step_sound_for_map", 12)), "step_pontianak", "step_sound_pontianak")
+	main_inst.free()
+	var sound_script: GDScript = load("res://autoload/sound_bank.gd") as GDScript
+	var sound_inst: Node = sound_script.new() as Node
+	sound_inst.call("build_streams")
+	expect((sound_inst.get("streams") as Dictionary).has("step_pontianak"), "sound_step_pontianak")
+	sound_inst.free()
 	return true
