@@ -77,6 +77,7 @@ func _initialize() -> void:
 		"test_streak_timer_and_pause_details",
 		"test_pause_area_distance_and_tour_key",
 		"test_menu_shortcuts_and_resume_confirm",
+		"test_gamepad_actions_registered",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1925,5 +1926,19 @@ func test_menu_shortcuts_and_resume_confirm() -> bool:
 		expect_eq(String(main_inst.call("_confirm_action_for_screen", 2)), "resume", "confirm_action_pause_resume")
 		expect_eq(String(main_inst.call("_confirm_action_for_screen", 3)), "restart", "confirm_action_gameover_restart")
 		expect_eq(String(main_inst.call("_confirm_action_for_screen", 1)), "", "confirm_action_playing_empty")
+	main_inst.free()
+	return true
+
+
+func test_gamepad_actions_registered() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	main_inst.call("_register_actions")
+	for action_name: String in ["move_left", "move_right", "jump", "slide", "pause"]:
+		var has_gamepad_event: bool = false
+		for event_v: Variant in InputMap.action_get_events(action_name):
+			if event_v is InputEventJoypadButton or event_v is InputEventJoypadMotion:
+				has_gamepad_event = true
+		expect(has_gamepad_event, "gamepad_event_for_" + action_name)
 	main_inst.free()
 	return true

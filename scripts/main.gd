@@ -135,6 +135,17 @@ func _register_actions() -> void:
 	_add_action_keys("jump", [KEY_UP, KEY_W, KEY_SPACE])
 	_add_action_keys("slide", [KEY_DOWN, KEY_S])
 	_add_action_keys("pause", [KEY_ESCAPE, KEY_P])
+	_add_joypad_button("move_left", JOY_BUTTON_DPAD_LEFT)
+	_add_joypad_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_add_joypad_button("move_right", JOY_BUTTON_DPAD_RIGHT)
+	_add_joypad_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_add_joypad_button("jump", JOY_BUTTON_DPAD_UP)
+	_add_joypad_axis("jump", JOY_AXIS_LEFT_Y, -1.0)
+	_add_joypad_button("jump", JOY_BUTTON_A)
+	_add_joypad_button("slide", JOY_BUTTON_DPAD_DOWN)
+	_add_joypad_axis("slide", JOY_AXIS_LEFT_Y, 1.0)
+	_add_joypad_button("slide", JOY_BUTTON_B)
+	_add_joypad_button("pause", JOY_BUTTON_START)
 
 
 func _add_action_keys(action: String, keys: Array) -> void:
@@ -151,6 +162,32 @@ func _add_action_keys(action: String, keys: Array) -> void:
 			var key_event := InputEventKey.new()
 			key_event.physical_keycode = key_code
 			InputMap.action_add_event(action, key_event)
+
+
+func _add_joypad_button(action: String, button: JoyButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for event_v: Variant in InputMap.action_get_events(action):
+		var event: InputEvent = event_v as InputEvent
+		if event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == button:
+			return
+	var joy_event := InputEventJoypadButton.new()
+	joy_event.button_index = button
+	joy_event.pressed = true
+	InputMap.action_add_event(action, joy_event)
+
+
+func _add_joypad_axis(action: String, axis: JoyAxis, axis_value: float) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for event_v: Variant in InputMap.action_get_events(action):
+		var event: InputEvent = event_v as InputEvent
+		if event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == axis and is_equal_approx((event as InputEventJoypadMotion).axis_value, axis_value):
+			return
+	var joy_event := InputEventJoypadMotion.new()
+	joy_event.axis = axis
+	joy_event.axis_value = axis_value
+	InputMap.action_add_event(action, joy_event)
 
 
 func _connect_world() -> void:
@@ -204,6 +241,25 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		var joy_event: InputEventJoypadButton = event as InputEventJoypadButton
+		if not joy_event.pressed or joy_event.echo:
+			return
+		var synthetic_code: Key = KEY_NONE
+		if joy_event.button_index == JOY_BUTTON_A:
+			synthetic_code = KEY_ENTER
+		elif joy_event.button_index == JOY_BUTTON_START:
+			synthetic_code = KEY_ESCAPE
+		elif joy_event.button_index == JOY_BUTTON_B and screen != Screen.PLAYING:
+			synthetic_code = KEY_ESCAPE
+		if synthetic_code == KEY_NONE:
+			return
+		var synthetic_event := InputEventKey.new()
+		synthetic_event.physical_keycode = synthetic_code
+		synthetic_event.keycode = synthetic_code
+		synthetic_event.pressed = true
+		_unhandled_input(synthetic_event)
+		return
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
 		if not key_event.pressed or key_event.echo:
@@ -1502,7 +1558,7 @@ func _build_howto() -> void:
 	var lines: Array[String] = [
 		"Geser kiri atau kanan untuk pindah jalur.",
 		"Geser atas untuk melompat. Geser bawah untuk meluncur.",
-		"Desktop: panah/WASD bergerak, Esc jeda. Di menu: M misi, C koleksi, S pengaturan, H bantuan, T tur.",
+		"Desktop: panah/WASD atau gamepad bergerak, Esc jeda. Di menu: M misi, C koleksi, S pengaturan, H bantuan, T tur.",
 		"Kumpulkan paket sampai tumpukanmu besar.",
 		"Saat rumah terlihat, pergi ke jalur terluar di sisinya.",
 		"Saat sudah dekat, geser ke arah rumah untuk melempar paket.",
