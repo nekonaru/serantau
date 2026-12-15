@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.33.0
+
+Serantau v2.33.0 adds Pontianak as the thirteenth area.
+
+## New features
+
+- **Pontianak area.** An equatorial monument silhouette with a globe ring and finial, and choi pan as the special package.
+
 ## v2.32.0
 
 Serantau v2.32.0 adds full gamepad support for gameplay and menus.
