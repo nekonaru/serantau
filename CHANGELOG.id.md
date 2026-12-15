@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.33.0
+
+Serantau v2.33.0 menambahkan Pontianak sebagai daerah ketiga belas.
+
+## Fitur baru
+
+- **Daerah Pontianak.** Siluet monumen khatulistiwa dengan cincin globe dan puncak, dan choi pan sebagai paket spesial.
+
 ## v2.32.0
 
 Serantau v2.32.0 menambahkan dukungan gamepad penuh untuk gameplay dan menu.

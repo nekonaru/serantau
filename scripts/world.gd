@@ -2385,6 +2385,34 @@ func _draw_landmark(size: Vector2, horizon: float) -> void:
 				draw_circle(Vector2(size.x * lantern_frac, keraton_base_y - size.x * 0.032), maxf(2.5, size.x * 0.005), solo_light)
 			for tier_light_i: int in 3:
 				draw_circle(Vector2(kori_x, keraton_base_y - size.x * (0.075 + float(tier_light_i) * 0.045)), maxf(2.0, size.x * 0.004), solo_light)
+	elif map_id == "pontianak":
+		var monument_x: float = size.x * 0.50
+		var monument_base: float = horizon
+		draw_rect(Rect2(monument_x - size.x * 0.110, monument_base - size.x * 0.018, size.x * 0.220, size.x * 0.018), silhouette.darkened(0.10))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(monument_x - size.x * 0.030, monument_base - size.x * 0.016),
+			Vector2(monument_x + size.x * 0.030, monument_base - size.x * 0.016),
+			Vector2(monument_x + size.x * 0.014, monument_base - size.x * 0.210),
+			Vector2(monument_x - size.x * 0.014, monument_base - size.x * 0.210),
+		]), silhouette)
+		var globe_center: Vector2 = Vector2(monument_x, monument_base - size.x * 0.225)
+		draw_circle(globe_center, size.x * 0.042, silhouette.lightened(0.10))
+		draw_arc(globe_center, size.x * 0.052, 0.0, TAU, 32, _shade(GameConfig.COL_GOLD), maxf(2.0, size.x * 0.007))
+		draw_arc(globe_center, size.x * 0.042, PI * 0.15, PI * 0.85, 16, _shade(GameConfig.COL_GOLD), maxf(1.5, size.x * 0.004))
+		draw_line(globe_center + Vector2(-size.x * 0.042, 0.0), globe_center + Vector2(size.x * 0.042, 0.0), _shade(GameConfig.COL_GOLD), maxf(1.5, size.x * 0.004))
+		draw_line(globe_center + Vector2(0.0, -size.x * 0.042), globe_center + Vector2(0.0, size.x * 0.042), _shade(GameConfig.COL_GOLD), maxf(1.5, size.x * 0.004))
+		draw_line(globe_center + Vector2(0.0, -size.x * 0.052), globe_center + Vector2(0.0, -size.x * 0.078), silhouette.darkened(0.15), 3.0)
+		draw_circle(globe_center + Vector2(0.0, -size.x * 0.082), size.x * 0.007, _shade(GameConfig.COL_GOLD))
+		for marker_frac: float in [0.24, 0.76]:
+			var marker_x: float = size.x * marker_frac
+			draw_line(Vector2(marker_x, horizon), Vector2(marker_x, horizon - size.x * 0.045), silhouette, 3.0)
+			draw_circle(Vector2(marker_x, horizon - size.x * 0.052), size.x * 0.008, silhouette.lightened(0.12))
+		var pontianak_night: float = _night_factor()
+		if pontianak_night > 0.05:
+			var pontianak_light: Color = Color(1.0, 0.84, 0.42, pontianak_night * 0.9)
+			for monument_step: int in 3:
+				draw_circle(Vector2(monument_x, monument_base - size.x * (0.070 + float(monument_step) * 0.050)), maxf(2.0, size.x * 0.004), pontianak_light)
+			draw_arc(globe_center, size.x * 0.052, 0.0, TAU, 32, pontianak_light, maxf(1.5, size.x * 0.003))
 	else:
 		var hill_color: Color = _shade(Color(0.30, 0.62, 0.38, 1.0))
 		hill_color.a = 0.90
