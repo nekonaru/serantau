@@ -79,6 +79,7 @@ func _initialize() -> void:
 		"test_menu_shortcuts_and_resume_confirm",
 		"test_gamepad_actions_registered",
 		"test_pontianak_area",
+		"test_menu_focus_navigation",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1958,4 +1959,22 @@ func test_pontianak_area() -> bool:
 	sound_inst.call("build_streams")
 	expect((sound_inst.get("streams") as Dictionary).has("step_pontianak"), "sound_step_pontianak")
 	sound_inst.free()
+	return true
+
+
+func test_menu_focus_navigation() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_make_menu_button_focusable"), "menu_focus_helper_exists")
+	expect(main_inst.has_method("_focus_style"), "focus_style_helper_exists")
+	if main_inst.has_method("_make_menu_button_focusable"):
+		var button := Button.new()
+		main_inst.call("_make_menu_button_focusable", button)
+		expect_eq(button.focus_mode, Control.FOCUS_ALL, "menu_button_focus_all")
+		expect((main_inst.get("menu_focus_buttons") as Array).size() == 1, "menu_button_registered_for_focus")
+		button.free()
+	if main_inst.has_method("_focus_style"):
+		var style: StyleBoxFlat = main_inst.call("_focus_style") as StyleBoxFlat
+		expect(style != null and style.border_width_left >= 4, "focus_style_thick_border")
+	main_inst.free()
 	return true

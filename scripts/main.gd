@@ -79,6 +79,7 @@ var shop_filter_buttons: Dictionary = {}
 var _revived_this_run: bool = false
 var _checking_missions: bool = false
 var menu_play_button: Button
+var menu_focus_buttons: Array[Button] = []
 var menu_logo_rect: TextureRect
 var menu_wallet_chip: PanelContainer
 var menu_best_chip: PanelContainer
@@ -401,6 +402,16 @@ func _make_label(text: String, font_size: int, color: Color = GameConfig.COL_INK
 	return label
 
 
+func _focus_style(border_color: Color = Color(0.98, 0.95, 0.84, 1.0)) -> StyleBoxFlat:
+	return _style(Color(0.0, 0.0, 0.0, 0.0), 16, border_color, 5)
+
+
+func _make_menu_button_focusable(button: Button) -> void:
+	button.focus_mode = Control.FOCUS_ALL
+	if not menu_focus_buttons.has(button):
+		menu_focus_buttons.append(button)
+
+
 func _make_button(text: String, min_height: float = 62.0) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -417,12 +428,14 @@ func _make_button(text: String, min_height: float = 62.0) -> Button:
 	button.add_theme_stylebox_override("hover", _style(GameConfig.COL_TEAL.lightened(0.16), 16, GameConfig.COL_GOLD, 2))
 	button.add_theme_stylebox_override("pressed", _style(GameConfig.COL_GOLD.darkened(0.08), 16, GameConfig.COL_TEAL_DARK, 2))
 	button.add_theme_stylebox_override("disabled", _style(Color(0.45, 0.52, 0.55, 1.0), 16))
+	button.add_theme_stylebox_override("focus", _focus_style())
 	return button
 
 
 func _make_gold_button(text: String, min_height: float = 62.0) -> Button:
 	var button: Button = _make_button(text, min_height)
 	button.add_theme_stylebox_override("normal", _style(GameConfig.COL_GOLD.darkened(0.03), 16, GameConfig.COL_TEAL_DARK, 2))
+	button.add_theme_stylebox_override("focus", _focus_style(GameConfig.COL_TEAL_DARK))
 	button.add_theme_color_override("font_color", GameConfig.COL_TEAL_DARK)
 	button.add_theme_color_override("font_hover_color", GameConfig.COL_TEAL_DARK)
 	button.add_theme_color_override("font_pressed_color", GameConfig.COL_TEAL_DARK)
@@ -763,6 +776,7 @@ func _build_menu() -> void:
 	menu_logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(menu_logo_rect)
 	menu_play_button = _make_icon_button("MAIN", "play", true, 84.0, 32)
+	_make_menu_button_focusable(menu_play_button)
 	menu_play_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	menu_play_button.offset_left = -220.0
 	menu_play_button.offset_right = 220.0
@@ -839,6 +853,8 @@ func _build_menu() -> void:
 	)
 	_connect_press_anim(tour_button_menu, false)
 	menu_secondary_grid.add_child(tour_button_menu)
+	for menu_button: Button in [howto_button, shop_button, collection_button, settings_button, missions_button, tour_button_menu]:
+		_make_menu_button_focusable(menu_button)
 	menu_tagline_label = _make_label("Tiga jalur. Tumpuk paket. Antar sampai tujuan.  •  v" + GameConfig.GAME_VERSION, 20, GameConfig.COL_CREAM)
 	menu_tagline_label.add_theme_constant_override("outline_size", 6)
 	menu_tagline_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
@@ -1627,6 +1643,8 @@ func _show_menu() -> void:
 	_show_only("menu")
 	_refresh_menu_labels()
 	_apply_cosmetics()
+	if menu_play_button != null and menu_play_button.is_inside_tree():
+		menu_play_button.grab_focus()
 
 
 func _show_shop() -> void:
