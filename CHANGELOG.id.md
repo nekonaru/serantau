@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.34.0
+
+Serantau v2.34.0 membuat menu utama dapat dinavigasi dengan fokus keyboard dan D-pad gamepad.
+
+## Peningkatan
+
+- **Navigasi fokus menu.** Tombol menu utama kini dapat menerima fokus, tombol MAIN mengambilnya saat menu dibuka, dan border fokus tebal menunjukkan pilihan saat ini untuk tombol panah dan D-pad.
+
 ## v2.33.0
 
 Serantau v2.33.0 menambahkan Pontianak sebagai daerah ketiga belas.

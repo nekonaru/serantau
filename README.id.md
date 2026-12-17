@@ -219,7 +219,7 @@ Hasil Windows ada di `build/windows/serantau-windows.exe`. Hasil Android ada di 
 4. Ketuk **Jeda** di kanan atas, atau tekan Esc, untuk jeda
 
 > [!NOTE]
-> Di desktop, pakai tombol panah atau WASD, Spasi untuk lompat, dan Esc atau P untuk jeda, atau gamepad dengan D-pad atau stik, A untuk lompat, B untuk meluncur, dan Start untuk jeda. Lari berhenti sendiri saat aplikasi kehilangan fokus.
+> Di desktop, pakai tombol panah atau WASD, Spasi untuk lompat, dan Esc atau P untuk jeda, atau gamepad dengan D-pad atau stik, A untuk lompat, B untuk meluncur, dan Start untuk jeda. Tombol panah dan D-pad memindahkan fokus menu. Lari berhenti sendiri saat aplikasi kehilangan fokus.
 
 ### Penggunaan sehari-hari
 

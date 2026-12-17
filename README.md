@@ -219,7 +219,7 @@ The Windows result is at `build/windows/serantau-windows.exe`. The Android resul
 4. Tap **Jeda** at the top right, or press Esc, to pause
 
 > [!NOTE]
-> On desktop, use the arrow keys or WASD, Space to jump, and Esc or P to pause, or a gamepad with D-pad or stick, A to jump, B to slide, and Start to pause. The run pauses by itself when the app loses focus.
+> On desktop, use the arrow keys or WASD, Space to jump, and Esc or P to pause, or a gamepad with D-pad or stick, A to jump, B to slide, and Start to pause. Arrow keys and D-pad move menu focus. The run pauses by itself when the app loses focus.
 
 ### Everyday use
 
