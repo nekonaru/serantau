@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.34.0
+
+Serantau v2.34.0 makes the main menu navigable by keyboard focus and gamepad D-pad.
+
+## Improvements
+
+- **Menu focus navigation.** Main menu buttons can now receive focus, the MAIN button grabs it when the menu opens, and a thick focus border shows the current choice for arrow keys and D-pad.
+
 ## v2.33.0
 
 Serantau v2.33.0 adds Pontianak as the thirteenth area.
