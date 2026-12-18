@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.35.0"
+const GAME_VERSION := "2.36.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -55,6 +55,7 @@ const SNEAKERS_DURATION := 6.0
 const SNEAKERS_JUMP_MULT := 1.35
 const STREAK_TIMEOUT := 4.0
 const CHASE_DISTANCE_METERS := 120.0
+const CHASE_REPEAT_METERS := 1500.0
 const BOARD_RECHARGE_PACKAGES := 25
 const BOARD_INVINCIBLE_DURATION := 2.0
 const TRUCK_SPEED_MPS := 5.0

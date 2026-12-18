@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.36.0
+
+Serantau v2.36.0 brings the depot chase back every 1500 meters.
+
+## New features
+
+- **Recurring chase.** After the opening chase, the guard and dog return for another 120 meters every 1500 meters, with a warning banner. Crashing during any chase still means caught unless a shield or board saves the run.
+
 ## v2.35.0
 
 Serantau v2.35.0 extends focus navigation to every panel and keeps it out of gameplay.

@@ -67,7 +67,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | Fitur | Keterangan |
 |---------|-------------|
 | **Runner tiga jalur** | Geser atau pakai tombol untuk pindah jalur, lompat melewati rintangan rendah, dan meluncur di bawah rintangan tinggi |
-| **Pengejaran pembuka** | Satpam depo dan anjing mengejarmu selama 120 m pertama. Tabrakan saat itu berarti tertangkap kecuali jas hujan atau papan menyelamatkanmu |
+| **Pengejaran pembuka** | Satpam depo dan anjing mengejarmu selama 120 m pertama, lalu kembali setiap 1500 m. Tabrakan selama pengejaran berarti tertangkap kecuali jas hujan atau papan menyelamatkanmu |
 | **Papan Kurir** | Papan yang dibawa setiap lari pecah pada satu tabrakan dan bukan mengakhiri lari. Kumpulkan 25 paket untuk mengisi ulangnya |
 | **Pola rintangan terperiksa** | Setiap pola menyisakan jalan yang sah dan mengatur jarak baris menurut kecepatan saat ini, sehingga lari tetap adil pada 18 m/detik |
 | **Kenaikan kecepatan** | Kecepatan naik dari 8 m/detik sampai 18 m/detik setiap 200 m, dengan mulai lagi seketika setelah tabrakan |

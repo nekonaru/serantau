@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.36.0
+
+Serantau v2.36.0 menghadirkan kembali pengejaran satpam depo setiap 1500 meter.
+
+## Fitur baru
+
+- **Pengejaran berulang.** Setelah pengejaran pembuka, satpam dan anjing kembali selama 120 meter setiap 1500 meter, dengan banner peringatan. Tabrakan selama pengejaran mana pun tetap berarti tertangkap kecuali papan atau jas hujan menyelamatkan lari.
+
 ## v2.35.0
 
 Serantau v2.35.0 memperluas navigasi fokus ke semua panel dan menjaganya keluar dari gameplay.
