@@ -1,6 +1,6 @@
 extends Control
 
-enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO, MISSIONS }
+enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO, MISSIONS, ABOUT }
 
 # Baloo 2 (SIL OFL 1.1, see assets/fonts/OFL.txt), subsetted to the
 # characters the UI uses. SemiBold is the body font, ExtraBold is
@@ -83,6 +83,7 @@ var menu_focus_buttons: Array[Button] = []
 var pause_resume_button: Button
 var gameover_again_button: Button
 var collection_back_button: Button
+var about_back_button: Button
 var menu_logo_rect: TextureRect
 var menu_wallet_chip: PanelContainer
 var menu_best_chip: PanelContainer
@@ -113,6 +114,7 @@ func _ready() -> void:
 	_build_missions()
 	_build_settings()
 	_build_howto()
+	_build_about()
 	_refresh_settings_controls()
 	_apply_cosmetics()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
@@ -318,7 +320,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Screen.PAUSED:
 				_click()
 				_resume_game()
-			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS, Screen.MISSIONS:
+			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS, Screen.MISSIONS, Screen.ABOUT:
 				_click("back")
 				_show_menu()
 			Screen.HOWTO:
@@ -1507,6 +1509,12 @@ func _build_settings() -> void:
 	reset_button.add_theme_stylebox_override("normal", _style(GameConfig.COL_RED.darkened(0.10), 16, GameConfig.COL_TEAL_DARK, 2))
 	reset_button.pressed.connect(_on_reset_pressed)
 	vbox.add_child(reset_button)
+	var about_button: Button = _make_gold_button("Tentang Serantau")
+	about_button.pressed.connect(func() -> void:
+		_click()
+		_show_about()
+	)
+	vbox.add_child(about_button)
 	var back_button: Button = _make_gold_button("Kembali")
 	back_button.pressed.connect(func() -> void:
 		_click("back")
@@ -1709,6 +1717,37 @@ func _show_collection() -> void:
 	_show_only("collection")
 	_refresh_collection()
 	_grab_focus_first([collection_back_button])
+
+
+func _about_text() -> String:
+	return "Serantau: Kurir Nusantara v" + GameConfig.GAME_VERSION + "\n\nDibuat oleh Nicolas Dwi Dharma (nekonaru).\n\nKode dan konten dilisensikan MIT. Nama dan logo Serantau tetap identitas penulisnya.\n\nKredit:\n- Mesin Godot (MIT)\n- Font Baloo 2 (SIL OFL)\n- Sebagian audio dari Kenney (CC0)"
+
+
+func _build_about() -> void:
+	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
+	panels["about"] = panel
+	var vbox: VBoxContainer = _panel_vbox(panel, 12)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(_make_label("Tentang Serantau", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
+	var text_label: Label = _make_label(_about_text(), 22, GameConfig.COL_TEAL_DARK, HORIZONTAL_ALIGNMENT_LEFT)
+	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_child(text_label)
+	about_back_button = _make_gold_button("Kembali")
+	_make_focusable(about_back_button)
+	about_back_button.pressed.connect(func() -> void:
+		_click("back")
+		_show_menu()
+	)
+	vbox.add_child(about_back_button)
+
+
+func _show_about() -> void:
+	screen = Screen.ABOUT
+	hud_root.visible = false
+	_show_only("about")
+	_grab_focus_first([about_back_button])
 
 
 func _show_settings() -> void:
