@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.35.0
+
+Serantau v2.35.0 extends focus navigation to every panel and keeps it out of gameplay.
+
+## Improvements
+
+- **Panel focus navigation.** Pause, game over, shop rows and filters, settings checkboxes, missions, collection, and Cara Bermain now accept keyboard and gamepad focus, with the first useful button focused when each opens.
+- **Shop follows focus.** The shop list scrolls to the focused item.
+- **No focus during runs.** Starting a run releases UI focus so Space and A stay jump instead of pressing a menu button.
+
 ## v2.34.0
 
 Serantau v2.34.0 makes the main menu navigable by keyboard focus and gamepad D-pad.

@@ -80,6 +80,7 @@ func _initialize() -> void:
 		"test_gamepad_actions_registered",
 		"test_pontianak_area",
 		"test_menu_focus_navigation",
+		"test_focus_navigation_helpers",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -1976,5 +1977,35 @@ func test_menu_focus_navigation() -> bool:
 	if main_inst.has_method("_focus_style"):
 		var style: StyleBoxFlat = main_inst.call("_focus_style") as StyleBoxFlat
 		expect(style != null and style.border_width_left >= 4, "focus_style_thick_border")
+	main_inst.free()
+	return true
+
+
+func test_focus_navigation_helpers() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_make_focusable"), "focusable_helper_exists")
+	expect(main_inst.has_method("_grab_focus_first"), "grab_focus_helper_exists")
+	expect(main_inst.has_method("_release_ui_focus"), "release_focus_helper_exists")
+	var holder := Control.new()
+	root.add_child(holder)
+	var hidden_button := Button.new()
+	hidden_button.visible = false
+	holder.add_child(hidden_button)
+	var visible_button := Button.new()
+	visible_button.focus_mode = Control.FOCUS_NONE
+	holder.add_child(visible_button)
+	if main_inst.has_method("_make_focusable"):
+		main_inst.call("_make_focusable", hidden_button)
+		main_inst.call("_make_focusable", visible_button)
+		expect_eq(visible_button.focus_mode, Control.FOCUS_ALL, "focusable_sets_focus_all")
+	if main_inst.has_method("_grab_focus_first"):
+		expect(bool(main_inst.call("_grab_focus_first", [hidden_button, visible_button])), "grab_focus_first_skips_hidden")
+		expect(visible_button.has_focus(), "grab_focus_first_focuses_visible")
+		expect(not bool(main_inst.call("_grab_focus_first", [])) , "grab_focus_first_empty_false")
+	if main_inst.has_method("_release_ui_focus"):
+		main_inst.call("_release_ui_focus")
+		expect(not visible_button.has_focus(), "release_ui_focus_clears")
+	holder.queue_free()
 	main_inst.free()
 	return true

@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.35.0
+
+Serantau v2.35.0 memperluas navigasi fokus ke semua panel dan menjaganya keluar dari gameplay.
+
+## Peningkatan
+
+- **Navigasi fokus panel.** Jeda, selesai, baris dan filter toko, checkbox pengaturan, misi, koleksi, dan Cara Bermain kini menerima fokus keyboard dan gamepad, dengan tombol paling berguna difokuskan saat panel dibuka.
+- **Toko mengikuti fokus.** Daftar toko menggulir ke item yang sedang difokuskan.
+- **Tanpa fokus saat lari.** Memulai lari melepas fokus UI agar Space dan A tetap lompat dan bukan menekan tombol menu.
+
 ## v2.34.0
 
 Serantau v2.34.0 membuat menu utama dapat dinavigasi dengan fokus keyboard dan D-pad gamepad.
