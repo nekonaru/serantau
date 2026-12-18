@@ -90,6 +90,8 @@ var streak_left: float = 0.0
 var run_best_streak: int = 0
 var run_drone_uses: int = 0
 var chase_active: bool = false
+var chase_until_m: float = 0.0
+var next_chase_at: float = 0.0
 var caught: bool = false
 var tour_mode: bool = false
 var tour_seed: int = 0
@@ -258,6 +260,8 @@ func set_idle_mode() -> void:
 	streak_count = 0
 	streak_left = 0.0
 	chase_active = false
+	chase_until_m = 0.0
+	next_chase_at = 0.0
 	caught = false
 	tour_mode = false
 	board_ready = false
@@ -307,6 +311,8 @@ func start_run() -> void:
 	run_best_streak = 0
 	run_drone_uses = 0
 	chase_active = true
+	chase_until_m = GameConfig.CHASE_DISTANCE_METERS
+	next_chase_at = GameConfig.CHASE_REPEAT_METERS
 	caught = false
 	board_ready = true
 	board_charge = 0
@@ -522,10 +528,15 @@ func advance_simulation(delta: float) -> void:
 		_move_objects(move_speed, delta)
 
 	if state == State.RUNNING:
-		if chase_active and distance_m >= GameConfig.CHASE_DISTANCE_METERS:
+		if chase_active and distance_m >= chase_until_m:
 			chase_active = false
 			_show_banner("Lolos dari satpam depo!", 1.8, 2)
 			feedback.emit("escape")
+		elif not chase_active and distance_m >= next_chase_at:
+			chase_active = true
+			chase_until_m = distance_m + GameConfig.CHASE_DISTANCE_METERS
+			next_chase_at = distance_m + GameConfig.CHASE_REPEAT_METERS
+			_show_banner("Satpam kembali mengejar!", 1.8, 2)
 		_update_lane(delta)
 		_update_jump(delta)
 		_update_spawning()

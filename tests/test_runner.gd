@@ -81,6 +81,7 @@ func _initialize() -> void:
 		"test_pontianak_area",
 		"test_menu_focus_navigation",
 		"test_focus_navigation_helpers",
+		"test_recurring_chase",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2008,4 +2009,32 @@ func test_focus_navigation_helpers() -> bool:
 		expect(not visible_button.has_focus(), "release_ui_focus_clears")
 	holder.queue_free()
 	main_inst.free()
+	return true
+
+
+func test_recurring_chase() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("distance_m", 119.0)
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.get("chase_active") != true, "chase_ends_first")
+	var next_v: Variant = world.get("next_chase_at")
+	expect(next_v != null and float(next_v) > 119.0, "chase_schedules_next")
+	if next_v == null:
+		world.queue_free()
+		return true
+	world.set("distance_m", float(next_v) - 1.0)
+	for i: int in 30:
+		world.advance_simulation(1.0 / 60.0)
+	expect(world.get("chase_active") == true, "chase_returns_later")
+	var until_v: Variant = world.get("chase_until_m")
+	expect(until_v != null and float(until_v) > float(next_v) - 1.0, "chase_until_set")
+	if until_v == null:
+		world.queue_free()
+		return true
+	world.set("distance_m", float(until_v) + 1.0)
+	world.advance_simulation(1.0 / 60.0)
+	expect(world.get("chase_active") != true, "chase_ends_again")
+	world.queue_free()
 	return true
