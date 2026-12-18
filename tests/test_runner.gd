@@ -83,6 +83,7 @@ func _initialize() -> void:
 		"test_focus_navigation_helpers",
 		"test_recurring_chase",
 		"test_mission_reroll",
+		"test_tour_record_reward",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2066,5 +2067,24 @@ func test_mission_reroll() -> bool:
 		expect_eq(String(inst.call("reroll_mission", second_id)), "", "reroll_blocked_same_day")
 		(inst.get("data") as Dictionary)["mission_reroll_date"] = ""
 		expect(bool(inst.call("can_reroll_mission")), "reroll_available_next_day")
+	inst.free()
+	return true
+
+
+func test_tour_record_reward() -> bool:
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", "user://test_serantau_tour_reward.json")
+	inst.call("reset_all")
+	var first_keys: Variant = inst.call("record_tour_run", 800, "medan")
+	expect_eq(typeof(first_keys), TYPE_INT, "tour_run_returns_key_count")
+	if typeof(first_keys) != TYPE_INT:
+		inst.free()
+		return true
+	expect_eq(int(first_keys), 1, "tour_first_record_pays_key")
+	expect_eq(int(inst.call("get_keys")), 1, "tour_key_in_wallet")
+	expect_eq(int(inst.call("record_tour_run", 500, "medan")), 0, "tour_lower_score_no_key")
+	expect_eq(int(inst.call("record_tour_run", 900, "medan")), 1, "tour_new_record_pays_key")
+	expect_eq(int(inst.call("get_keys")), 2, "tour_keys_accumulate")
 	inst.free()
 	return true
