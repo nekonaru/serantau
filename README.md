@@ -67,7 +67,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | Feature | Description |
 |---------|-------------|
 | **Three-lane runner** | Swipe or use keys to change lane, jump over low obstacles, and slide under high ones |
-| **Opening chase** | A depot guard and dog chase you for the first 120 m. Crashing then means caught unless a shield or board saves you |
+| **Opening chase** | A depot guard and dog chase you for the first 120 m, then return every 1500 m. Crashing during a chase means caught unless a shield or board saves you |
 | **Courier board** | A board carried every run breaks on one crash instead of ending the run. Collect 25 packages to recharge it |
 | **Checked obstacle patterns** | Every pattern leaves a valid path and spaces rows by current speed, so runs stay fair at 18 m/s |
 | **Speed ramp** | Speed climbs from 8 m/s to 18 m/s every 200 m, with instant restart after a crash |
