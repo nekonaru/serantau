@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.41.0
+
+Serantau v2.41.0 protects your progress with an automatic save backup.
+
+## Improvements
+
+- **Save backup.** Every save now keeps the previous good file as a .bak copy, and loading falls back to it when the main save is truncated or corrupt, instead of silently resetting to defaults.
+
 ## v2.40.0
 
 Serantau v2.40.0 adds a Lencana badge screen with long-term goals.

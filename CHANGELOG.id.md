@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.41.0
+
+Serantau v2.41.0 melindungi progresmu dengan cadangan simpanan otomatis.
+
+## Peningkatan
+
+- **Cadangan simpanan.** Setiap penyimpanan kini menyimpan berkas baik sebelumnya sebagai salinan .bak, dan pemuatan kembali ke cadangan itu saat simpanan utama terpotong atau rusak, bukan lagi diam-diam kembali ke default.
+
 ## v2.40.0
 
 Serantau v2.40.0 menambahkan layar Lencana dengan target jangka panjang.
