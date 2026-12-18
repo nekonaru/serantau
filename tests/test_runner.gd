@@ -86,6 +86,7 @@ func _initialize() -> void:
 		"test_tour_record_reward",
 		"test_about_screen",
 		"test_badges",
+		"test_save_backup_recovery",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2149,4 +2150,35 @@ func test_badges() -> bool:
 	expect(unlocked_ids.has("kolektor"), "badge_collector")
 	expect(unlocked_ids.has("penjelajah"), "badge_explorer")
 	inst.free()
+	return true
+
+
+func test_save_backup_recovery() -> bool:
+	var save_path: String = "user://test_serantau_backup.json"
+	var backup_path: String = save_path + ".bak"
+	for cleanup_path: String in [save_path, backup_path, save_path + ".tmp"]:
+		if FileAccess.file_exists(cleanup_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", save_path)
+	inst.call("reset_all")
+	inst.call("add_money", 7000)
+	inst.call("add_money", 1000)
+	expect(FileAccess.file_exists(backup_path), "backup_written_on_save")
+	var corrupt: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	corrupt.store_string("{rusak")
+	corrupt.close()
+	var reloaded: Node = save_script.new() as Node
+	reloaded.set("save_path", save_path)
+	reloaded.call("load_data")
+	expect_eq(int(reloaded.call("get_wallet")), 7000, "backup_recovers_previous_wallet")
+	reloaded.call("add_money", 500)
+	var healed: Node = save_script.new() as Node
+	healed.set("save_path", save_path)
+	healed.call("load_data")
+	expect_eq(int(healed.call("get_wallet")), 7500, "save_healed_after_recovery")
+	inst.free()
+	reloaded.free()
+	healed.free()
 	return true

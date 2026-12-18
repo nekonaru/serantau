@@ -60,20 +60,31 @@ func default_data() -> Dictionary:
 	}
 
 
-func load_data() -> void:
-	data = default_data()
-	if not FileAccess.file_exists(save_path):
-		return
-	var file: FileAccess = FileAccess.open(save_path, FileAccess.READ)
+func _load_from(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		return
+		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return
+		return false
 	var incoming: Dictionary = parsed as Dictionary
 	if int(incoming.get("version", 0)) != GameConfig.SAVE_VERSION:
-		return
+		return false
 	_merge_into(data, incoming)
+	return true
+
+
+func load_data() -> void:
+	# The previous save is kept as a .bak copy, so a truncated or corrupt
+	# primary file falls back to the last good state instead of wiping
+	# every record, wallet and unlock back to defaults.
+	data = default_data()
+	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".bak"):
+		return
+	if not _load_from(save_path):
+		_load_from(save_path + ".bak")
 	_sanitize()
 
 
@@ -85,6 +96,15 @@ func save_data() -> void:
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
+	if FileAccess.file_exists(save_path):
+		var existing: FileAccess = FileAccess.open(save_path, FileAccess.READ)
+		if existing != null:
+			var previous_text: String = existing.get_as_text()
+			existing.close()
+			var backup: FileAccess = FileAccess.open(save_path + ".bak", FileAccess.WRITE)
+			if backup != null:
+				backup.store_string(previous_text)
+				backup.close()
 	var abs_tmp: String = ProjectSettings.globalize_path(tmp_path)
 	var abs_target: String = ProjectSettings.globalize_path(save_path)
 	var err: Error = DirAccess.rename_absolute(abs_tmp, abs_target)
