@@ -277,5 +277,8 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _save_shot(out_dir, "37-pontianak")
+	main.call("_show_about")
+	await _wait(0.5)
+	await _save_shot(out_dir, "38-about")
 	print("matrix done -> ", out_dir)
 	quit(0)

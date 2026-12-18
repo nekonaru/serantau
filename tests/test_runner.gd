@@ -84,6 +84,7 @@ func _initialize() -> void:
 		"test_recurring_chase",
 		"test_mission_reroll",
 		"test_tour_record_reward",
+		"test_about_screen",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2087,4 +2088,22 @@ func test_tour_record_reward() -> bool:
 	expect_eq(int(inst.call("record_tour_run", 900, "medan")), 1, "tour_new_record_pays_key")
 	expect_eq(int(inst.call("get_keys")), 2, "tour_keys_accumulate")
 	inst.free()
+	return true
+
+
+func test_about_screen() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_about_text"), "about_text_helper_exists")
+	if main_inst.has_method("_about_text"):
+		var text: String = String(main_inst.call("_about_text"))
+		expect(text.contains(GameConfig.GAME_VERSION), "about_shows_version")
+		expect(text.contains("MIT"), "about_shows_license")
+		expect(text.contains("Godot"), "about_credits_engine")
+		expect(text.contains("Baloo"), "about_credits_font")
+		expect(text.contains("Kenney"), "about_credits_audio")
+		expect(text.contains("nekonaru"), "about_credits_author")
+	else:
+		expect(false, "about_text_available")
+	main_inst.free()
 	return true
