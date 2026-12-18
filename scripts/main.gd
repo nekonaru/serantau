@@ -80,6 +80,9 @@ var _revived_this_run: bool = false
 var _checking_missions: bool = false
 var menu_play_button: Button
 var menu_focus_buttons: Array[Button] = []
+var pause_resume_button: Button
+var gameover_again_button: Button
+var collection_back_button: Button
 var menu_logo_rect: TextureRect
 var menu_wallet_chip: PanelContainer
 var menu_best_chip: PanelContainer
@@ -406,8 +409,28 @@ func _focus_style(border_color: Color = Color(0.98, 0.95, 0.84, 1.0)) -> StyleBo
 	return _style(Color(0.0, 0.0, 0.0, 0.0), 16, border_color, 5)
 
 
-func _make_menu_button_focusable(button: Button) -> void:
+func _make_focusable(button: Button) -> Button:
 	button.focus_mode = Control.FOCUS_ALL
+	return button
+
+
+func _grab_focus_first(buttons: Array) -> bool:
+	for button_v: Variant in buttons:
+		var button: Button = button_v as Button
+		if button != null and is_instance_valid(button) and button.is_visible_in_tree():
+			button.grab_focus()
+			return button.has_focus()
+	return false
+
+
+func _release_ui_focus() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.gui_release_focus()
+
+
+func _make_menu_button_focusable(button: Button) -> void:
+	_make_focusable(button)
 	if not menu_focus_buttons.has(button):
 		menu_focus_buttons.append(button)
 
@@ -886,12 +909,12 @@ func _build_pause() -> void:
 	vbox.add_child(_make_label("Jeda", 40, GameConfig.COL_TEAL_DARK))
 	pause_stats_label = _make_label("", 24, GameConfig.COL_TEAL_DARK)
 	vbox.add_child(pause_stats_label)
-	var resume_button: Button = _make_gold_button("Lanjut")
-	resume_button.pressed.connect(func() -> void:
+	pause_resume_button = _make_gold_button("Lanjut")
+	pause_resume_button.pressed.connect(func() -> void:
 		_click()
 		_resume_game()
 	)
-	vbox.add_child(resume_button)
+	vbox.add_child(pause_resume_button)
 	var restart_button: Button = _make_button("Main Lagi")
 	restart_button.pressed.connect(func() -> void:
 		_click()
@@ -906,6 +929,8 @@ func _build_pause() -> void:
 		_show_menu()
 	)
 	vbox.add_child(menu_button)
+	for pause_button_item: Button in [pause_resume_button, restart_button, menu_button]:
+		_make_focusable(pause_button_item)
 
 
 func _build_gameover() -> void:
@@ -934,13 +959,13 @@ func _build_gameover() -> void:
 	revive_button.visible = false
 	revive_button.pressed.connect(_on_revive_pressed)
 	vbox.add_child(revive_button)
-	var again_button: Button = _make_gold_button("Main Lagi", 68.0)
-	again_button.pressed.connect(func() -> void:
+	gameover_again_button = _make_gold_button("Main Lagi", 68.0)
+	gameover_again_button.pressed.connect(func() -> void:
 		_record_run_stats(_last_run_stats)
 		_click()
 		_begin_run()
 	)
-	vbox.add_child(again_button)
+	vbox.add_child(gameover_again_button)
 	var menu_button: Button = _make_button("Menu Utama")
 	menu_button.pressed.connect(func() -> void:
 		_record_run_stats(_last_run_stats)
@@ -948,6 +973,8 @@ func _build_gameover() -> void:
 		_show_menu()
 	)
 	vbox.add_child(menu_button)
+	for gameover_button: Button in [revive_button, gameover_again_button, menu_button]:
+		_make_focusable(gameover_button)
 
 
 func _on_revive_pressed() -> void:
@@ -1262,6 +1289,7 @@ func _build_shop() -> void:
 		var filter_def: Array = filter_def_v as Array
 		var filter_id: String = String(filter_def[1])
 		var filter_button: Button = _make_button(String(filter_def[0]), 48.0)
+		_make_focusable(filter_button)
 		filter_button.pressed.connect(func() -> void:
 			_click()
 			set_shop_filter(filter_id)
@@ -1270,6 +1298,7 @@ func _build_shop() -> void:
 		filter_grid.add_child(filter_button)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vbox.add_child(scroll)
 	shop_list = VBoxContainer.new()
@@ -1299,7 +1328,9 @@ func _build_collection() -> void:
 	collection_grid.add_theme_constant_override("h_separation", 12)
 	collection_grid.add_theme_constant_override("v_separation", 12)
 	vbox.add_child(collection_grid)
-	var back_button: Button = _make_gold_button("Kembali")
+	collection_back_button = _make_gold_button("Kembali")
+	_make_focusable(collection_back_button)
+	var back_button: Button = collection_back_button
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -1321,6 +1352,7 @@ func _build_missions() -> void:
 	tour_label = _make_label("", 21, GameConfig.COL_TEAL_DARK)
 	vbox.add_child(tour_label)
 	tour_button = _make_gold_button("Mulai Tur Nusantara")
+	_make_focusable(tour_button)
 	tour_button.pressed.connect(func() -> void:
 		_click()
 		_begin_run(true)
@@ -1406,6 +1438,7 @@ func _show_missions() -> void:
 	hud_root.visible = false
 	_show_only("missions")
 	_refresh_missions()
+	_grab_focus_first([tour_button])
 
 
 func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HSlider:
@@ -1472,7 +1505,7 @@ func _build_settings() -> void:
 func _make_check(text: String, key: String) -> CheckBox:
 	var check := CheckBox.new()
 	check.text = text
-	check.focus_mode = Control.FOCUS_NONE
+	check.focus_mode = Control.FOCUS_ALL
 	check.custom_minimum_size = Vector2(0.0, 58.0)
 	check.add_theme_font_override("font", FONT_BODY)
 	check.add_theme_font_size_override("font_size", 26)
@@ -1603,12 +1636,14 @@ func _build_howto() -> void:
 		line_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vbox.add_child(line_label)
 	howto_start_button = _make_gold_button("Mulai Lari", 68.0)
+	_make_focusable(howto_start_button)
 	howto_start_button.pressed.connect(func() -> void:
 		_click()
 		_begin_run(_pending_tour_start)
 	)
 	vbox.add_child(howto_start_button)
 	howto_back_button = _make_gold_button("Kembali")
+	_make_focusable(howto_back_button)
 	howto_back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -1652,6 +1687,7 @@ func _show_shop() -> void:
 	hud_root.visible = false
 	_show_only("shop")
 	_refresh_shop()
+	_grab_focus_first([shop_filter_buttons.get("all")])
 
 
 func _show_collection() -> void:
@@ -1659,6 +1695,7 @@ func _show_collection() -> void:
 	hud_root.visible = false
 	_show_only("collection")
 	_refresh_collection()
+	_grab_focus_first([collection_back_button])
 
 
 func _show_settings() -> void:
@@ -1666,6 +1703,7 @@ func _show_settings() -> void:
 	hud_root.visible = false
 	_show_only("settings")
 	_refresh_settings_controls()
+	_grab_focus_first([setting_music])
 
 
 func _show_howto(from_first_run: bool) -> void:
@@ -1675,6 +1713,7 @@ func _show_howto(from_first_run: bool) -> void:
 	_show_only("howto")
 	howto_start_button.visible = true
 	howto_back_button.visible = not from_first_run
+	_grab_focus_first([howto_start_button])
 
 
 func _is_confirm_key(code: int) -> bool:
@@ -1741,6 +1780,7 @@ func _record_current_run_if_needed() -> void:
 
 
 func _begin_run(tour: bool = false) -> void:
+	_release_ui_focus()
 	_pending_tour_start = false
 	_run_recorded = false
 	_revived_this_run = false
@@ -1787,6 +1827,7 @@ func _pause_game() -> void:
 	SoundBank.set_music_suspended(true)
 	hud_root.visible = true
 	_show_only("pause")
+	_grab_focus_first([pause_resume_button])
 
 
 func _resume_game() -> void:
@@ -2071,6 +2112,8 @@ func _refresh_shop() -> void:
 			button.pressed.connect(_on_buy_pressed.bind(item_id))
 		button.custom_minimum_size = Vector2(150.0, 54.0)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		if not button.disabled:
+			_make_focusable(button)
 		hbox.add_child(button)
 	var upgrade_header := PanelContainer.new()
 	upgrade_header.add_theme_stylebox_override("panel", _style(GameConfig.COL_TEAL_DARK, 14, GameConfig.COL_GOLD, 2))
@@ -2110,6 +2153,8 @@ func _refresh_shop() -> void:
 			upgrade_button.pressed.connect(_on_buy_upgrade_pressed.bind(upgrade_id))
 		upgrade_button.custom_minimum_size = Vector2(150.0, 54.0)
 		upgrade_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		if not upgrade_button.disabled:
+			_make_focusable(upgrade_button)
 		upgrade_hbox.add_child(upgrade_button)
 
 
@@ -2396,6 +2441,7 @@ func _on_run_finished(stats: Dictionary) -> void:
 	screen = Screen.GAMEOVER
 	hud_root.visible = true
 	_show_only("gameover")
+	_grab_focus_first([revive_button, gameover_again_button])
 	_update_gameover_labels(0.0)
 	_refresh_hud()
 
