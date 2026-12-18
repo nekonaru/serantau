@@ -29,6 +29,7 @@ func default_data() -> Dictionary:
 		"drone_uses": 0,
 		"daily_last_date": "",
 		"daily_streak": 0,
+		"mission_reroll_date": "",
 		"completed_missions": 0,
 		"tour_best_score": 0,
 		"tour_week": 0,
@@ -160,6 +161,8 @@ func _sanitize() -> void:
 		data["upgrade_levels"] = levels
 	if not (data.get("daily_last_date", null) is String):
 		data["daily_last_date"] = ""
+	if not (data.get("mission_reroll_date", null) is String):
+		data["mission_reroll_date"] = ""
 	if not (data.get("owned_cosmetics", null) is Array):
 		data["owned_cosmetics"] = ["uniform_default", "tas_default", "cap_default", "board_default", "courier_default"]
 	if not (data.get("equipped", null) is Dictionary):
@@ -408,6 +411,33 @@ func _validate_missions() -> void:
 		var next_metric: String = String(next_def.get("metric", ""))
 		cleaned.append({"id": next_id, "baseline": 0 if _baseline_zero_metric(next_metric) else _metric_value(next_metric)})
 	data["missions_active"] = cleaned
+
+
+func can_reroll_mission() -> bool:
+	return String(data.get("mission_reroll_date", "")) != Time.get_date_string_from_system()
+
+
+func reroll_mission(mission_id: String) -> String:
+	if not can_reroll_mission():
+		return ""
+	var active: Array = data.get("missions_active", []) as Array
+	var index: int = -1
+	for i: int in active.size():
+		if String((active[i] as Dictionary).get("id", "")) == mission_id:
+			index = i
+	if index < 0:
+		return ""
+	var next_id: String = _next_mission_id(_mission_ids(active))
+	if next_id == "":
+		return ""
+	var def: Dictionary = GameConfig.mission_def(next_id)
+	var metric: String = String(def.get("metric", ""))
+	active[index] = {"id": next_id, "baseline": 0 if _baseline_zero_metric(metric) else _metric_value(metric)}
+	data["missions_active"] = active
+	data["mission_reroll_date"] = Time.get_date_string_from_system()
+	save_data()
+	data_changed.emit()
+	return next_id
 
 
 func check_missions() -> Array:

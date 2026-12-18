@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.37.0
+
+Serantau v2.37.0 memungkinkanmu menukar satu misi setiap hari.
+
+## Fitur baru
+
+- **Ganti misi.** Setiap kartu misi kini memiliki tombol Ganti misi yang menukarnya dengan misi berikutnya yang belum dipakai, sekali per hari, tetap tiga misi aktif tanpa duplikat.
+
 ## v2.36.0
 
 Serantau v2.36.0 menghadirkan kembali pengejaran satpam depo setiap 1500 meter.
