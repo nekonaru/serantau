@@ -85,6 +85,7 @@ func _initialize() -> void:
 		"test_mission_reroll",
 		"test_tour_record_reward",
 		"test_about_screen",
+		"test_badges",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2106,4 +2107,46 @@ func test_about_screen() -> bool:
 	else:
 		expect(false, "about_text_available")
 	main_inst.free()
+	return true
+
+
+func test_badges() -> bool:
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", "user://test_serantau_badges.json")
+	inst.call("reset_all")
+	expect(inst.has_method("get_badges"), "badges_helper_exists")
+	if not inst.has_method("get_badges"):
+		inst.free()
+		return true
+	var fresh: Array = inst.call("get_badges") as Array
+	expect(fresh.size() >= 8, "badge_count_eight")
+	var first_badge: Dictionary = fresh[0] as Dictionary
+	expect(first_badge.has("id") and first_badge.has("name") and first_badge.has("unlocked"), "badge_shape")
+	var fresh_unlocked: int = 0
+	for badge_v: Variant in fresh:
+		if bool((badge_v as Dictionary).get("unlocked", false)):
+			fresh_unlocked += 1
+	expect_eq(fresh_unlocked, 0, "badges_locked_fresh")
+	var area_distances: Dictionary = {}
+	for map_index: int in GameConfig.map_count():
+		area_distances[map_index] = 100.0
+	inst.call("record_run", 5000, 26000, 30, 300, 20, 0, area_distances, 100)
+	for map_index: int in GameConfig.map_count():
+		inst.call("unlock_food", String(GameConfig.map_data(map_index).get("id", "")) + "_food")
+	(inst.get("data") as Dictionary)["completed_missions"] = 10
+	var unlocked_ids: Dictionary = {}
+	for badge_v2: Variant in inst.call("get_badges") as Array:
+		var badge: Dictionary = badge_v2 as Dictionary
+		if bool(badge.get("unlocked", false)):
+			unlocked_ids[String(badge.get("id", ""))] = true
+	expect(unlocked_ids.has("lari_pertama"), "badge_first_run")
+	expect(unlocked_ids.has("antar_25"), "badge_deliveries")
+	expect(unlocked_ids.has("paket_250"), "badge_packages")
+	expect(unlocked_ids.has("jarak_25km"), "badge_distance")
+	expect(unlocked_ids.has("streak_15"), "badge_streak")
+	expect(unlocked_ids.has("misi_10"), "badge_missions")
+	expect(unlocked_ids.has("kolektor"), "badge_collector")
+	expect(unlocked_ids.has("penjelajah"), "badge_explorer")
+	inst.free()
 	return true

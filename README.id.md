@@ -116,6 +116,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci, dan satu dapat diganti per hari. Kunci menghidupkanmu sekali per lari dari layar selesai |
 | **Tur Nusantara** | Tantangan mingguan berputar ke setiap daerah dari layar misi, dengan skor terbaik mingguanmu tersimpan di perangkat ini dan satu kunci untuk setiap rekor baru |
 | **Simpanan lokal** | Dompet, kunci, rekor, kosmetik, koleksi, misi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |
+| **Lencana** | Delapan lencana seumur hidup dari total simpananmu, dari lari pertama sampai semua oleh-oleh daerah dan semua daerah |
 
 ---
 

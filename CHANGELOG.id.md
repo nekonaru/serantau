@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.40.0
+
+Serantau v2.40.0 menambahkan layar Lencana dengan target jangka panjang.
+
+## Fitur baru
+
+- **Lencana.** Layar lencana dari koleksi melacak delapan target seumur hidup: lari pertama, 25 rumah, 250 paket, 25 km, streak 15, 10 misi, semua oleh-oleh daerah, dan berlari di semua daerah. Lencana dihitung dari total simpananmu tanpa field simpanan baru.
+
 ## v2.39.0
 
 Serantau v2.39.0 menambahkan layar Tentang Serantau dengan versi, lisensi, dan kredit aset.

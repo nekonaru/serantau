@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.40.0
+
+Serantau v2.40.0 adds a Lencana badge screen with long-term goals.
+
+## New features
+
+- **Lencana.** A badge screen from the collection tracks eight lifetime goals: first run, 25 houses, 250 packages, 25 km, streak 15, 10 missions, every regional food, and running in every area. Badges are computed from your saved totals with no new save fields.
+
 ## v2.39.0
 
 Serantau v2.39.0 adds a Tentang Serantau screen with version, license, and asset credits.
