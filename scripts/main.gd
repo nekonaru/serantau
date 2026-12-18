@@ -1431,6 +1431,19 @@ func _refresh_missions() -> void:
 		progress_bar.add_theme_stylebox_override("background", _style(Color(0.84, 0.86, 0.82, 1.0), 8))
 		progress_bar.add_theme_stylebox_override("fill", _style(GameConfig.COL_GOLD.darkened(0.05), 8))
 		row.add_child(progress_bar)
+		var reroll_button: Button = _make_button("Ganti misi", 44.0)
+		reroll_button.disabled = not SaveData.can_reroll_mission()
+		reroll_button.custom_minimum_size = Vector2(0.0, 44.0)
+		reroll_button.pressed.connect(_on_reroll_pressed.bind(String(entry.get("id", ""))))
+		_make_focusable(reroll_button)
+		row.add_child(reroll_button)
+
+
+func _on_reroll_pressed(mission_id: String) -> void:
+	_click()
+	if SaveData.reroll_mission(mission_id) != "":
+		SoundBank.play("unlock")
+		_refresh_missions()
 
 
 func _show_missions() -> void:

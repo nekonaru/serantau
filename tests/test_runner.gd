@@ -82,6 +82,7 @@ func _initialize() -> void:
 		"test_menu_focus_navigation",
 		"test_focus_navigation_helpers",
 		"test_recurring_chase",
+		"test_mission_reroll",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2037,4 +2038,33 @@ func test_recurring_chase() -> bool:
 	world.advance_simulation(1.0 / 60.0)
 	expect(world.get("chase_active") != true, "chase_ends_again")
 	world.queue_free()
+	return true
+
+
+func test_mission_reroll() -> bool:
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", "user://test_serantau_reroll.json")
+	inst.call("reset_all")
+	expect(inst.has_method("can_reroll_mission"), "reroll_can_exists")
+	expect(inst.has_method("reroll_mission"), "reroll_exists")
+	if inst.has_method("can_reroll_mission") and inst.has_method("reroll_mission"):
+		var active: Array = (inst.get("data") as Dictionary).get("missions_active", []) as Array
+		var first_id: String = String((active[0] as Dictionary).get("id", ""))
+		expect(bool(inst.call("can_reroll_mission")), "reroll_available_fresh")
+		var new_id: String = String(inst.call("reroll_mission", first_id))
+		expect(new_id != "" and new_id != first_id, "reroll_replaces_id")
+		var active_after: Array = (inst.get("data") as Dictionary).get("missions_active", []) as Array
+		expect_eq(active_after.size(), 3, "reroll_keeps_three")
+		expect_eq(String((active_after[0] as Dictionary).get("id", "")), new_id, "reroll_applied_first")
+		var ids_seen: Dictionary = {}
+		for entry_v: Variant in active_after:
+			ids_seen[String((entry_v as Dictionary).get("id", ""))] = true
+		expect_eq(ids_seen.size(), 3, "reroll_no_duplicate_ids")
+		expect(not bool(inst.call("can_reroll_mission")), "reroll_used_today")
+		var second_id: String = String((active_after[1] as Dictionary).get("id", ""))
+		expect_eq(String(inst.call("reroll_mission", second_id)), "", "reroll_blocked_same_day")
+		(inst.get("data") as Dictionary)["mission_reroll_date"] = ""
+		expect(bool(inst.call("can_reroll_mission")), "reroll_available_next_day")
+	inst.free()
 	return true
