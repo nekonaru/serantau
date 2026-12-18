@@ -116,6 +116,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | **Courier missions** | Three rotating missions pay rupiah and keys, and one can be rerolled per day. Keys revive you once per run from the game over screen |
 | **Nusantara Tour** | A weekly seeded challenge rotating through every area from the missions screen, with your best weekly score saved on this device and a key for each new record |
 | **Local saves** | Wallet, keys, records, cosmetics, collection, missions, and settings save on your device. No account and no internet |
+| **Lencana** | Eight lifetime badges from your saved totals, from first run to every regional food and every area |
 
 ---
 
