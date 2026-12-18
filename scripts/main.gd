@@ -991,6 +991,7 @@ func _on_revive_pressed() -> void:
 	if not SaveData.spend_key():
 		revive_button.visible = false
 		return
+	_release_ui_focus()
 	_revived_this_run = true
 	revive_button.visible = false
 	SoundBank.set_music_suspended(false)
@@ -1963,6 +1964,7 @@ func _pause_game() -> void:
 func _resume_game() -> void:
 	if screen != Screen.PAUSED:
 		return
+	_release_ui_focus()
 	screen = Screen.PLAYING
 	world.resume_game()
 	SoundBank.set_music_suspended(false)

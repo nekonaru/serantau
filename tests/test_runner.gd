@@ -87,6 +87,7 @@ func _initialize() -> void:
 		"test_about_screen",
 		"test_badges",
 		"test_save_backup_recovery",
+		"test_resume_releases_focus",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2181,4 +2182,30 @@ func test_save_backup_recovery() -> bool:
 	inst.free()
 	reloaded.free()
 	healed.free()
+	return true
+
+
+func test_resume_releases_focus() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.pause_game()
+	var hud_holder := Control.new()
+	main_inst.set("world", world)
+	main_inst.set("hud_root", hud_holder)
+	main_inst.set("screen", 2)
+	var focus_holder := Control.new()
+	root.add_child(focus_holder)
+	var button := Button.new()
+	focus_holder.add_child(button)
+	button.grab_focus()
+	expect(button.has_focus(), "resume_focus_setup")
+	main_inst.call("_resume_game")
+	expect(not button.has_focus(), "resume_releases_focus")
+	expect_eq(world.state, GameWorld.State.RUNNING, "resume_returns_to_running")
+	world.queue_free()
+	focus_holder.queue_free()
+	hud_holder.free()
+	main_inst.free()
 	return true
