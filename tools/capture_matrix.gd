@@ -280,5 +280,8 @@ func _run() -> void:
 	main.call("_show_about")
 	await _wait(0.5)
 	await _save_shot(out_dir, "38-about")
+	main.call("_show_badges")
+	await _wait(0.5)
+	await _save_shot(out_dir, "39-badges")
 	print("matrix done -> ", out_dir)
 	quit(0)

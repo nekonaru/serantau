@@ -321,6 +321,21 @@ func tour_best_for_area(area_id: String) -> int:
 	return maxi(int(entry.get("score", 0)), 0)
 
 
+func get_badges() -> Array:
+	var collection: Dictionary = data.get("collection", {}) as Dictionary
+	var area_bests: Dictionary = data.get("area_best_distance", {}) as Dictionary
+	return [
+		{"id": "lari_pertama", "name": "Lari Pertama", "desc": "Selesaikan satu lari.", "unlocked": int(data.get("total_runs", 0)) >= 1},
+		{"id": "antar_25", "name": "25 Rumah", "desc": "Antarkan paket ke 25 rumah.", "unlocked": int(data.get("total_deliveries", 0)) >= 25},
+		{"id": "paket_250", "name": "250 Paket", "desc": "Kumpulkan 250 paket.", "unlocked": int(data.get("total_packages", 0)) >= 250},
+		{"id": "jarak_25km", "name": "25 km", "desc": "Tempuh 25 km seumur hidup.", "unlocked": int(data.get("total_distance_m", 0)) >= 25000},
+		{"id": "streak_15", "name": "Streak 15", "desc": "Capai streak 15 dalam satu lari.", "unlocked": int(data.get("best_streak", 0)) >= 15},
+		{"id": "misi_10", "name": "10 Misi", "desc": "Selesaikan 10 misi.", "unlocked": int(data.get("completed_missions", 0)) >= 10},
+		{"id": "kolektor", "name": "Kolektor Oleh-oleh", "desc": "Temukan semua oleh-oleh daerah.", "unlocked": collection.size() >= GameConfig.map_count()},
+		{"id": "penjelajah", "name": "Keliling Nusantara", "desc": "Berlari di semua daerah.", "unlocked": area_bests.size() >= GameConfig.map_count()},
+	]
+
+
 func get_keys() -> int:
 	return maxi(int(data.get("keys", 0)), 0)
 

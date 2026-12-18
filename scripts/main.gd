@@ -1,6 +1,6 @@
 extends Control
 
-enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO, MISSIONS, ABOUT }
+enum Screen { MENU, PLAYING, PAUSED, GAMEOVER, SHOP, COLLECTION, SETTINGS, HOWTO, MISSIONS, ABOUT, BADGES }
 
 # Baloo 2 (SIL OFL 1.1, see assets/fonts/OFL.txt), subsetted to the
 # characters the UI uses. SemiBold is the body font, ExtraBold is
@@ -84,6 +84,9 @@ var pause_resume_button: Button
 var gameover_again_button: Button
 var collection_back_button: Button
 var about_back_button: Button
+var badges_grid: GridContainer
+var badges_stats_label: Label
+var badges_back_button: Button
 var menu_logo_rect: TextureRect
 var menu_wallet_chip: PanelContainer
 var menu_best_chip: PanelContainer
@@ -115,6 +118,7 @@ func _ready() -> void:
 	_build_settings()
 	_build_howto()
 	_build_about()
+	_build_badges()
 	_refresh_settings_controls()
 	_apply_cosmetics()
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
@@ -214,6 +218,8 @@ func _on_save_changed() -> void:
 		_refresh_collection()
 	if screen == Screen.MISSIONS:
 		_refresh_missions()
+	if screen == Screen.BADGES:
+		_refresh_badges()
 
 
 func _check_missions_rewarded() -> void:
@@ -320,7 +326,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Screen.PAUSED:
 				_click()
 				_resume_game()
-			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS, Screen.MISSIONS, Screen.ABOUT:
+			Screen.SHOP, Screen.COLLECTION, Screen.SETTINGS, Screen.MISSIONS, Screen.ABOUT, Screen.BADGES:
 				_click("back")
 				_show_menu()
 			Screen.HOWTO:
@@ -1330,14 +1336,24 @@ func _build_collection() -> void:
 	collection_grid.add_theme_constant_override("h_separation", 12)
 	collection_grid.add_theme_constant_override("v_separation", 12)
 	vbox.add_child(collection_grid)
-	collection_back_button = _make_gold_button("Kembali")
+	var collection_actions := HBoxContainer.new()
+	collection_actions.add_theme_constant_override("separation", 10)
+	vbox.add_child(collection_actions)
+	var badges_button: Button = _make_gold_button("Lencana", 54.0)
+	badges_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	badges_button.pressed.connect(func() -> void:
+		_click()
+		_show_badges()
+	)
+	collection_actions.add_child(badges_button)
+	collection_back_button = _make_gold_button("Kembali", 54.0)
+	collection_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_make_focusable(collection_back_button)
-	var back_button: Button = collection_back_button
-	back_button.pressed.connect(func() -> void:
+	collection_actions.add_child(collection_back_button)
+	collection_back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
 	)
-	vbox.add_child(back_button)
 
 
 func _build_missions() -> void:
@@ -1748,6 +1764,65 @@ func _show_about() -> void:
 	hud_root.visible = false
 	_show_only("about")
 	_grab_focus_first([about_back_button])
+
+
+func _build_badges() -> void:
+	var panel: PanelContainer = _panel_overlay(Color(0.976, 0.953, 0.902, 0.97))
+	panels["badges"] = panel
+	var vbox: VBoxContainer = _panel_vbox(panel, 12)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(_make_label("Lencana Kurir", 38, GameConfig.COL_TEAL_DARK))
+	_add_gold_rule(vbox)
+	badges_stats_label = _make_label("", 22, Color(0.55, 0.38, 0.10, 1.0))
+	vbox.add_child(badges_stats_label)
+	badges_grid = GridContainer.new()
+	badges_grid.columns = 2
+	badges_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	badges_grid.add_theme_constant_override("h_separation", 12)
+	badges_grid.add_theme_constant_override("v_separation", 12)
+	vbox.add_child(badges_grid)
+	badges_back_button = _make_gold_button("Kembali")
+	_make_focusable(badges_back_button)
+	badges_back_button.pressed.connect(func() -> void:
+		_click("back")
+		_show_menu()
+	)
+	vbox.add_child(badges_back_button)
+
+
+func _show_badges() -> void:
+	screen = Screen.BADGES
+	hud_root.visible = false
+	_show_only("badges")
+	_refresh_badges()
+	_grab_focus_first([badges_back_button])
+
+
+func _refresh_badges() -> void:
+	if badges_grid == null:
+		return
+	for child: Node in badges_grid.get_children():
+		badges_grid.remove_child(child)
+		child.queue_free()
+	var badges: Array = SaveData.get_badges()
+	var unlocked_count: int = 0
+	for badge_v: Variant in badges:
+		var badge: Dictionary = badge_v as Dictionary
+		var unlocked: bool = bool(badge.get("unlocked", false))
+		if unlocked:
+			unlocked_count += 1
+		var card: PanelContainer = _card()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		badges_grid.add_child(card)
+		var inner := VBoxContainer.new()
+		inner.add_theme_constant_override("separation", 4)
+		card.add_child(inner)
+		inner.add_child(_make_label(String(badge.get("name", "")), 23, GameConfig.COL_TEAL_DARK))
+		var desc_label: Label = _make_label(String(badge.get("desc", "")), 17, Color(0.30, 0.42, 0.44, 1.0))
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		inner.add_child(desc_label)
+		inner.add_child(_make_label("Terbuka" if unlocked else "Belum", 18, GameConfig.COL_GOLD.darkened(0.15) if unlocked else Color(0.55, 0.52, 0.46, 1.0)))
+	badges_stats_label.text = "Lencana " + str(unlocked_count) + "/" + str(badges.size())
 
 
 func _show_settings() -> void:
