@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.39.0
+
+Serantau v2.39.0 adds a Tentang Serantau screen with version, license, and asset credits.
+
+## New features
+
+- **Tentang Serantau.** Settings now opens an about panel listing the app version, the author, the MIT license note for code and content, and credits for Godot, the Baloo 2 font, and Kenney audio.
+
 ## v2.38.0
 
 Serantau v2.38.0 pays a key for a new weekly tour record.

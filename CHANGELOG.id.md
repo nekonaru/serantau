@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.39.0
+
+Serantau v2.39.0 menambahkan layar Tentang Serantau dengan versi, lisensi, dan kredit aset.
+
+## Fitur baru
+
+- **Tentang Serantau.** Pengaturan kini membuka panel tentang yang mencantumkan versi aplikasi, penulis, catatan lisensi MIT untuk kode dan konten, serta kredit untuk Godot, font Baloo 2, dan audio Kenney.
+
 ## v2.38.0
 
 Serantau v2.38.0 membayar satu kunci untuk rekor tur mingguan baru.
