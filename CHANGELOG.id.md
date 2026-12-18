@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.38.0
+
+Serantau v2.38.0 membayar satu kunci untuk rekor tur mingguan baru.
+
+## Fitur baru
+
+- **Kunci rekor tur.** Mengalahkan skor tur terbaikmu minggu ini di daerah tur kini memberi satu kunci, dengan popup di layar selesai. Hanya peningkatan yang dibayar, jadi hadiahnya paling banyak sekali per minggu.
+
 ## v2.37.0
 
 Serantau v2.37.0 memungkinkanmu menukar satu misi setiap hari.

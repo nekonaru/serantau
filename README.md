@@ -114,7 +114,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 | **Score multiplier** | Each completed mission raises your permanent score multiplier by 0.1, up to x5 |
 | **Food collection** | Each area hides a special package, and its card records your best distance there. Collect it once to unlock keripik sanjai, kerak telor, rawon, gudeg, batagor, lumpia, pempek, coto makassar, sate lilit, ayam taliwang, bika ambon, timlo solo, or choi pan forever |
 | **Courier missions** | Three rotating missions pay rupiah and keys, and one can be rerolled per day. Keys revive you once per run from the game over screen |
-| **Nusantara Tour** | A weekly seeded challenge rotating through every area from the missions screen, with your best weekly score saved on this device |
+| **Nusantara Tour** | A weekly seeded challenge rotating through every area from the missions screen, with your best weekly score saved on this device and a key for each new record |
 | **Local saves** | Wallet, keys, records, cosmetics, collection, missions, and settings save on your device. No account and no internet |
 
 ---

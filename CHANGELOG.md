@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.38.0
+
+Serantau v2.38.0 pays a key for a new weekly tour record.
+
+## New features
+
+- **Tour record key.** Beating your best weekly tour score in the tour area now grants one key, with a popup on the game over screen. Only improvements pay, so the reward is once per week at most.
+
 ## v2.37.0
 
 Serantau v2.37.0 lets you swap one mission per day.
