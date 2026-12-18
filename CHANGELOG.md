@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.37.0
+
+Serantau v2.37.0 lets you swap one mission per day.
+
+## New features
+
+- **Mission reroll.** Each mission card now has a Ganti misi button that swaps it for the next unused mission, once per day, keeping three active missions without duplicates.
+
 ## v2.36.0
 
 Serantau v2.36.0 brings the depot chase back every 1500 meters.

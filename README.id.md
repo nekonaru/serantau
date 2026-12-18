@@ -113,7 +113,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 | **Peningkatan permanen** | Naikkan Magnet, Drone Kurir, Sepatu Lari, Ojek Tumpangan, dan pengisian papan sampai level 5 |
 | **Pengganda skor** | Setiap misi selesai menaikkan pengganda skor permanenmu 0,1, sampai x5 |
 | **Koleksi makanan** | Setiap daerah menyembunyikan satu paket spesial, dan kartunya mencatat jarak terbaikmu di sana. Kumpulkan sekali untuk membuka keripik sanjai, kerak telor, rawon, gudeg, batagor, lumpia, pempek, coto makassar, sate lilit, ayam taliwang, bika ambon, timlo solo, atau choi pan selamanya |
-| **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci. Kunci menghidupkanmu sekali per lari dari layar selesai |
+| **Misi Kurir** | Tiga misi bergilir membayar rupiah dan kunci, dan satu dapat diganti per hari. Kunci menghidupkanmu sekali per lari dari layar selesai |
 | **Tur Nusantara** | Tantangan mingguan berputar ke setiap daerah dari layar misi, dengan skor terbaik mingguanmu tersimpan di perangkat ini |
 | **Simpanan lokal** | Dompet, kunci, rekor, kosmetik, koleksi, misi, dan pengaturan tersimpan di perangkatmu. Tanpa akun dan tanpa internet |
 
