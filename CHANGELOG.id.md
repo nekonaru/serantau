@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.41.1
+
+Serantau v2.41.1 melepas fokus UI saat lari dilanjutkan.
+
+## Perbaikan bug
+
+- **Fokus saat lanjut.** Melanjutkan dari jeda atau revive kini melepas tombol panel yang terfokus, sehingga Space dan A tetap lompat dan bukan menekan tombol menu tersembunyi.
+
 ## v2.41.0
 
 Serantau v2.41.0 melindungi progresmu dengan cadangan simpanan otomatis.

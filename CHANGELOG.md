@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.41.1
+
+Serantau v2.41.1 releases UI focus when a run resumes.
+
+## Bug fixes
+
+- **Focus on resume.** Resuming from pause or revive now releases the focused panel button, so Space and A stay jump instead of pressing a hidden menu button.
+
 ## v2.41.0
 
 Serantau v2.41.0 protects your progress with an automatic save backup.
