@@ -288,8 +288,9 @@ func tour_map_index() -> int:
 	return int(posmod(float(tour_week_number()), float(GameConfig.map_count())))
 
 
-func record_tour_run(score: int, area_id: String = "") -> void:
+func record_tour_run(score: int, area_id: String = "") -> int:
 	var week: int = tour_week_number()
+	var keys_awarded: int = 0
 	if int(data.get("tour_week", 0)) != week:
 		data["tour_best_score"] = maxi(score, 0)
 	else:
@@ -298,13 +299,18 @@ func record_tour_run(score: int, area_id: String = "") -> void:
 	if area_id != "":
 		var by_area: Dictionary = (data.get("tour_best_by_area", {}) as Dictionary).duplicate()
 		var existing: Dictionary = by_area.get(area_id, {}) as Dictionary
+		var previous_best: int = int(existing.get("score", 0)) if int(existing.get("week", -1)) == week else 0
 		var best_score: int = maxi(score, 0)
 		if int(existing.get("week", -1)) == week:
 			best_score = maxi(int(existing.get("score", 0)), best_score)
+		if score > previous_best and score > 0:
+			keys_awarded = 1
+			data["keys"] = get_keys() + 1
 		by_area[area_id] = {"week": week, "score": best_score}
 		data["tour_best_by_area"] = by_area
 	save_data()
 	data_changed.emit()
+	return keys_awarded
 
 
 func tour_best_for_area(area_id: String) -> int:

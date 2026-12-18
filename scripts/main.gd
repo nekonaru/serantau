@@ -1784,7 +1784,10 @@ func _record_run_stats(stats: Dictionary) -> void:
 	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)), stats.get("area_distances", {}) as Dictionary, int(stats.get("run_seconds", 0)))
 	if bool(stats.get("tour_mode", false)):
 		var tour_area_id: String = String(GameConfig.map_data(int(stats.get("map_index", SaveData.tour_map_index()))).get("id", ""))
-		SaveData.record_tour_run(int(stats.get("score", 0)), tour_area_id)
+		var tour_keys: int = SaveData.record_tour_run(int(stats.get("score", 0)), tour_area_id)
+		if tour_keys > 0:
+			_spawn_popup("Rekor tur baru: +" + str(tour_keys) + " Kunci")
+			SoundBank.play("unlock")
 
 
 func _record_current_run_if_needed() -> void:
