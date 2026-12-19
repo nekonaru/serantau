@@ -30,6 +30,8 @@ var hint_label: Label
 var banner_label: Label
 var pause_button: Button
 var board_button: Button
+var powerup_pill: Panel
+var delivery_pill: Panel
 var popup_layer: Control
 
 var menu_wallet_label: Label
@@ -126,7 +128,7 @@ func _ready() -> void:
 	_reduce_motion_on = SaveData.setting_enabled("reduce_motion")
 	world.set_reduce_motion(_reduce_motion_on)
 	world.set_outline_boost(SaveData.setting_enabled("outline_boost"))
-	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
+	world.set_tutorial_enabled(_tutorial_needed(SaveData.is_first_run(), int(SaveData.data.get("total_runs", 0)), int(SaveData.data.get("total_deliveries", 0))))
 	get_tree().root.size_changed.connect(_apply_safe_area)
 	call_deferred("_apply_safe_area")
 	_show_menu()
@@ -244,15 +246,23 @@ func _check_missions_rewarded() -> void:
 		SoundBank.play("unlock")
 
 
+func _should_record_on_background(screen_value: int, run_recorded: bool) -> bool:
+	return screen_value == Screen.GAMEOVER and not run_recorded
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		SaveData.flush_pending_save()
 		if screen == Screen.PLAYING:
 			_pause_game()
+		elif _should_record_on_background(screen, _run_recorded):
+			_record_run_stats(_last_run_stats)
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		SaveData.flush_pending_save()
 		if screen == Screen.PLAYING:
 			_pause_game()
+		elif _should_record_on_background(screen, _run_recorded):
+			_record_run_stats(_last_run_stats)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -591,6 +601,17 @@ func _build_hud() -> void:
 	)
 	hud_root.add_child(board_button)
 
+	powerup_pill = Panel.new()
+	powerup_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	powerup_pill.offset_left = -412.0
+	powerup_pill.offset_right = -8.0
+	powerup_pill.offset_top = 70.0
+	powerup_pill.offset_bottom = 150.0
+	powerup_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	powerup_pill.add_theme_stylebox_override("panel", _pill_style())
+	powerup_pill.visible = false
+	hud_root.add_child(powerup_pill)
+
 	powerup_label = _make_label("", 21, GameConfig.COL_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
 	powerup_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	powerup_label.offset_left = -400.0
@@ -602,6 +623,17 @@ func _build_hud() -> void:
 	powerup_label.add_theme_constant_override("outline_size", 6)
 	powerup_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
 	hud_root.add_child(powerup_label)
+
+	delivery_pill = Panel.new()
+	delivery_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	delivery_pill.offset_left = -330.0
+	delivery_pill.offset_right = 330.0
+	delivery_pill.offset_top = 144.0
+	delivery_pill.offset_bottom = 202.0
+	delivery_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	delivery_pill.add_theme_stylebox_override("panel", _pill_style())
+	delivery_pill.visible = false
+	hud_root.add_child(delivery_pill)
 
 	delivery_label = _make_label("", 29, GameConfig.COL_GOLD_LIGHT)
 	delivery_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -1859,6 +1891,14 @@ func _show_howto(from_first_run: bool) -> void:
 	_grab_focus_first([howto_start_button])
 
 
+func _tutorial_needed(is_first_run: bool, total_runs: int, total_deliveries: int) -> bool:
+	return is_first_run or total_runs < 2 or total_deliveries < 1
+
+
+func _pill_style() -> StyleBoxFlat:
+	return _style(Color(0.04, 0.13, 0.16, 0.45), 12)
+
+
 func _is_confirm_key(code: int) -> bool:
 	return code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE
 
@@ -1935,7 +1975,7 @@ func _begin_run(tour: bool = false) -> void:
 	screen = Screen.PLAYING
 	_show_only("")
 	hud_root.visible = true
-	world.set_tutorial_enabled(SaveData.is_first_run() or int(SaveData.data.get("total_runs", 0)) < 2)
+	world.set_tutorial_enabled(_tutorial_needed(SaveData.is_first_run(), int(SaveData.data.get("total_runs", 0)), int(SaveData.data.get("total_deliveries", 0))))
 	world.set_reduce_flash(SaveData.setting_enabled("reduce_flash"))
 	_apply_cosmetics()
 	world.set_upgrade_levels(SaveData.data.get("upgrade_levels", {}) as Dictionary)
@@ -2017,8 +2057,13 @@ func _apply_safe_area() -> void:
 	if powerup_label != null:
 		powerup_label.offset_top = 78.0 + insets.y
 		powerup_label.offset_right = -16.0 - insets.z
+	if powerup_pill != null:
+		powerup_pill.offset_top = 70.0 + insets.y
+		powerup_pill.offset_right = -8.0 - insets.z
 	if delivery_label != null:
 		delivery_label.offset_top = 150.0 + insets.y
+	if delivery_pill != null:
+		delivery_pill.offset_top = 144.0 + insets.y
 	if hint_label != null:
 		hint_label.offset_bottom = -92.0 - insets.w
 	if menu_logo_rect != null:
@@ -2156,6 +2201,10 @@ func _refresh_hud() -> void:
 		SoundBank.set_rain_intensity(rain_level)
 	_set_label_text(powerup_label, _hud_bits_text(hud))
 	_set_label_text(delivery_label, _delivery_label_text(hud))
+	if powerup_pill != null:
+		powerup_pill.visible = powerup_label.text != ""
+	if delivery_pill != null:
+		delivery_pill.visible = delivery_label.text != ""
 	_set_label_text(hint_label, String(hud.get("hint", "")))
 	_set_label_text(banner_label, String(hud.get("banner", "")))
 	banner_label.modulate.a = clampf(float(hud.get("banner_alpha", 0.0)) * 1.6, 0.0, 1.0)
