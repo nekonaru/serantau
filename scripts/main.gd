@@ -29,6 +29,7 @@ var delivery_label: Label
 var hint_label: Label
 var banner_label: Label
 var pause_button: Button
+var board_button: Button
 var popup_layer: Control
 
 var menu_wallet_label: Label
@@ -145,6 +146,8 @@ func _register_actions() -> void:
 	_add_action_keys("jump", [KEY_UP, KEY_W, KEY_SPACE])
 	_add_action_keys("slide", [KEY_DOWN, KEY_S])
 	_add_action_keys("pause", [KEY_ESCAPE, KEY_P])
+	_add_action_keys("deploy_board", [KEY_Q])
+	_add_joypad_button("deploy_board", JOY_BUTTON_Y)
 	_add_joypad_button("move_left", JOY_BUTTON_DPAD_LEFT)
 	_add_joypad_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_add_joypad_button("move_right", JOY_BUTTON_DPAD_RIGHT)
@@ -575,6 +578,18 @@ func _build_hud() -> void:
 		_pause_game()
 	)
 	hud_root.add_child(pause_button)
+
+	board_button = _make_button("Papan", 50.0)
+	board_button.custom_minimum_size = Vector2(150.0, 50.0)
+	board_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	board_button.offset_left = -166.0
+	board_button.offset_right = -16.0
+	board_button.offset_top = -168.0
+	board_button.offset_bottom = -118.0
+	board_button.pressed.connect(func() -> void:
+		world.try_deploy_board()
+	)
+	hud_root.add_child(board_button)
 
 	powerup_label = _make_label("", 21, GameConfig.COL_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
 	powerup_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -2084,7 +2099,9 @@ func _hud_bits_text(hud: Dictionary) -> String:
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
 		bits.append("Dikejar!")
-	if bool(hud.get("board_ready", false)):
+	if float(hud.get("board_ride_left", 0.0)) > 0.0:
+		bits.append("Papan " + str(int(ceilf(float(hud.get("board_ride_left", 0.0))))) + " dtk")
+	elif bool(hud.get("board_ready", false)):
 		bits.append("Papan siap")
 	elif int(hud.get("board_needed", 0)) > 0:
 		bits.append("Papan " + str(int(hud.get("board_charge", 0))) + "/" + str(int(hud.get("board_needed", 0))))
@@ -2143,6 +2160,18 @@ func _refresh_hud() -> void:
 	_set_label_text(banner_label, String(hud.get("banner", "")))
 	banner_label.modulate.a = clampf(float(hud.get("banner_alpha", 0.0)) * 1.6, 0.0, 1.0)
 	pause_button.visible = screen == Screen.PLAYING
+	if board_button != null:
+		board_button.visible = screen == Screen.PLAYING
+		var ride_left: float = float(hud.get("board_ride_left", 0.0))
+		if ride_left > 0.0:
+			board_button.text = "Papan " + str(int(ceilf(ride_left))) + " dtk"
+			board_button.disabled = true
+		elif bool(hud.get("board_ready", false)):
+			board_button.text = "Pakai Papan"
+			board_button.disabled = false
+		else:
+			board_button.text = "Papan " + str(int(hud.get("board_charge", 0))) + "/" + str(int(hud.get("board_needed", 0)))
+			board_button.disabled = true
 
 
 func set_shop_filter(filter_id: String) -> void:
@@ -2488,6 +2517,9 @@ func _on_world_feedback(kind: String) -> void:
 		"board_ready":
 			SoundBank.play("board_ready")
 			_vibrate(35)
+		"board_ride":
+			SoundBank.play("board_ride")
+			_vibrate(45)
 		"caught":
 			SoundBank.play("caught")
 			_vibrate(180)

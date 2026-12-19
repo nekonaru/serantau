@@ -88,6 +88,7 @@ func _initialize() -> void:
 		"test_badges",
 		"test_save_backup_recovery",
 		"test_resume_releases_focus",
+		"test_manual_board_deploy",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2207,5 +2208,52 @@ func test_resume_releases_focus() -> bool:
 	world.queue_free()
 	focus_holder.queue_free()
 	hud_holder.free()
+	main_inst.free()
+	return true
+
+
+func test_manual_board_deploy() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	expect(world.has_method("try_deploy_board"), "deploy_board_exists")
+	if not world.has_method("try_deploy_board"):
+		world.queue_free()
+		return true
+	world.call("try_deploy_board")
+	expect(world.get("board_ready") != true, "deploy_consumes_board")
+	var ride_v: Variant = world.get("board_ride_left")
+	expect(ride_v != null and float(ride_v) > 0.0, "deploy_starts_ride")
+	if ride_v == null:
+		world.queue_free()
+		return true
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.RUNNING, "ride_absorbs_crash")
+	world.set("board_ride_left", 0.01)
+	world.advance_simulation(0.02)
+	expect_eq(float(world.get("board_ride_left")), 0.0, "ride_expires")
+	world.call("try_deploy_board")
+	expect_eq(float(world.get("board_ride_left")), 0.0, "deploy_requires_ready_board")
+	world.set("board_ready", true)
+	world.set("invincible_left", 0.0)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	expect_eq(world.state, GameWorld.State.RUNNING, "auto_save_still_works")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	if main_inst.has_method("_hud_bits_text"):
+		var bits: String = String(main_inst.call("_hud_bits_text", {"board_ride_left": 3.0, "board_ready": false, "board_needed": 25, "board_charge": 0}))
+		expect(bits.contains("Papan 3 dtk"), "hud_bits_board_ride")
+	var canvas := CanvasLayer.new()
+	root.add_child(canvas)
+	main_inst.set("ui_layer", canvas)
+	if main_inst.has_method("_build_hud"):
+		main_inst.call("_build_hud")
+		expect(main_inst.get("board_button") != null, "board_button_field_exists")
+	canvas.queue_free()
 	main_inst.free()
 	return true
