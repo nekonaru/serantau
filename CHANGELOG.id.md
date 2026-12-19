@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.42.0
+
+Serantau v2.42.0 memungkinkanmu mengeluarkan Papan Kurir sendiri.
+
+## Fitur baru
+
+- **Deploy papan manual.** Tombol Papan di HUD, Q di desktop, dan Y di gamepad mengeluarkan Papan Kurir sesuai permintaan untuk perlindungan 4 detik, lalu papan habis. Penyelamatan saat tabrakan tetap bekerja bila tidak dikeluarkan, dan paket tetap mengisi ulangnya.
+
 ## v2.41.1
 
 Serantau v2.41.1 melepas fokus UI saat lari dilanjutkan.
