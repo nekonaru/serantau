@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.43.0
+
+Serantau v2.43.0 fixes run loss on background, migrates old saves, extends tutorial hints, and improves HUD readability.
+
+## Improvements
+
+- **Readable HUD text.** Status and house guidance now sit on a translucent dark pill instead of bare gold text over the sky.
+- **Tutorial until first delivery.** Hints keep appearing until your first successful delivery, not only for two runs.
+- **Save migration.** Saves from older versions now merge into the current defaults instead of being discarded. Saves from a newer app version are still rejected.
+
+## Bug fixes
+
+- **Run recorded on background.** Closing or backgrounding the app on the game over screen now records the run before it is lost.
+
 ## v2.42.0
 
 Serantau v2.42.0 lets you deploy the Courier board yourself.
