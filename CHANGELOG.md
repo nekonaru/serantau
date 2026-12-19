@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.42.0
+
+Serantau v2.42.0 lets you deploy the Courier board yourself.
+
+## New features
+
+- **Manual board deploy.** A Papan button in the HUD, Q on desktop, and Y on a gamepad deploy the Courier board on demand for 4 seconds of protection, then the board is spent. Crash-save still works if you never deploy it, and packages recharge it as before.
+
 ## v2.41.1
 
 Serantau v2.41.1 releases UI focus when a run resumes.

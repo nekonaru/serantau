@@ -99,6 +99,7 @@ var tour_map_index: int = -1
 var board_ready: bool = false
 var board_charge: int = 0
 var board_breaks: int = 0
+var board_ride_left: float = 0.0
 var board_color: Color = Color(0.071, 0.200, 0.231, 1.0)
 var board_accent: Color = GameConfig.COL_GOLD
 var _board_break_left: float = 0.0
@@ -267,6 +268,7 @@ func set_idle_mode() -> void:
 	board_ready = false
 	board_charge = 0
 	board_breaks = 0
+	board_ride_left = 0.0
 	_board_break_left = 0.0
 	hint_text = ""
 	banner_text = ""
@@ -317,6 +319,7 @@ func start_run() -> void:
 	board_ready = true
 	board_charge = 0
 	board_breaks = 0
+	board_ride_left = 0.0
 	_board_break_left = 0.0
 	_drone_spawn_left = 0.0
 	current_map_index = _random_start_map()
@@ -426,6 +429,7 @@ func get_hud_state() -> Dictionary:
 		"board_ready": board_ready,
 		"board_charge": board_charge,
 		"board_needed": board_needed(),
+		"board_ride_left": board_ride_left,
 		"house_side": side,
 		"house_zone": zone,
 		"house_distance": house_distance,
@@ -605,6 +609,7 @@ func _update_timers(delta: float) -> void:
 				_spawn_air_packages()
 	sneakers_left = maxf(sneakers_left - delta, 0.0)
 	_board_break_left = maxf(_board_break_left - delta, 0.0)
+	board_ride_left = maxf(board_ride_left - delta, 0.0)
 	stumble_left = maxf(stumble_left - delta, 0.0)
 	if streak_left > 0.0:
 		streak_left -= delta
@@ -1251,7 +1256,7 @@ func _handle_obstacle_crossing(obstacle: Dictionary) -> void:
 			if state == State.RUNNING and truck_diff < 1.05:
 				_near_miss_feedback(obstacle)
 			return
-		if invincible_left > 0.0:
+		if invincible_left > 0.0 or board_ride_left > 0.0:
 			obstacle["broken"] = true
 			_spawn_burst(_screen_pos_for(truck_lane, float(obstacle.get("z", 0.0))), GameConfig.COL_GOLD, 10, 190.0, 0.45, 5.0, 260.0)
 			return
@@ -1271,7 +1276,7 @@ func _handle_obstacle_crossing(obstacle: Dictionary) -> void:
 		if state == State.RUNNING and lane_diff < 0.78:
 			_near_miss_feedback(obstacle)
 		return
-	if invincible_left > 0.0:
+	if invincible_left > 0.0 or board_ride_left > 0.0:
 		cleared = true
 		obstacle["broken"] = true
 		_spawn_burst(_screen_pos_for(lane, float(obstacle.get("z", 0.0))), GameConfig.COL_GOLD, 10, 190.0, 0.45, 5.0, 260.0)
@@ -1299,6 +1304,10 @@ func _near_miss_feedback(obstacle: Dictionary) -> void:
 
 func _hit_obstacle(obstacle: Dictionary) -> void:
 	if state != State.RUNNING:
+		return
+	if board_ride_left > 0.0:
+		obstacle["broken"] = true
+		_spawn_burst(_player_screen_pos() + Vector2(0.0, -60.0), _shade(board_accent), 10, 200.0, 0.40, 4.0, 240.0)
 		return
 	if shield_active:
 		shield_active = false
@@ -1443,6 +1452,17 @@ func _collect_mystery() -> void:
 		var reward_kind: int = rng.randi_range(0, 2)
 		_apply_powerup_effect(reward_kind)
 		_show_banner("Paket Misteri: " + POWER_NAMES[reward_kind] + "!", 1.6)
+
+
+func try_deploy_board() -> bool:
+	if state != State.RUNNING or not board_ready or board_ride_left > 0.0:
+		return false
+	board_ready = false
+	board_charge = 0
+	board_ride_left = GameConfig.BOARD_RIDE_DURATION
+	_show_banner("Papan Kurir aktif!", 1.6, 2)
+	feedback.emit("board_ride")
+	return true
 
 
 func try_move_left() -> void:
@@ -1727,6 +1747,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		try_slide()
 		get_viewport().set_input_as_handled()
 		return
+	if _is_action(event, "deploy_board"):
+		try_deploy_board()
+		get_viewport().set_input_as_handled()
+		return
 
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
@@ -1768,6 +1792,8 @@ func _is_action(event: InputEvent, action: String) -> bool:
 				return code == KEY_UP or code == KEY_W or code == KEY_SPACE
 			"slide":
 				return code == KEY_DOWN or code == KEY_S
+			"deploy_board":
+				return code == KEY_Q
 	return false
 
 
@@ -3151,7 +3177,7 @@ func _draw_player(size: Vector2) -> void:
 	var total_height_now: float = jump_height + surface_height + fly_height
 	var shadow_alpha: float = clampf(0.28 - total_height_now * 0.08, 0.08, 0.28)
 	_draw_ellipse(ground_pos + Vector2(0.0, 8.0 * s - _surface_px()), Vector2(62.0 * s * maxf(1.0 - total_height_now * 0.12, 0.35), 13.0 * s), Color(0.0, 0.0, 0.0, shadow_alpha))
-	if board_ready and state != State.CRASHED:
+	if (board_ready or board_ride_left > 0.0) and state != State.CRASHED:
 		var board_pos: Vector2 = feet + Vector2(clampf(_lane_velocity * 1.5, -8.0, 8.0) * s, 7.0 * s)
 		_draw_ellipse(board_pos, Vector2(58.0 * s, 10.0 * s), _shade(board_color))
 		draw_line(board_pos + Vector2(-50.0 * s, -2.0 * s), board_pos + Vector2(50.0 * s, -2.0 * s), _shade(board_accent), 5.0 * s)

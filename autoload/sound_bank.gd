@@ -84,6 +84,7 @@ func build_streams() -> void:
 	streams["gameover"] = _tone_stream([392.0, 329.63, 261.63], 0.18, 0.34)
 	streams["board_break"] = _noise_stream(0.28, 0.42, 1400.0)
 	streams["board_ready"] = _tone_stream([587.33, 783.99, 1046.5], 0.09, 0.34)
+	streams["board_ride"] = _sweep_stream(420.0, 900.0, 0.30, 0.30)
 	streams["caught"] = _tone_stream([392.0, 329.63, 261.63, 196.0], 0.16, 0.38)
 	streams["escape"] = _sweep_stream(520.0, 980.0, 0.28, 0.30)
 	streams["horn"] = _tone_stream([233.08, 233.08, 174.61], 0.16, 0.36)

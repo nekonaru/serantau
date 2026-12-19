@@ -34,6 +34,7 @@ The visual direction uses the supplied Serantau identity: deep teal, warm gold, 
 | Slide | Swipe down | Down arrow or S |
 | Pause | Pause button | Esc or P |
 | Confirm in menu, pause, and game over | Tap the button | Enter, keypad Enter, or Space |
+| Deploy board | Papan HUD button | Q or gamepad Y |
 | Start weekly tour from menu | Tur Nusantara menu button | T |
 | Menu shortcuts | Tap the menu button | M missions, C collection, S settings, H how to play |
 | Gamepad gameplay and menus | - | D-pad or left stick to move, A jump or confirm, B slide or back, Start pause or resume |
@@ -93,7 +94,7 @@ Score is run distance in meters plus earned money divided by 100. Delivered mone
 - **Drone Kurir:** flies over every obstacle for 4 seconds at level 1, plus 0.5 seconds per upgrade level, gathering a spawned line of airborne packages. Ground pickups are skipped while high, unless the magnet is active.
 - **Sepatu Lari:** jumps at 1.35 times the normal velocity for 6 seconds at level 1, plus 1 second per upgrade level.
 - **Paket Misteri:** pays a random reward of rupiah, one key, or a random other power-up.
-- **Courier board:** equipped for every run. One fatal crash breaks it and grants 2 seconds of invincibility instead of ending the run. Collecting 25 packages recharges it at board level 1, minus 3 packages per upgrade level to a minimum of 10. Board skins are cosmetic only.
+- **Courier board:** equipped for every run. One fatal crash breaks it and grants 2 seconds of invincibility instead of ending the run. It can also be deployed early with the HUD Papan button, the Q key, or gamepad Y for 4 seconds of protection, after which it is spent. Collecting 25 packages recharges it at board level 1, minus 3 packages per upgrade level to a minimum of 10. Board skins are cosmetic only.
 
 ## Maps
 
@@ -151,7 +152,7 @@ The shop sells cosmetics and permanent upgrades, paid with earned in-game money.
 5. Time and weather layers with readability checks.
 6. Power-ups, local save, shop, collection, and settings.
 7. Final art and audio pass, real-device performance pass, signed release APK.
-8. Post-launch systems shipped through v2.41.1: rideable containers, drone flight, streaks, daily rewards, missions with keys, reroll and revive, tour record keys, the about screen, lifetime badges, the save backup, the resume focus release, the opening and recurring chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, Pontianak, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, the pause run summary with details and current-area distance, the menu tour shortcut, the T tour shortcut, keyboard confirmation including pause resume, menu keyboard shortcuts, gamepad controls, focus navigation across menu and panels, HUD distances, total play time, speed readout, total distance, feedback haptics, thick outlines, the streak expiry cue, and the HUD streak timer.
+8. Post-launch systems shipped through v2.42.0: rideable containers, drone flight, streaks, daily rewards, missions with keys, reroll and revive, tour record keys, the about screen, lifetime badges, the save backup, the resume focus release, manual board deploy, the opening and recurring chase, Courier board, moving trucks and coupled freight, shaped package routes, collectible couriers, permanent upgrades and score multiplier, Yogyakarta, Bandung, Semarang, Palembang, Makassar, Bali, Lombok, Medan, Solo, Pontianak, the weekly rotating Nusantara Tour with bests per area, the final speed-feel polish, the shop and HUD polish, deterministic tour seeding, mission bars, collection silhouettes, rain ambience, distance milestones, area tints, night landmark lights, tinted roadside props, area music variants, the cached area accent, best distance per area, the sky color cache, the pause run summary with details and current-area distance, the menu tour shortcut, the T tour shortcut, keyboard confirmation including pause resume, menu keyboard shortcuts, gamepad controls, focus navigation across menu and panels, HUD distances, total play time, speed readout, total distance, feedback haptics, thick outlines, the streak expiry cue, and the HUD streak timer.
 
 ## Zero cost release notes
 
