@@ -87,6 +87,7 @@ var pause_resume_button: Button
 var gameover_again_button: Button
 var collection_back_button: Button
 var about_back_button: Button
+var about_log_label: Label
 var badges_grid: GridContainer
 var badges_stats_label: Label
 var badges_back_button: Button
@@ -1783,6 +1784,21 @@ func _show_collection() -> void:
 	_grab_focus_first([collection_back_button])
 
 
+func _run_log_summary_text(count: int) -> String:
+	return "Log lari: " + str(count) + " entri tersimpan lokal"
+
+
+func _copy_run_log() -> void:
+	if not FileAccess.file_exists(SaveData.run_log_path):
+		return
+	var file: FileAccess = FileAccess.open(SaveData.run_log_path, FileAccess.READ)
+	if file == null:
+		return
+	DisplayServer.clipboard_set(file.get_as_text())
+	file.close()
+	_spawn_popup("Log lari disalin")
+
+
 func _about_text() -> String:
 	return "Serantau: Kurir Nusantara v" + GameConfig.GAME_VERSION + "\n\nDibuat oleh Nicolas Dwi Dharma (nekonaru).\n\nKode dan konten dilisensikan MIT. Nama dan logo Serantau tetap identitas penulisnya.\n\nKredit:\n- Mesin Godot (MIT)\n- Font Baloo 2 (SIL OFL)\n- Sebagian audio dari Kenney (CC0)"
 
@@ -1798,6 +1814,15 @@ func _build_about() -> void:
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_child(text_label)
+	about_log_label = _make_label("", 20, Color(0.30, 0.42, 0.44, 1.0))
+	vbox.add_child(about_log_label)
+	var copy_log_button: Button = _make_button("Salin Log Lari", 54.0)
+	_make_focusable(copy_log_button)
+	copy_log_button.pressed.connect(func() -> void:
+		_click()
+		_copy_run_log()
+	)
+	vbox.add_child(copy_log_button)
 	about_back_button = _make_gold_button("Kembali")
 	_make_focusable(about_back_button)
 	about_back_button.pressed.connect(func() -> void:
@@ -1811,6 +1836,8 @@ func _show_about() -> void:
 	screen = Screen.ABOUT
 	hud_root.visible = false
 	_show_only("about")
+	if about_log_label != null:
+		about_log_label.text = _run_log_summary_text(SaveData.run_log_count())
 	_grab_focus_first([about_back_button])
 
 
@@ -1952,6 +1979,7 @@ func _record_run_stats(stats: Dictionary) -> void:
 		return
 	_run_recorded = true
 	SaveData.record_run(int(stats.get("score", 0)), int(stats.get("distance", 0)), int(stats.get("deliveries", 0)), int(stats.get("packages_delivered", 0)), int(stats.get("best_streak", 0)), int(stats.get("drone_uses", 0)), stats.get("area_distances", {}) as Dictionary, int(stats.get("run_seconds", 0)))
+	SaveData.append_run_log(stats)
 	if bool(stats.get("tour_mode", false)):
 		var tour_area_id: String = String(GameConfig.map_data(int(stats.get("map_index", SaveData.tour_map_index()))).get("id", ""))
 		var tour_keys: int = SaveData.record_tour_run(int(stats.get("score", 0)), tour_area_id)

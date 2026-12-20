@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.45.0
+
+Serantau v2.45.0 records a local run log with average FPS for playtest tuning.
+
+## New features
+
+- **Local run log.** Each finished run appends one JSON line with distance, score, deliveries, streak, board breaks, a catch flag, tour flag, average FPS, play seconds, version, and device to a local log capped at the last 200 runs.
+- **Average FPS per run.** Runs now average their frame rate, shown in the run log and stats.
+- **Copy log from Tentang.** The about screen shows how many run entries are stored and copies the log to the clipboard.
+
 ## v2.44.0
 
 Serantau v2.44.0 adds a harder obstacle tier past 3000 meters.

@@ -51,6 +51,8 @@ var _accent_cache: Color = Color.WHITE
 var _sky_cache_key: String = ""
 var _sky_cache: Array = []
 var _sky_cache_hits: int = 0
+var _fps_accum: float = 0.0
+var _fps_frames: int = 0
 var _near_miss_cooldown: float = 0.0
 var _weather_fade: float = 0.0
 var _storm_fade: float = 0.0
@@ -312,6 +314,8 @@ func start_run() -> void:
 	streak_left = 0.0
 	run_best_streak = 0
 	run_drone_uses = 0
+	_fps_accum = 0.0
+	_fps_frames = 0
 	chase_active = true
 	chase_until_m = GameConfig.CHASE_DISTANCE_METERS
 	next_chase_at = GameConfig.CHASE_REPEAT_METERS
@@ -498,6 +502,9 @@ func advance_simulation(delta: float) -> void:
 		move_speed = speed_mps
 		current_move_speed = speed_mps
 		run_clock += delta
+		if delta > 0.0:
+			_fps_accum += 1.0 / delta
+			_fps_frames += 1
 		run_phase += delta * (6.0 + speed_mps * 0.55) if grounded and not is_sliding else delta * 2.0
 		var stride: int = int(floor(run_phase / PI))
 		if stride != _stride_index:
@@ -569,6 +576,7 @@ func get_run_stats() -> Dictionary:
 		"map_name": String(GameConfig.map_data(current_map_index).get("name", "")),
 		"area_distances": area_distances.duplicate(),
 		"run_seconds": int(run_clock),
+		"avg_fps": int(round(_fps_accum / float(_fps_frames))) if _fps_frames > 0 else 0,
 	}
 
 

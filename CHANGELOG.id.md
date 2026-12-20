@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.45.0
+
+Serantau v2.45.0 mencatat log lari lokal dengan rata-rata FPS untuk penyetelan playtest.
+
+## Fitur baru
+
+- **Log lari lokal.** Setiap lari selesai menambahkan satu baris JSON berisi jarak, skor, pengantaran, streak, papan pecah, tanda tertangkap, tanda tur, rata-rata FPS, detik bermain, versi, dan perangkat ke log lokal yang dibatasi 200 lari terakhir.
+- **Rata-rata FPS per run.** Lari kini merata-ratakan frame rate-nya, tampil di log lari dan statistik.
+- **Salin log dari Tentang.** Layar tentang menampilkan jumlah entri lari tersimpan dan menyalin log ke clipboard.
+
 ## v2.44.0
 
 Serantau v2.44.0 menambahkan tingkat rintangan yang lebih sulit setelah 3000 meter.
