@@ -91,6 +91,7 @@ func _initialize() -> void:
 		"test_manual_board_deploy",
 		"test_audit_batch_helpers",
 		"test_save_migration",
+		"test_late_pattern_tier",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -704,7 +705,7 @@ func test_spawn_invariants() -> bool:
 	var world: GameWorld = _make_world()
 	world.start_run()
 	world.tutorial_enabled = false
-	for tier_distance: float in [100.0, 400.0, 1000.0]:
+	for tier_distance: float in [100.0, 400.0, 1000.0, 3500.0]:
 		world.distance_m = tier_distance
 		world.rng.seed = 4242
 		for spawn_index: int in 60:
@@ -2308,4 +2309,26 @@ func test_save_migration() -> bool:
 	expect_eq(int(future_inst.call("get_wallet")), 0, "future_version_rejected")
 	future_inst.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	return true
+
+
+func test_late_pattern_tier() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("distance_m", 900.0)
+	var mid_pool: Array = world.call("_pattern_pool") as Array
+	world.set("distance_m", 3500.0)
+	var late_pool: Array = world.call("_pattern_pool") as Array
+	expect(late_pool.size() >= mid_pool.size(), "late_pool_not_smaller")
+	expect(late_pool != mid_pool, "late_pool_tier_differs")
+	var mixed_hard_found: bool = false
+	for pattern_v: Variant in late_pool:
+		var pattern: Array = pattern_v as Array
+		var truck_index: int = pattern.find(GameWorld.ObstacleType.TRUCK)
+		if truck_index >= 0:
+			for other_index: int in range(pattern.size()):
+				if other_index != truck_index and int(pattern[other_index]) >= 0:
+					mixed_hard_found = true
+	expect(mixed_hard_found, "late_pool_has_mixed_hard_pattern")
+	world.queue_free()
 	return true
