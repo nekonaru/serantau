@@ -95,6 +95,7 @@ func _initialize() -> void:
 		"test_run_log_and_avg_fps",
 		"test_tap_target_and_draw_callable",
 		"test_settings_slider_focus",
+		"test_keep_screen_on_and_hud_score",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2416,5 +2417,28 @@ func test_settings_slider_focus() -> bool:
 	var vbox := VBoxContainer.new()
 	var row_slider_v: Variant = main_inst.call("_add_volume_row", vbox, "Volume uji", "music_volume")
 	expect(row_slider_v is HSlider and (row_slider_v as HSlider).focus_mode == Control.FOCUS_ALL, "volume_row_slider_focusable")
+	main_inst.free()
+	return true
+
+
+func test_keep_screen_on_and_hud_score() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_should_keep_screen_on"), "keep_screen_helper_exists")
+	if main_inst.has_method("_should_keep_screen_on"):
+		expect(bool(main_inst.call("_should_keep_screen_on", 1)), "keep_screen_playing")
+		expect(bool(main_inst.call("_should_keep_screen_on", 2)), "keep_screen_paused")
+		expect(not bool(main_inst.call("_should_keep_screen_on", 0)), "keep_screen_menu_off")
+		expect(not bool(main_inst.call("_should_keep_screen_on", 3)), "keep_screen_gameover_off")
+	expect(main_inst.has_method("_score_label_text"), "score_label_helper_exists")
+	if main_inst.has_method("_score_label_text"):
+		expect_eq(String(main_inst.call("_score_label_text", 1234)), "Skor 1234", "score_label_text")
+	var canvas := CanvasLayer.new()
+	root.add_child(canvas)
+	main_inst.set("ui_layer", canvas)
+	if main_inst.has_method("_build_hud"):
+		main_inst.call("_build_hud")
+		expect(main_inst.get("score_label") != null, "score_label_built")
+	canvas.queue_free()
 	main_inst.free()
 	return true
