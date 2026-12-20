@@ -92,6 +92,7 @@ func _initialize() -> void:
 		"test_audit_batch_helpers",
 		"test_save_migration",
 		"test_late_pattern_tier",
+		"test_run_log_and_avg_fps",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2331,4 +2332,47 @@ func test_late_pattern_tier() -> bool:
 					mixed_hard_found = true
 	expect(mixed_hard_found, "late_pool_has_mixed_hard_pattern")
 	world.queue_free()
+	return true
+
+
+func test_run_log_and_avg_fps() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	for i: int in 60:
+		world.advance_simulation(1.0 / 60.0)
+	var stats: Dictionary = world.get_run_stats()
+	expect(stats.has("avg_fps"), "run_stats_have_avg_fps")
+	expect(absf(float(stats.get("avg_fps", 0.0)) - 60.0) < 2.0, "avg_fps_near_sixty")
+	world.queue_free()
+	var log_path: String = "user://test_serantau_runs.jsonl"
+	if FileAccess.file_exists(log_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(log_path))
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", "user://test_serantau_logsave.json")
+	inst.set("run_log_path", log_path)
+	expect(inst.has_method("append_run_log"), "append_run_log_exists")
+	expect(inst.has_method("run_log_count"), "run_log_count_exists")
+	if inst.has_method("append_run_log") and inst.has_method("run_log_count"):
+		inst.call("append_run_log", {"distance": 1200, "score": 1300, "avg_fps": 58})
+		expect_eq(int(inst.call("run_log_count")), 1, "run_log_one_entry")
+		inst.call("append_run_log", {"distance": 300})
+		expect_eq(int(inst.call("run_log_count")), 2, "run_log_appends")
+		var log_file: FileAccess = FileAccess.open(log_path, FileAccess.READ)
+		var lines: PackedStringArray = log_file.get_as_text().split("\n", false)
+		log_file.close()
+		var second_entry: Dictionary = JSON.parse_string(lines[1]) as Dictionary
+		expect_eq(int(second_entry.get("distance", 0)), 300, "run_log_keeps_fields")
+		expect_eq(String(second_entry.get("version", "")), GameConfig.GAME_VERSION, "run_log_has_version")
+		for i: int in 205:
+			inst.call("append_run_log", {"distance": i})
+		expect_eq(int(inst.call("run_log_count")), 200, "run_log_capped")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(log_path))
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_run_log_summary_text"), "run_log_summary_exists")
+	if main_inst.has_method("_run_log_summary_text"):
+		expect_eq(String(main_inst.call("_run_log_summary_text", 7)), "Log lari: 7 entri tersimpan lokal", "run_log_summary_text")
+	main_inst.free()
+	inst.free()
 	return true

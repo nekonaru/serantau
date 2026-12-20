@@ -3,8 +3,11 @@ extends Node
 signal data_changed
 
 const SAVE_PATH := "user://serantau_save.json"
+const RUN_LOG_PATH := "user://serantau_runs.jsonl"
+const RUN_LOG_MAX_LINES := 200
 
 var save_path: String = SAVE_PATH
+var run_log_path: String = RUN_LOG_PATH
 var data: Dictionary = {}
 var _save_pending: bool = false
 
@@ -343,6 +346,49 @@ func tour_best_for_area(area_id: String) -> int:
 	if int(entry.get("week", -1)) != tour_week_number():
 		return 0
 	return maxi(int(entry.get("score", 0)), 0)
+
+
+func append_run_log(stats: Dictionary) -> void:
+	var entry: Dictionary = {
+		"at": Time.get_datetime_string_from_system(),
+		"version": GameConfig.GAME_VERSION,
+		"device": OS.get_model_name(),
+		"distance": int(stats.get("distance", 0)),
+		"score": int(stats.get("score", 0)),
+		"deliveries": int(stats.get("deliveries", 0)),
+		"packages": int(stats.get("packages_delivered", 0)),
+		"best_streak": int(stats.get("best_streak", 0)),
+		"board_breaks": int(stats.get("board_breaks", 0)),
+		"caught": bool(stats.get("caught", false)),
+		"tour": bool(stats.get("tour_mode", false)),
+		"avg_fps": int(stats.get("avg_fps", 0)),
+		"play_seconds": int(stats.get("run_seconds", 0)),
+	}
+	var lines: PackedStringArray = PackedStringArray()
+	if FileAccess.file_exists(run_log_path):
+		var existing: FileAccess = FileAccess.open(run_log_path, FileAccess.READ)
+		if existing != null:
+			lines = existing.get_as_text().split("\n", false)
+			existing.close()
+	lines.append(JSON.stringify(entry))
+	while lines.size() > RUN_LOG_MAX_LINES:
+		lines.remove_at(0)
+	var file: FileAccess = FileAccess.open(run_log_path, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string("\n".join(lines) + "\n")
+	file.close()
+
+
+func run_log_count() -> int:
+	if not FileAccess.file_exists(run_log_path):
+		return 0
+	var file: FileAccess = FileAccess.open(run_log_path, FileAccess.READ)
+	if file == null:
+		return 0
+	var count: int = file.get_as_text().split("\n", false).size()
+	file.close()
+	return count
 
 
 func get_badges() -> Array:
