@@ -591,11 +591,11 @@ func _build_hud() -> void:
 	hud_root.add_child(pause_button)
 
 	board_button = _make_button("Papan", 50.0)
-	board_button.custom_minimum_size = Vector2(150.0, 50.0)
+	board_button.custom_minimum_size = Vector2(150.0, 64.0)
 	board_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	board_button.offset_left = -166.0
 	board_button.offset_right = -16.0
-	board_button.offset_top = -168.0
+	board_button.offset_top = -182.0
 	board_button.offset_bottom = -118.0
 	board_button.pressed.connect(func() -> void:
 		world.try_deploy_board()

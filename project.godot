@@ -36,10 +36,6 @@ window/handheld/orientation=1
 
 pointing/emulate_touch_from_mouse=false
 
-[physics]
-
-3d/physics_engine="GDScript"
-
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

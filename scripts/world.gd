@@ -53,6 +53,7 @@ var _sky_cache: Array = []
 var _sky_cache_hits: int = 0
 var _fps_accum: float = 0.0
 var _fps_frames: int = 0
+var _draw_sort_callable: Callable
 var _near_miss_cooldown: float = 0.0
 var _weather_fade: float = 0.0
 var _storm_fade: float = 0.0
@@ -171,6 +172,7 @@ var _throw_projectiles: Array[Dictionary] = []
 
 func _ready() -> void:
 	rng.randomize()
+	_draw_sort_callable = Callable(self, "_draw_entry_before")
 	set_idle_mode()
 
 
@@ -2714,7 +2716,7 @@ func _draw_sorted_objects(size: Vector2) -> void:
 			entry_z -= float(obstacle.get("len", GameConfig.CONTAINER_LEN))
 		if entry_z <= view + 4.0 and float(obstacle.get("z", 0.0)) >= -6.0:
 			entries.append({"z": entry_z, "kind": "obstacle", "data": obstacle})
-	entries.sort_custom(Callable(self, "_draw_entry_before"))
+	entries.sort_custom(_draw_sort_callable)
 	for entry: Dictionary in entries:
 		var data: Dictionary = entry.get("data", {}) as Dictionary
 		_object_fade = clampf((view + 4.0 - float(entry.get("z", 0.0))) / 16.0, 0.25, 1.0)

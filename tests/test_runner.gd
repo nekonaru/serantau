@@ -93,6 +93,7 @@ func _initialize() -> void:
 		"test_save_migration",
 		"test_late_pattern_tier",
 		"test_run_log_and_avg_fps",
+		"test_tap_target_and_draw_callable",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2375,4 +2376,26 @@ func test_run_log_and_avg_fps() -> bool:
 		expect_eq(String(main_inst.call("_run_log_summary_text", 7)), "Log lari: 7 entri tersimpan lokal", "run_log_summary_text")
 	main_inst.free()
 	inst.free()
+	return true
+
+
+func test_tap_target_and_draw_callable() -> bool:
+	var world: GameWorld = _make_world()
+	var callable_v: Variant = world.get("_draw_sort_callable")
+	expect(callable_v != null and callable_v is Callable, "draw_sort_callable_hoisted")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	var canvas := CanvasLayer.new()
+	root.add_child(canvas)
+	main_inst.set("ui_layer", canvas)
+	if main_inst.has_method("_build_hud"):
+		main_inst.call("_build_hud")
+		var board_button: Button = main_inst.get("board_button") as Button
+		expect(board_button != null, "board_button_built")
+		if board_button != null:
+			expect(board_button.custom_minimum_size.y >= 64.0, "board_button_tap_target")
+	canvas.queue_free()
+	main_inst.free()
+	expect(String(ProjectSettings.get_setting("physics/3d/physics_engine", "")) != "GDScript", "physics_engine_setting_clean")
 	return true
