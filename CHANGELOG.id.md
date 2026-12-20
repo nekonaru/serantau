@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.46.0
+
+Serantau v2.46.0 memperbesar target sentuh papan dan memangkas kerja per frame.
+
+## Peningkatan
+
+- **Tombol papan lebih besar.** Tombol Papan di HUD kini setinggi 64 px agar nyaman disentuh.
+- **Pengurut gambar di-hoist.** Pembanding urutan gambar dibuat sekali dan bukan setiap frame.
+- **Bersihkan pengaturan proyek.** Menghapus override mesin fisika 3D yang tidak bermakna pada game 2D.
+
 ## v2.45.0
 
 Serantau v2.45.0 mencatat log lari lokal dengan rata-rata FPS untuk penyetelan playtest.
