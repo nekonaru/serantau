@@ -23,6 +23,7 @@ var distance_label: Label
 var money_label: Label
 var packages_label: Label
 var keys_label: Label
+var score_label: Label
 var map_label: Label
 var powerup_label: Label
 var delivery_label: Label
@@ -557,6 +558,8 @@ func _build_hud() -> void:
 	package_row.add_child(box_icon)
 	package_row.add_child(packages_label)
 	top_vbox.add_child(package_row)
+	score_label = _make_label("Skor 0", 21, Color(0.55, 0.38, 0.10, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
+	top_vbox.add_child(score_label)
 	keys_label = _make_label("Kunci 0", 21, Color(0.55, 0.38, 0.10, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
 	var key_row := HBoxContainer.new()
 	key_row.add_theme_constant_override("separation", 8)
@@ -1046,6 +1049,7 @@ func _on_revive_pressed() -> void:
 	SoundBank.apply_volumes()
 	world.revive_run()
 	screen = Screen.PLAYING
+	_apply_screen_keep_on()
 	hud_root.visible = true
 	_show_only("")
 
@@ -1763,6 +1767,7 @@ func _show_only(panel_name: String) -> void:
 
 func _show_menu() -> void:
 	screen = Screen.MENU
+	_apply_screen_keep_on()
 	_last_music_intensity = 0
 	_last_rain_level = 0
 	SoundBank.set_music_intensity(0)
@@ -2011,6 +2016,7 @@ func _begin_run(tour: bool = false) -> void:
 	if revive_button != null:
 		revive_button.visible = false
 	screen = Screen.PLAYING
+	_apply_screen_keep_on()
 	_show_only("")
 	hud_root.visible = true
 	world.set_tutorial_enabled(_tutorial_needed(SaveData.is_first_run(), int(SaveData.data.get("total_runs", 0)), int(SaveData.data.get("total_deliveries", 0))))
@@ -2137,6 +2143,18 @@ func _music_variant_for(time_index: int, map_index: int) -> int:
 	return int(posmod(float(time_index + map_index), 4.0))
 
 
+func _should_keep_screen_on(screen_value: int) -> bool:
+	return screen_value == Screen.PLAYING or screen_value == Screen.PAUSED
+
+
+func _apply_screen_keep_on() -> void:
+	DisplayServer.screen_set_keep_on(_should_keep_screen_on(screen))
+
+
+func _score_label_text(score: int) -> String:
+	return "Skor " + str(score)
+
+
 func _distance_label_text(hud: Dictionary) -> String:
 	return "Jarak " + str(int(hud.get("distance", 0))) + " m  •  " + str(int(round(float(hud.get("speed", 0.0)) * 3.6))) + " km/jam"
 
@@ -2222,6 +2240,7 @@ func _refresh_hud() -> void:
 		mult_text = " (x2)" if mult >= 2.0 else " (x1,5)"
 	_set_label_text(packages_label, "Paket " + str(count) + "/10" + mult_text)
 	_set_label_text(keys_label, "Kunci " + str(SaveData.get_keys()))
+	_set_label_text(score_label, _score_label_text(int(hud.get("score", 0))))
 	_set_label_text(map_label, _map_label_text(hud))
 	var variant_index: int = _music_variant_for(int(hud.get("time_index", 0)), int(hud.get("map_index", 0)))
 	if variant_index != _last_music_variant:
@@ -2690,6 +2709,7 @@ func _on_run_finished(stats: Dictionary) -> void:
 	SoundBank.fade_music(0.35, 0.8)
 	SoundBank.play("gameover")
 	screen = Screen.GAMEOVER
+	_apply_screen_keep_on()
 	hud_root.visible = true
 	_show_only("gameover")
 	_grab_focus_first([revive_button, gameover_again_button])
