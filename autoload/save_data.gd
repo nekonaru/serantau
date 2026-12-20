@@ -70,7 +70,11 @@ func _load_from(path: String) -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var incoming: Dictionary = parsed as Dictionary
-	if int(incoming.get("version", 0)) != GameConfig.SAVE_VERSION:
+	# Older saves migrate by merging into the current defaults: missing
+	# keys keep their defaults and every value is clamped by _sanitize.
+	# A save from a newer app version is rejected because its shape is
+	# unknown to this build.
+	if int(incoming.get("version", 0)) > GameConfig.SAVE_VERSION:
 		return false
 	_merge_into(data, incoming)
 	return true

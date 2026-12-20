@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.43.0
+
+Serantau v2.43.0 memperbaiki hilangnya run saat aplikasi ke latar, memigrasi simpanan lama, memperpanjang petunjuk tutorial, dan memperjelas HUD.
+
+## Peningkatan
+
+- **Teks HUD lebih terbaca.** Status dan petunjuk rumah kini berada di pil gelap transparan dan bukan lagi teks emas telanjang di atas langit.
+- **Tutorial sampai pengantaran pertama.** Petunjuk tetap muncul sampai pengantaran pertamamu berhasil, bukan hanya dua run.
+- **Migrasi simpanan.** Simpanan dari versi lama kini digabung ke default saat ini dan bukan dibuang. Simpanan dari versi aplikasi yang lebih baru tetap ditolak.
+
+## Perbaikan bug
+
+- **Run tercatat saat ke latar.** Menutup atau memindahkan aplikasi ke latar di layar selesai kini mencatat run sebelum hilang.
+
 ## v2.42.0
 
 Serantau v2.42.0 memungkinkanmu mengeluarkan Papan Kurir sendiri.

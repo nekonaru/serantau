@@ -89,6 +89,8 @@ func _initialize() -> void:
 		"test_save_backup_recovery",
 		"test_resume_releases_focus",
 		"test_manual_board_deploy",
+		"test_audit_batch_helpers",
+		"test_save_migration",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2256,4 +2258,54 @@ func test_manual_board_deploy() -> bool:
 		expect(main_inst.get("board_button") != null, "board_button_field_exists")
 	canvas.queue_free()
 	main_inst.free()
+	return true
+
+
+func test_audit_batch_helpers() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_should_record_on_background"), "background_record_helper_exists")
+	if main_inst.has_method("_should_record_on_background"):
+		expect(bool(main_inst.call("_should_record_on_background", 3, false)), "background_record_at_gameover")
+		expect(not bool(main_inst.call("_should_record_on_background", 3, true)), "background_record_once")
+		expect(not bool(main_inst.call("_should_record_on_background", 1, false)), "background_record_not_playing")
+	expect(main_inst.has_method("_tutorial_needed"), "tutorial_helper_exists")
+	if main_inst.has_method("_tutorial_needed"):
+		expect(bool(main_inst.call("_tutorial_needed", false, 5, 0)), "tutorial_until_first_delivery")
+		expect(not bool(main_inst.call("_tutorial_needed", false, 5, 3)), "tutorial_ends_after_delivery")
+		expect(bool(main_inst.call("_tutorial_needed", true, 0, 0)), "tutorial_first_run")
+	expect(main_inst.has_method("_pill_style"), "pill_style_helper_exists")
+	if main_inst.has_method("_pill_style"):
+		var style: StyleBoxFlat = main_inst.call("_pill_style") as StyleBoxFlat
+		expect(style != null and style.bg_color.a > 0.2 and style.bg_color.a < 1.0, "pill_translucent")
+		expect(style != null and style.corner_radius_top_left > 0, "pill_rounded")
+	main_inst.free()
+	return true
+
+
+func test_save_migration() -> bool:
+	var save_path: String = "user://test_serantau_migration.json"
+	for cleanup_path: String in [save_path, save_path + ".bak", save_path + ".tmp"]:
+		if FileAccess.file_exists(cleanup_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var old_file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	old_file.store_string(JSON.stringify({"version": 0, "wallet": 500, "best_score": 42}))
+	old_file.close()
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", save_path)
+	inst.call("load_data")
+	expect_eq(int(inst.call("get_wallet")), 500, "migration_merges_old_version")
+	expect_eq(int((inst.get("data") as Dictionary).get("best_score", 0)), 42, "migration_keeps_old_fields")
+	expect_eq(((inst.get("data") as Dictionary).get("missions_active", []) as Array).size(), 3, "migration_fills_new_fields")
+	inst.free()
+	var future_file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	future_file.store_string(JSON.stringify({"version": 99, "wallet": 999}))
+	future_file.close()
+	var future_inst: Node = save_script.new() as Node
+	future_inst.set("save_path", save_path)
+	future_inst.call("load_data")
+	expect_eq(int(future_inst.call("get_wallet")), 0, "future_version_rejected")
+	future_inst.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	return true
