@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.46.0
+
+Serantau v2.46.0 enlarges the board tap target and trims per-frame work.
+
+## Improvements
+
+- **Bigger board button.** The Papan HUD button is now 64 px tall for a comfortable touch target.
+- **Hoisted draw sort.** The draw order comparator is created once instead of every frame.
+- **Project settings cleanup.** Removed a meaningless 3D physics engine override from a 2D game.
+
 ## v2.45.0
 
 Serantau v2.45.0 records a local run log with average FPS for playtest tuning.
