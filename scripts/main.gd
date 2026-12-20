@@ -134,14 +134,6 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_apply_safe_area)
 	call_deferred("_apply_safe_area")
 	_show_menu()
-	var daily_reward: int = SaveData.claim_daily_reward()
-	if daily_reward > 0:
-		var daily_bonus: int = SaveData.daily_bonus_money(int(SaveData.data.get("daily_streak", 0)))
-		var daily_text: String = "Hadiah harian: +" + str(daily_reward) + " Kunci"
-		if daily_bonus > 0:
-			daily_text += " +" + GameConfig.format_rupiah(daily_bonus)
-		_spawn_popup(daily_text)
-		SoundBank.play("unlock")
 
 
 func _register_actions() -> void:
@@ -1779,6 +1771,7 @@ func _show_menu() -> void:
 	_show_only("menu")
 	_refresh_menu_labels()
 	_apply_cosmetics()
+	_claim_daily_if_due()
 	if menu_play_button != null and menu_play_button.is_inside_tree():
 		menu_play_button.grab_focus()
 
@@ -2141,6 +2134,23 @@ func _set_label_text(label: Label, value: String) -> void:
 
 func _music_variant_for(time_index: int, map_index: int) -> int:
 	return int(posmod(float(time_index + map_index), 4.0))
+
+
+func _daily_popup_text(keys: int, bonus: int) -> String:
+	var text: String = "Hadiah harian: +" + str(keys) + " Kunci"
+	if bonus > 0:
+		text += " +" + GameConfig.format_rupiah(bonus)
+	return text
+
+
+func _claim_daily_if_due() -> void:
+	# Claiming also on menu return covers sessions left open across midnight.
+	var keys: int = SaveData.claim_daily_reward()
+	if keys <= 0:
+		return
+	var bonus: int = SaveData.daily_bonus_money(int(SaveData.data.get("daily_streak", 0)))
+	_spawn_popup(_daily_popup_text(keys, bonus))
+	SoundBank.play("unlock")
 
 
 func _should_keep_screen_on(screen_value: int) -> bool:
@@ -2715,6 +2725,7 @@ func _on_run_finished(stats: Dictionary) -> void:
 	_grab_focus_first([revive_button, gameover_again_button])
 	_update_gameover_labels(0.0)
 	_refresh_hud()
+	_claim_daily_if_due()
 
 
 func _spawn_popup(text: String) -> void:

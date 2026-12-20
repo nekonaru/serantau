@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.48.1
+
+Serantau v2.48.1 mengklaim hadiah harian setiap hari baru dimulai, bukan hanya saat aplikasi dibuka.
+
+## Perbaikan bug
+
+- **Hadiah harian melewati tengah malam.** Hadiah harian kini juga diklaim saat kembali ke menu dan di layar selesai, sehingga sesi yang dibiarkan terbuka semalaman menerima hadiah hari berikutnya tanpa restart.
+
 ## v2.48.0
 
 Serantau v2.48.0 menjaga layar tetap menyala selama lari dan menampilkan skor berjalan.
