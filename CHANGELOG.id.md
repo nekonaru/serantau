@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.44.0
+
+Serantau v2.44.0 menambahkan tingkat rintangan yang lebih sulit setelah 3000 meter.
+
+## Fitur baru
+
+- **Tingkat pola akhir.** Setelah 3000 meter, pool pola berganti ke tiga belas campuran yang lebih sulit tetapi tetap dapat diselesaikan: truk di samping kontainer, kontainer berpasangan, gerbong ganda, dan penghalang penuh di samping jalur yang bisa dilalui.
+
 ## v2.43.0
 
 Serantau v2.43.0 memperbaiki hilangnya run saat aplikasi ke latar, memigrasi simpanan lama, memperpanjang petunjuk tutorial, dan memperjelas HUD.
