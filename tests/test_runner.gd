@@ -94,6 +94,7 @@ func _initialize() -> void:
 		"test_late_pattern_tier",
 		"test_run_log_and_avg_fps",
 		"test_tap_target_and_draw_callable",
+		"test_settings_slider_focus",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2398,4 +2399,22 @@ func test_tap_target_and_draw_callable() -> bool:
 	canvas.queue_free()
 	main_inst.free()
 	expect(String(ProjectSettings.get_setting("physics/3d/physics_engine", "")) != "GDScript", "physics_engine_setting_clean")
+	return true
+
+
+func test_settings_slider_focus() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_make_slider_focusable"), "slider_focus_helper_exists")
+	if main_inst.has_method("_make_slider_focusable"):
+		var slider := HSlider.new()
+		slider.focus_mode = Control.FOCUS_NONE
+		main_inst.call("_make_slider_focusable", slider)
+		expect_eq(slider.focus_mode, Control.FOCUS_ALL, "slider_focus_all")
+		expect(slider.get_theme_stylebox("focus", "HSlider") != null, "slider_focus_style")
+		slider.free()
+	var vbox := VBoxContainer.new()
+	var row_slider_v: Variant = main_inst.call("_add_volume_row", vbox, "Volume uji", "music_volume")
+	expect(row_slider_v is HSlider and (row_slider_v as HSlider).focus_mode == Control.FOCUS_ALL, "volume_row_slider_focusable")
+	main_inst.free()
 	return true

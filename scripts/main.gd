@@ -1363,6 +1363,7 @@ func _build_shop() -> void:
 	shop_list.add_theme_constant_override("separation", 10)
 	scroll.add_child(shop_list)
 	var back_button: Button = _make_gold_button("Kembali")
+	_make_focusable(back_button)
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -1426,6 +1427,7 @@ func _build_missions() -> void:
 	)
 	vbox.add_child(tour_button)
 	var back_button: Button = _make_gold_button("Kembali")
+	_make_focusable(back_button)
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()
@@ -1521,6 +1523,12 @@ func _show_missions() -> void:
 	_grab_focus_first([tour_button])
 
 
+func _make_slider_focusable(slider: HSlider) -> HSlider:
+	slider.focus_mode = Control.FOCUS_ALL
+	slider.add_theme_stylebox_override("focus", _focus_style(GameConfig.COL_GOLD))
+	return slider
+
+
 func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HSlider:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -1533,7 +1541,7 @@ func _add_volume_row(vbox: VBoxContainer, label_text: String, key: String) -> HS
 	slider.max_value = 100.0
 	slider.step = 1.0
 	slider.value = SaveData.setting_float(key, 0.8) * 100.0
-	slider.focus_mode = Control.FOCUS_NONE
+	_make_slider_focusable(slider)
 	slider.add_theme_icon_override("grabber", _make_grabber_texture())
 	slider.custom_minimum_size = Vector2(0.0, 48.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1571,6 +1579,7 @@ func _build_settings() -> void:
 	music_volume_slider = _add_volume_row(vbox, "Volume musik", "music_volume")
 	sfx_volume_slider = _add_volume_row(vbox, "Volume efek", "sfx_volume")
 	reset_button = _make_button("Hapus Semua Data")
+	_make_focusable(reset_button)
 	reset_button.add_theme_stylebox_override("normal", _style(GameConfig.COL_RED.darkened(0.10), 16, GameConfig.COL_TEAL_DARK, 2))
 	reset_button.pressed.connect(_on_reset_pressed)
 	vbox.add_child(reset_button)
@@ -1581,6 +1590,7 @@ func _build_settings() -> void:
 	)
 	vbox.add_child(about_button)
 	var back_button: Button = _make_gold_button("Kembali")
+	_make_focusable(back_button)
 	back_button.pressed.connect(func() -> void:
 		_click("back")
 		_show_menu()

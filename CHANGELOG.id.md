@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.47.0
+
+Serantau v2.47.0 melengkapi navigasi fokus untuk slider volume dan tombol kembali yang tersisa.
+
+## Peningkatan
+
+- **Slider volume dapat difokus.** Kedua slider volume kini menerima fokus dengan cincin fokus yang terlihat dan diatur dengan tombol panah, D-pad, atau stik kiri.
+- **Tombol kembali dan reset dapat difokus.** Tombol kembali toko, misi, dan pengaturan serta Hapus Semua Data kini menerima fokus keyboard dan gamepad.
+
 ## v2.46.0
 
 Serantau v2.46.0 memperbesar target sentuh papan dan memangkas kerja per frame.
