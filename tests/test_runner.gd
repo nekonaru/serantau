@@ -96,6 +96,7 @@ func _initialize() -> void:
 		"test_tap_target_and_draw_callable",
 		"test_settings_slider_focus",
 		"test_keep_screen_on_and_hud_score",
+		"test_daily_popup_text",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2440,5 +2441,17 @@ func test_keep_screen_on_and_hud_score() -> bool:
 		main_inst.call("_build_hud")
 		expect(main_inst.get("score_label") != null, "score_label_built")
 	canvas.queue_free()
+	main_inst.free()
+	return true
+
+
+func test_daily_popup_text() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_daily_popup_text"), "daily_popup_helper_exists")
+	expect(main_inst.has_method("_claim_daily_if_due"), "daily_claim_helper_exists")
+	if main_inst.has_method("_daily_popup_text"):
+		expect_eq(String(main_inst.call("_daily_popup_text", 1, 0)), "Hadiah harian: +1 Kunci", "daily_popup_keys_only")
+		expect_eq(String(main_inst.call("_daily_popup_text", 5, 25000)), "Hadiah harian: +5 Kunci +Rp25.000", "daily_popup_with_bonus")
 	main_inst.free()
 	return true
