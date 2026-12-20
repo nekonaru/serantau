@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.47.0
+
+Serantau v2.47.0 completes focus navigation for the volume sliders and remaining back buttons.
+
+## Improvements
+
+- **Focusable volume sliders.** Both volume sliders now accept focus with a visible focus ring and adjust with the arrow keys, D-pad, or left stick.
+- **Focusable back and reset buttons.** The shop, missions, and settings back buttons and Hapus Semua Data now accept keyboard and gamepad focus.
+
 ## v2.46.0
 
 Serantau v2.46.0 enlarges the board tap target and trims per-frame work.
