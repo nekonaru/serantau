@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.48.1
+
+Serantau v2.48.1 claims the daily reward whenever a new day starts, not only at launch.
+
+## Bug fixes
+
+- **Daily reward across midnight.** The daily reward is now also claimed on returning to the menu and on the game over screen, so a session left open overnight receives the next day's reward without a restart.
+
 ## v2.48.0
 
 Serantau v2.48.0 keeps the screen awake during runs and shows your running score.
