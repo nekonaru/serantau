@@ -1072,6 +1072,22 @@ func _pattern_pool() -> Array:
 			[truck, free, low],
 			[free, freight, high],
 		]
+	if distance_m >= 3000.0:
+		return [
+			[truck, low, high],
+			[full, truck, free],
+			[container, truck, free],
+			[high, freight, low],
+			[freight, free, truck],
+			[low, high, container],
+			[container, container, free],
+			[truck, free, freight],
+			[free, truck, high],
+			[container, full, low],
+			[low, truck, freight],
+			[high, container, truck],
+			[full, container, truck],
+		]
 	return [
 		[low, high, full],
 		[full, low, high],

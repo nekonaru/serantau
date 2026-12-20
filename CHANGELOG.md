@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.44.0
+
+Serantau v2.44.0 adds a harder obstacle tier past 3000 meters.
+
+## New features
+
+- **Late-game pattern tier.** Past 3000 meters the pattern pool switches to thirteen harder but still solvable mixes: trucks beside containers, paired containers, doubled freight, and full barriers beside rideable lanes.
+
 ## v2.43.0
 
 Serantau v2.43.0 fixes run loss on background, migrates old saves, extends tutorial hints, and improves HUD readability.
