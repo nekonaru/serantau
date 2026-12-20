@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.48.0
+
+Serantau v2.48.0 keeps the screen awake during runs and shows your running score.
+
+## New features
+
+- **Running score in the HUD.** The top-left panel now shows your live score beside distance, money, packages, and keys.
+
+## Improvements
+
+- **Screen stays on while playing.** The display no longer dims or locks during a run or its pause menu, and normal timeout returns on the menu and game over.
+
 ## v2.47.0
 
 Serantau v2.47.0 completes focus navigation for the volume sliders and remaining back buttons.

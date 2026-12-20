@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.48.0
+
+Serantau v2.48.0 menjaga layar tetap menyala selama lari dan menampilkan skor berjalan.
+
+## Fitur baru
+
+- **Skor berjalan di HUD.** Panel kiri atas kini menampilkan skor langsung di samping jarak, uang, paket, dan kunci.
+
+## Peningkatan
+
+- **Layar tetap menyala saat bermain.** Layar tidak lagi meredup atau terkunci selama lari atau menu jedanya, dan timeout normal kembali di menu dan layar selesai.
+
 ## v2.47.0
 
 Serantau v2.47.0 melengkapi navigasi fokus untuk slider volume dan tombol kembali yang tersisa.
