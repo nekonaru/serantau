@@ -98,6 +98,7 @@ func _initialize() -> void:
 		"test_keep_screen_on_and_hud_score",
 		"test_daily_popup_text",
 		"test_double_tap_board_deploy",
+		"test_weather_countdown_label",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2483,4 +2484,23 @@ func test_double_tap_board_deploy() -> bool:
 	expect(world.get("board_ready") != true, "double_tap_spends_board")
 	expect(float(world.get("board_ride_left")) > 0.0, "double_tap_starts_ride")
 	world.queue_free()
+	return true
+
+
+func test_weather_countdown_label() -> bool:
+	var weather_world: GameWorld = _make_world()
+	weather_world.start_run()
+	weather_world.current_weather_index = 1
+	weather_world.weather_left = 18.0
+	var hud: Dictionary = weather_world.get_hud_state()
+	expect_eq(int(hud.get("weather_left", -1)), 18, "hud_weather_left")
+	weather_world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	if main_inst.has_method("_map_label_text"):
+		var clear_text: String = String(main_inst.call("_map_label_text", {"map_name": "Jakarta", "time_name": "Pagi", "weather_name": "Cerah", "next_gate_m": 240, "weather_left": 0}))
+		var rain_text: String = String(main_inst.call("_map_label_text", {"map_name": "Jakarta", "time_name": "Pagi", "weather_name": "Hujan", "next_gate_m": 240, "weather_left": 18}))
+		expect(not clear_text.contains("dtk"), "map_label_no_countdown_when_clear")
+		expect(rain_text.contains("Hujan 18 dtk"), "map_label_weather_countdown")
+	main_inst.free()
 	return true

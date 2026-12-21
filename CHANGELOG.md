@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.50.0
+
+Serantau v2.50.0 shows how long the current weather lasts in the HUD.
+
+## Improvements
+
+- **Weather countdown.** The area label now shows the remaining seconds of the current rain or storm, so you know when it changes.
+
 ## v2.49.0
 
 Serantau v2.49.0 lets you deploy the board with a double tap.

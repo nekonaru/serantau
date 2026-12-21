@@ -423,6 +423,7 @@ func get_hud_state() -> Dictionary:
 		"time_index": current_time_index,
 		"weather_name": GameConfig.WEATHER_NAMES[current_weather_index],
 		"weather_index": current_weather_index,
+		"weather_left": int(ceilf(weather_left)),
 		"shield": shield_active,
 		"invincible_left": invincible_left,
 		"magnet_left": magnet_left,

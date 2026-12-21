@@ -2188,6 +2188,9 @@ func _map_label_text(hud: Dictionary) -> String:
 	var gate_m: int = int(hud.get("next_gate_m", 0))
 	if gate_m > 0:
 		text += "  •  " + str(gate_m) + " m"
+	var weather_left: int = int(hud.get("weather_left", 0))
+	if weather_left > 0 and String(hud.get("weather_name", "")) != GameConfig.WEATHER_NAMES[0]:
+		text += "  •  " + String(hud.get("weather_name", "")) + " " + str(weather_left) + " dtk"
 	return text
 
 
