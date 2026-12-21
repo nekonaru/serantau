@@ -97,6 +97,7 @@ func _initialize() -> void:
 		"test_settings_slider_focus",
 		"test_keep_screen_on_and_hud_score",
 		"test_daily_popup_text",
+		"test_double_tap_board_deploy",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2454,4 +2455,32 @@ func test_daily_popup_text() -> bool:
 		expect_eq(String(main_inst.call("_daily_popup_text", 1, 0)), "Hadiah harian: +1 Kunci", "daily_popup_keys_only")
 		expect_eq(String(main_inst.call("_daily_popup_text", 5, 25000)), "Hadiah harian: +5 Kunci +Rp25.000", "daily_popup_with_bonus")
 	main_inst.free()
+	return true
+
+
+func test_double_tap_board_deploy() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	expect(world.has_method("_is_double_tap"), "double_tap_helper_exists")
+	if world.has_method("_is_double_tap"):
+		expect(bool(world.call("_is_double_tap", 1000, 1200)), "double_tap_within_window")
+		expect(not bool(world.call("_is_double_tap", 1000, 1500)), "double_tap_outside_window")
+		expect(not bool(world.call("_is_double_tap", -10000, 500)), "double_tap_first_tap_rejected")
+	var press := InputEventScreenTouch.new()
+	press.index = 0
+	press.pressed = true
+	press.position = Vector2(300.0, 600.0)
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.pressed = false
+	release.position = Vector2(300.0, 600.0)
+	world._unhandled_input(press)
+	world._unhandled_input(release)
+	expect(world.get("board_ready") == true, "single_tap_keeps_board")
+	world._unhandled_input(press)
+	world._unhandled_input(release)
+	expect(world.get("board_ready") != true, "double_tap_spends_board")
+	expect(float(world.get("board_ride_left")) > 0.0, "double_tap_starts_ride")
+	world.queue_free()
 	return true

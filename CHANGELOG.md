@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.49.0
+
+Serantau v2.49.0 lets you deploy the board with a double tap.
+
+## New features
+
+- **Double-tap board deploy.** On touch, tapping twice within 300 ms anywhere on the screen deploys the Courier board, the same as the Papan button, Q, or gamepad Y.
+
 ## v2.48.1
 
 Serantau v2.48.1 claims the daily reward whenever a new day starts, not only at launch.

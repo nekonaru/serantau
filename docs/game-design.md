@@ -34,7 +34,7 @@ The visual direction uses the supplied Serantau identity: deep teal, warm gold, 
 | Slide | Swipe down | Down arrow or S |
 | Pause | Pause button | Esc or P |
 | Confirm in menu, pause, and game over | Tap the button | Enter, keypad Enter, or Space |
-| Deploy board | Papan HUD button | Q or gamepad Y |
+| Deploy board | Papan HUD button or a double tap within 300 ms | Q or gamepad Y |
 | Start weekly tour from menu | Tur Nusantara menu button | T |
 | Menu shortcuts | Tap the menu button | M missions, C collection, S settings, H how to play |
 | Gamepad gameplay and menus | - | D-pad or left stick to move, A jump or confirm, B slide or back, Start pause or resume |
