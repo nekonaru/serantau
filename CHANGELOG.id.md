@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.49.0
+
+Serantau v2.49.0 memungkinkanmu mengeluarkan papan dengan ketuk dua kali.
+
+## Fitur baru
+
+- **Deploy papan ketuk dua kali.** Pada sentuhan, mengetuk dua kali dalam 300 ms di mana saja pada layar mengeluarkan Papan Kurir, sama seperti tombol Papan, Q, atau gamepad Y.
+
 ## v2.48.1
 
 Serantau v2.48.1 mengklaim hadiah harian setiap hari baru dimulai, bukan hanya saat aplikasi dibuka.
