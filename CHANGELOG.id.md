@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.50.0
+
+Serantau v2.50.0 menampilkan berapa lama cuaca saat ini bertahan di HUD.
+
+## Peningkatan
+
+- **Hitung mundur cuaca.** Label daerah kini menampilkan sisa detik hujan atau badai saat ini, sehingga kamu tahu kapan cuacanya berganti.
+
 ## v2.49.0
 
 Serantau v2.49.0 memungkinkanmu mengeluarkan papan dengan ketuk dua kali.
