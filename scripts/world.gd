@@ -155,6 +155,7 @@ var permanent_score_multiplier: float = 1.0
 
 var touch_active: bool = false
 var touch_start: Vector2 = Vector2.ZERO
+var _last_tap_ms: int = -10000
 var paused_from_state: int = State.RUNNING
 var _paused_drawn: bool = false
 var _paused_size: Vector2 = Vector2.ZERO
@@ -296,6 +297,7 @@ func start_run() -> void:
 	magnet_left = 0.0
 	player_lane = 0
 	player_lane_pos = 0.0
+	_last_tap_ms = -10000
 	lane_from_pos = 0.0
 	lane_to_pos = 0.0
 	lane_timer = GameConfig.LANE_CHANGE_NORMAL
@@ -1480,6 +1482,10 @@ func _collect_mystery() -> void:
 		_show_banner("Paket Misteri: " + POWER_NAMES[reward_kind] + "!", 1.6)
 
 
+func _is_double_tap(previous_ms: int, current_ms: int) -> bool:
+	return previous_ms >= 0 and current_ms >= previous_ms and current_ms - previous_ms <= 300
+
+
 func try_deploy_board() -> bool:
 	if state != State.RUNNING or not board_ready or board_ride_left > 0.0:
 		return false
@@ -1782,6 +1788,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
 		if touch.index == 0:
 			if touch.pressed:
+				var now_ms: int = Time.get_ticks_msec()
+				if _is_double_tap(_last_tap_ms, now_ms):
+					_last_tap_ms = -10000
+					try_deploy_board()
+				else:
+					_last_tap_ms = now_ms
 				touch_active = true
 				touch_start = touch.position
 			elif touch_active:
