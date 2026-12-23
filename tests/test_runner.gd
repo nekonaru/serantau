@@ -107,6 +107,7 @@ func _initialize() -> void:
 		"test_audit_background_record_keeps_revive",
 		"test_tour_determinism_across_fps",
 		"test_weather_schedule_and_drone_landing",
+		"test_hud_slot_and_gate_entry",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2813,4 +2814,32 @@ func test_weather_schedule_and_drone_landing() -> bool:
 	expect(landed, "drone_flight_ended")
 	expect(drone_world.invincible_left >= 0.9, "drone_landing_safe_window")
 	drone_world.queue_free()
+	return true
+
+
+func test_hud_slot_and_gate_entry() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set("distance_m", 499.0)
+	world.set("last_map_segment", 0)
+	expect(world.has_method("_gate_draw_entry"), "gate_entry_helper_exists")
+	if world.has_method("_gate_draw_entry"):
+		var entry: Dictionary = world.call("_gate_draw_entry") as Dictionary
+		expect_eq(String(entry.get("kind", "")), "gate", "gate_is_sorted_entry")
+		expect(entry.has("z"), "gate_entry_has_z")
+	world.set("distance_m", 100.0 + GameConfig.SPAWN_DISTANCE * 2.0)
+	if world.has_method("_gate_draw_entry"):
+		var far_entry: Dictionary = world.call("_gate_draw_entry") as Dictionary
+		expect(far_entry.is_empty(), "gate_entry_empty_out_of_range")
+	world.queue_free()
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	expect(main_inst.has_method("_hud_slot_texts"), "hud_slot_helper_exists")
+	if main_inst.has_method("_hud_slot_texts"):
+		var house_priority: Dictionary = main_inst.call("_hud_slot_texts", "<< RUMAH DI KIRI 34 m", "Lari!") as Dictionary
+		expect_eq(String(house_priority.get("delivery", "")), "<< RUMAH DI KIRI 34 m", "hud_slot_house_kept")
+		expect_eq(String(house_priority.get("banner", "")), "", "hud_slot_banner_hidden_with_house")
+		var banner_only: Dictionary = main_inst.call("_hud_slot_texts", "", "Lari!") as Dictionary
+		expect_eq(String(banner_only.get("banner", "")), "Lari!", "hud_slot_banner_without_house")
+	main_inst.free()
 	return true

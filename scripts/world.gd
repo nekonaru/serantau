@@ -2039,7 +2039,6 @@ func _draw() -> void:
 	_draw_sorted_objects(size)
 	_draw_chasers(size)
 	_draw_player(size)
-	_draw_gate(size)
 	_draw_particles()
 	_draw_weather_overlay(size)
 
@@ -2768,6 +2767,9 @@ func _draw_sorted_objects(size: Vector2) -> void:
 			entry_z -= float(obstacle.get("len", GameConfig.CONTAINER_LEN))
 		if entry_z <= view + 4.0 and float(obstacle.get("z", 0.0)) >= -6.0:
 			entries.append({"z": entry_z, "kind": "obstacle", "data": obstacle})
+	var gate_entry: Dictionary = _gate_draw_entry()
+	if not gate_entry.is_empty():
+		entries.append(gate_entry)
 	entries.sort_custom(_draw_sort_callable)
 	for entry: Dictionary in entries:
 		var data: Dictionary = entry.get("data", {}) as Dictionary
@@ -2783,6 +2785,8 @@ func _draw_sorted_objects(size: Vector2) -> void:
 				_draw_powerup(data, size)
 			"obstacle":
 				_draw_obstacle(data, size)
+			"gate":
+				_draw_gate(size)
 	for roof_package_v: Variant in roof_packages:
 		var roof_package: Dictionary = roof_package_v as Dictionary
 		_object_fade = clampf((view + 4.0 - float(roof_package.get("z", 0.0))) / 16.0, 0.25, 1.0)
@@ -3496,12 +3500,26 @@ func _draw_carried_packages(top_center: Vector2, s: float) -> void:
 		_draw_box(box_base, 32.0 * s, 27.0 * s, _shade(GameConfig.COL_BROWN))
 
 
-func _draw_gate(size: Vector2) -> void:
+func _gate_z() -> float:
 	if state != State.RUNNING and state != State.CRASHED:
-		return
+		return -1.0
 	var boundary_m: float = float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS
 	var gate_z: float = boundary_m - distance_m
 	if gate_z < 0.0 or gate_z > GameConfig.SPAWN_DISTANCE:
+		return -1.0
+	return gate_z
+
+
+func _gate_draw_entry() -> Dictionary:
+	var gate_z: float = _gate_z()
+	if gate_z < 0.0:
+		return {}
+	return {"z": gate_z, "kind": "gate", "data": {}}
+
+
+func _draw_gate(size: Vector2) -> void:
+	var gate_z: float = _gate_z()
+	if gate_z < 0.0:
 		return
 	var y: float = _ground_y(gate_z, size)
 	var x_left: float = _lane_offset_x(gate_z, -0.98, size)
