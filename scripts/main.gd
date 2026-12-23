@@ -579,8 +579,8 @@ func _build_hud() -> void:
 	map_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	map_label.offset_left = -240.0
 	map_label.offset_right = 240.0
-	map_label.offset_top = 14.0
-	map_label.offset_bottom = 44.0
+	map_label.offset_top = 236.0
+	map_label.offset_bottom = 266.0
 	map_label.add_theme_constant_override("outline_size", 6)
 	map_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.85))
 	hud_root.add_child(map_label)
@@ -614,8 +614,8 @@ func _build_hud() -> void:
 	powerup_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	powerup_pill.offset_left = -412.0
 	powerup_pill.offset_right = -8.0
-	powerup_pill.offset_top = 70.0
-	powerup_pill.offset_bottom = 150.0
+	powerup_pill.offset_top = 272.0
+	powerup_pill.offset_bottom = 352.0
 	powerup_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	powerup_pill.add_theme_stylebox_override("panel", _pill_style())
 	powerup_pill.visible = false
@@ -625,8 +625,8 @@ func _build_hud() -> void:
 	powerup_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	powerup_label.offset_left = -400.0
 	powerup_label.offset_right = -16.0
-	powerup_label.offset_top = 78.0
-	powerup_label.offset_bottom = 142.0
+	powerup_label.offset_top = 280.0
+	powerup_label.offset_bottom = 344.0
 	powerup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	powerup_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	powerup_label.add_theme_constant_override("outline_size", 6)
@@ -637,8 +637,8 @@ func _build_hud() -> void:
 	delivery_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	delivery_pill.offset_left = -330.0
 	delivery_pill.offset_right = 330.0
-	delivery_pill.offset_top = 144.0
-	delivery_pill.offset_bottom = 202.0
+	delivery_pill.offset_top = 356.0
+	delivery_pill.offset_bottom = 414.0
 	delivery_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	delivery_pill.add_theme_stylebox_override("panel", _pill_style())
 	delivery_pill.visible = false
@@ -648,18 +648,18 @@ func _build_hud() -> void:
 	delivery_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	delivery_label.offset_left = -320.0
 	delivery_label.offset_right = 320.0
-	delivery_label.offset_top = 150.0
-	delivery_label.offset_bottom = 196.0
+	delivery_label.offset_top = 360.0
+	delivery_label.offset_bottom = 406.0
 	delivery_label.add_theme_constant_override("outline_size", 8)
 	delivery_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.90))
 	hud_root.add_child(delivery_label)
 
-	banner_label = _make_label("", 34, GameConfig.COL_CREAM)
-	banner_label.set_anchors_preset(Control.PRESET_CENTER)
+	banner_label = _make_label("", 30, GameConfig.COL_CREAM)
+	banner_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner_label.offset_left = -330.0
 	banner_label.offset_right = 330.0
-	banner_label.offset_top = -250.0
-	banner_label.offset_bottom = -190.0
+	banner_label.offset_top = 360.0
+	banner_label.offset_bottom = 406.0
 	banner_label.add_theme_constant_override("outline_size", 9)
 	banner_label.add_theme_color_override("font_outline_color", Color(0.04, 0.13, 0.16, 0.92))
 	hud_root.add_child(banner_label)
@@ -2103,17 +2103,21 @@ func _apply_safe_area() -> void:
 		pause_button.offset_top = 16.0 + insets.y
 		pause_button.offset_right = -16.0 - insets.z
 	if map_label != null:
-		map_label.offset_top = 14.0 + insets.y
+		map_label.offset_top = 236.0 + insets.y
+		map_label.offset_bottom = 266.0 + insets.y
 	if powerup_label != null:
-		powerup_label.offset_top = 78.0 + insets.y
+		powerup_label.offset_top = 280.0 + insets.y
 		powerup_label.offset_right = -16.0 - insets.z
 	if powerup_pill != null:
-		powerup_pill.offset_top = 70.0 + insets.y
+		powerup_pill.offset_top = 272.0 + insets.y
 		powerup_pill.offset_right = -8.0 - insets.z
 	if delivery_label != null:
-		delivery_label.offset_top = 150.0 + insets.y
+		delivery_label.offset_top = 360.0 + insets.y
 	if delivery_pill != null:
-		delivery_pill.offset_top = 144.0 + insets.y
+		delivery_pill.offset_top = 356.0 + insets.y
+	if banner_label != null:
+		banner_label.offset_top = 360.0 + insets.y
+		banner_label.offset_bottom = 406.0 + insets.y
 	if hint_label != null:
 		hint_label.offset_bottom = -92.0 - insets.w
 	if menu_logo_rect != null:
@@ -2222,6 +2226,12 @@ func _delivery_label_text(hud: Dictionary) -> String:
 	return text
 
 
+func _hud_slot_texts(delivery_text: String, banner_text: String) -> Dictionary:
+	if delivery_text != "":
+		return {"delivery": delivery_text, "banner": ""}
+	return {"delivery": "", "banner": banner_text}
+
+
 func _hud_bits_text(hud: Dictionary) -> String:
 	var bits: Array[String] = []
 	if bool(hud.get("chase", false)):
@@ -2283,13 +2293,14 @@ func _refresh_hud() -> void:
 		_last_rain_level = rain_level
 		SoundBank.set_rain_intensity(rain_level)
 	_set_label_text(powerup_label, _hud_bits_text(hud))
-	_set_label_text(delivery_label, _delivery_label_text(hud))
+	var slot: Dictionary = _hud_slot_texts(_delivery_label_text(hud), String(hud.get("banner", "")))
+	_set_label_text(delivery_label, String(slot.get("delivery", "")))
+	_set_label_text(banner_label, String(slot.get("banner", "")))
 	if powerup_pill != null:
 		powerup_pill.visible = powerup_label.text != ""
 	if delivery_pill != null:
 		delivery_pill.visible = delivery_label.text != ""
 	_set_label_text(hint_label, String(hud.get("hint", "")))
-	_set_label_text(banner_label, String(hud.get("banner", "")))
 	banner_label.modulate.a = clampf(float(hud.get("banner_alpha", 0.0)) * 1.6, 0.0, 1.0)
 	pause_button.visible = screen == Screen.PLAYING
 	if board_button != null:
