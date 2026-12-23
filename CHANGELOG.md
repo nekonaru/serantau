@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.50.1
+
+Serantau v2.50.1 fixes twelve audit bugs across new installs, missions, input, saves, and the HUD.
+
+## Bug fixes
+
+- **New installs had no missions.** Loading with no save file now validates and creates the three active missions.
+- **Mission rotation stalled.** A persisted mission cursor now advances the rotation instead of repeating the first three missions.
+- **Gamepad unused in play.** Joypad buttons and the left stick now reach jump, slide, lanes, pause, and board deploy, with an axis latch so holding a stick presses once.
+- **Fast swipes deployed the board.** Tap timing moved to release with a short-distance check, so a swipe never counts as a tap.
+- **Saves and revives sped the courier up.** The 25 percent speed boost is now tied to Ojek, not to invincibility from a shield, board, or revive.
+- **Android Back quit the game.** Back is now handled per screen and only quits from the main menu.
+- **Daily streak broke after midnight.** Yesterday is now computed in local time instead of UTC.
+- **Wrong save types aborted sanitizing.** Null, array, and string values are coerced before clamping.
+- **Revive after backgrounding lost records.** Backgrounding on the game over screen records the run and hides revive.
+- **Reset kept the backup and run log.** Hapus Semua Data now also removes the .bak copy and the run log.
+- **Normal runs stuck after a tour.** The tour seed is dropped and the generator randomized when a tour ends.
+- **Throw origin doubled the jump height.** Projectiles now start from the already-offset player position.
+
 ## v2.50.0
 
 Serantau v2.50.0 shows how long the current weather lasts in the HUD.

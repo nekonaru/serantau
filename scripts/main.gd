@@ -181,6 +181,7 @@ func _add_joypad_button(action: String, button: JoyButton) -> void:
 		if event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == button:
 			return
 	var joy_event := InputEventJoypadButton.new()
+	joy_event.device = -1
 	joy_event.button_index = button
 	joy_event.pressed = true
 	InputMap.action_add_event(action, joy_event)
@@ -194,6 +195,7 @@ func _add_joypad_axis(action: String, axis: JoyAxis, axis_value: float) -> void:
 		if event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == axis and is_equal_approx((event as InputEventJoypadMotion).axis_value, axis_value):
 			return
 	var joy_event := InputEventJoypadMotion.new()
+	joy_event.device = -1
 	joy_event.axis = axis
 	joy_event.axis_value = axis_value
 	InputMap.action_add_event(action, joy_event)
@@ -251,12 +253,23 @@ func _notification(what: int) -> void:
 			_pause_game()
 		elif _should_record_on_background(screen, _run_recorded):
 			_record_run_stats(_last_run_stats)
+			revive_button.visible = false
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		SaveData.flush_pending_save()
 		if screen == Screen.PLAYING:
 			_pause_game()
 		elif _should_record_on_background(screen, _run_recorded):
 			_record_run_stats(_last_run_stats)
+			revive_button.visible = false
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if screen == Screen.MENU:
+			get_tree().quit()
+			return
+		var back := InputEventKey.new()
+		back.physical_keycode = KEY_ESCAPE
+		back.keycode = KEY_ESCAPE
+		back.pressed = true
+		_unhandled_input(back)
 
 
 func _unhandled_input(event: InputEvent) -> void:
