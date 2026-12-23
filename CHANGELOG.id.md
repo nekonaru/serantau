@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.51.0
+
+Serantau v2.51.0 membuat tur deterministik lintas frame rate serta memperbaiki waktu cuaca dan pendaratan drone.
+
+## Peningkatan
+
+- **Lari tur deterministik.** Efek visual kini memakai aliran acaknya sendiri, dan jadwal spawn berakumulasi dari ambangnya, sehingga seed tur yang sama menghasilkan urutan identik pada 30, 60, dan 120 fps.
+- **Jarak baris tepat.** Baris yang muncul ditempatkan tepat pada ambangnya, sehingga jarak baris minimum tidak lagi menyusut sebesar overshoot satu frame.
+
+## Perbaikan bug
+
+- **Perubahan cuaca pertama terlambat.** Cuaca kini mulai menghitung dari nol, sehingga perubahan pertama diperingatkan sekitar detik 60 sesuai desain.
+- **Pendaratan drone bisa menabrak.** Mendarat dari penerbangan drone kini memberi masa aman satu detik tanpa boost kecepatan.
+- **Kebijakan keamanan usang.** SECURITY.md kini mencantumkan 2.x sebagai seri yang didukung.
+
 ## v2.50.1
 
 Serantau v2.50.1 memperbaiki dua belas bug audit pada instalasi baru, misi, input, simpanan, dan HUD.

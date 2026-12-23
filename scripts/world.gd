@@ -77,6 +77,9 @@ var props: Array[Dictionary] = []
 var particles: Array[Dictionary] = []
 
 var rng := RandomNumberGenerator.new()
+# Visual-only randomness (dust, splashes, bursts, jitter) keeps its own
+# stream so it can never shift gameplay spawn order or tour determinism.
+var fx_rng := RandomNumberGenerator.new()
 var lane_from_pos: float = 0.0
 var lane_to_pos: float = 0.0
 var lane_timer: float = 0.0
@@ -371,7 +374,8 @@ func start_run() -> void:
 	milestone_segment = 0
 	area_distances.clear()
 	special_spawned_this_segment = false
-	weather_left = 60.0
+	fx_rng.randomize()
+	weather_left = 0.0
 	weather_warning_left = 0.0
 	pending_weather = 0
 	lightning_left = 3.0
@@ -523,15 +527,15 @@ func advance_simulation(delta: float) -> void:
 		if stride != _stride_index:
 			_stride_index = stride
 			if grounded and not is_sliding:
-				var dust_pos: Vector2 = _player_screen_pos() + Vector2(rng.randf_range(-16.0, 16.0) * _width_scale(_view_size()), 6.0 - _surface_px())
+				var dust_pos: Vector2 = _player_screen_pos() + Vector2(fx_rng.randf_range(-16.0, 16.0) * _width_scale(_view_size()), 6.0 - _surface_px())
 				_spawn_burst(dust_pos, Color(0.92, 0.88, 0.75, 1.0), 2, 45.0, 0.30, 3.0, 120.0)
 				feedback.emit("step")
 		if current_weather_index >= 1:
 			_splash_timer -= delta
 			if _splash_timer <= 0.0:
-				_splash_timer = rng.randf_range(0.12, 0.25)
-				var splash_lane: float = float([-0.7, 0.0, 0.7][rng.randi_range(0, 2)])
-				var splash_z: float = rng.randf_range(5.0, 14.0)
+				_splash_timer = fx_rng.randf_range(0.12, 0.25)
+				var splash_lane: float = float([-0.7, 0.0, 0.7][fx_rng.randi_range(0, 2)])
+				var splash_z: float = fx_rng.randf_range(5.0, 14.0)
 				_spawn_burst(_screen_pos_for(splash_lane, splash_z) + Vector2(0.0, -2.0), Color(0.70, 0.85, 0.95, 1.0), 3, 42.0, 0.25, 2.5, 320.0)
 	elif state == State.CRASHED:
 		crash_speed = maxf(crash_speed - delta * 26.0, 0.0)
@@ -621,7 +625,12 @@ func _update_timers(delta: float) -> void:
 	_storm_fade = move_toward(_storm_fade, 1.0 if current_weather_index == 2 else 0.0, delta * 0.8)
 	shake_left = maxf(shake_left - delta, 0.0)
 	flash_left = maxf(flash_left - delta, 0.0)
+	var was_flying: bool = fly_left > 0.0
 	fly_left = maxf(fly_left - delta, 0.0)
+	if was_flying and fly_left <= 0.0:
+		# Dropping from drone height can land in an obstacle, so the
+		# landing gets a short safe window without a speed boost.
+		invincible_left = maxf(invincible_left, 1.0)
 	if fly_left > 0.0:
 		fly_height = move_toward(fly_height, GameConfig.DRONE_HEIGHT, delta * 7.0)
 		if fly_height > 2.5:
@@ -837,7 +846,7 @@ func _move_objects(move_speed: float, delta: float) -> void:
 				package["surface"] = 0.0
 		if bool(package.get("flying", false)):
 			package["lane_pos"] = lerpf(float(package.get("lane_pos", float(package.get("lane", 0)))), player_lane_pos, clampf(delta * 7.0, 0.0, 1.0))
-			if rng.randf() < 0.25:
+			if fx_rng.randf() < 0.25:
 				_spawn_burst(_screen_pos_for(float(package.get("lane_pos", 0.0)), float(package.get("z", 0.0))) + Vector2(0.0, -18.0), GameConfig.COL_GOLD_LIGHT, 1, 18.0, 0.30, 3.0, 0.0)
 		if new_z < -4.0:
 			packages.remove_at(i)
@@ -881,13 +890,16 @@ func _move_objects(move_speed: float, delta: float) -> void:
 func _update_spawning() -> void:
 	while scroll_distance_total >= next_prop_at:
 		_spawn_prop()
-		next_prop_at = scroll_distance_total + rng.randf_range(9.0, 16.0)
+		next_prop_at += rng.randf_range(9.0, 16.0)
 
 	if distance_m >= next_obstacle_at:
 		if distance_m < safe_until_m:
 			next_obstacle_at = maxf(next_obstacle_at, safe_until_m)
 		else:
-			if _spawn_obstacle_pattern():
+			# Spawning exactly on the threshold keeps row spacing exact
+			# even though frames overshoot it by up to one frame of travel.
+			var overshoot: float = maxf(distance_m - next_obstacle_at, 0.0)
+			if _spawn_obstacle_pattern(overshoot):
 				var gap_seconds: float
 				if tour_mode:
 					gap_seconds = _tour_gap_seconds()
@@ -898,13 +910,13 @@ func _update_spawning() -> void:
 					elif distance_m >= 800.0:
 						gap_seconds = rng.randf_range(1.0, 1.30)
 				var gap: float = maxf(15.0, speed_mps * gap_seconds) + _last_spawn_extra
-				next_obstacle_at = distance_m + gap
+				next_obstacle_at += gap
 			else:
-				next_obstacle_at = distance_m + 1.0
+				next_obstacle_at += 1.0
 
 	if distance_m >= next_package_at:
 		_spawn_package_group()
-		next_package_at = distance_m + rng.randf_range(22.0, 34.0)
+		next_package_at += rng.randf_range(22.0, 34.0)
 
 	if distance_m >= next_special_at and not special_spawned_this_segment:
 		_spawn_special_package()
@@ -918,7 +930,7 @@ func _update_spawning() -> void:
 
 	if distance_m >= next_powerup_at:
 		_spawn_powerup()
-		next_powerup_at = distance_m + rng.randf_range(620.0, 950.0)
+		next_powerup_at += rng.randf_range(620.0, 950.0)
 
 
 func _tour_gap_seconds() -> float:
@@ -999,7 +1011,8 @@ func _truck_spawn_clearance() -> bool:
 	return GameConfig.SPAWN_DISTANCE - nearest_z >= closing + 17.0
 
 
-func _spawn_obstacle_pattern() -> bool:
+func _spawn_obstacle_pattern(z_offset: float = 0.0) -> bool:
+	var spawn_z: float = GameConfig.SPAWN_DISTANCE - z_offset
 	var pattern: Array
 	if not _pending_pattern.is_empty():
 		pattern = _pending_pattern.duplicate()
@@ -1032,10 +1045,10 @@ func _spawn_obstacle_pattern() -> bool:
 			continue
 		if obstacle_type == ObstacleType.FREIGHT:
 			_last_spawn_extra = GameConfig.CONTAINER_LEN + GameConfig.FREIGHT_GAP_METERS
-			_spawn_freight_lane(lane, GameConfig.SPAWN_DISTANCE)
+			_spawn_freight_lane(lane, spawn_z)
 			continue
 		obstacles.append({
-			"z": GameConfig.SPAWN_DISTANCE,
+			"z": spawn_z,
 			"lane": lane,
 			"type": obstacle_type,
 			"passed": false,
@@ -1968,15 +1981,15 @@ func _spawn_burst(pos: Vector2, color: Color, count: int, speed_px: float, life:
 	for i: int in count:
 		if particles.size() >= 220:
 			break
-		var angle: float = rng.randf_range(0.0, TAU)
-		var velocity: Vector2 = Vector2(cos(angle), sin(angle)) * speed_px * rng.randf_range(0.35, 1.0)
+		var angle: float = fx_rng.randf_range(0.0, TAU)
+		var velocity: Vector2 = Vector2(cos(angle), sin(angle)) * speed_px * fx_rng.randf_range(0.35, 1.0)
 		particles.append({
 			"pos": pos,
 			"vel": velocity,
-			"life": life * rng.randf_range(0.6, 1.15),
+			"life": life * fx_rng.randf_range(0.6, 1.15),
 			"max_life": life,
 			"color": color,
-			"size": size_px * rng.randf_range(0.6, 1.4),
+			"size": size_px * fx_rng.randf_range(0.6, 1.4),
 			"gravity": gravity,
 		})
 
@@ -3525,7 +3538,7 @@ func _spawn_throw_projectiles(count: int, side: int, house_z: float) -> void:
 	var start_pos: Vector2 = _player_screen_pos() + Vector2(0.0, -150.0 * s)
 	var target_pos: Vector2 = Vector2(_lane_offset_x(house_z, float(side) * 1.30, size), _ground_y(house_z, size) - 70.0 * s)
 	for i: int in count:
-		var jitter: Vector2 = Vector2(rng.randf_range(-12.0, 12.0) * s, rng.randf_range(-6.0, 6.0) * s)
+		var jitter: Vector2 = Vector2(fx_rng.randf_range(-12.0, 12.0) * s, fx_rng.randf_range(-6.0, 6.0) * s)
 		var start_j: Vector2 = start_pos + jitter
 		var target_j: Vector2 = target_pos + jitter
 		_throw_projectiles.append({

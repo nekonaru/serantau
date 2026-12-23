@@ -105,6 +105,8 @@ func _initialize() -> void:
 		"test_audit_speed_boost_source",
 		"test_audit_platform_regressions",
 		"test_audit_background_record_keeps_revive",
+		"test_tour_determinism_across_fps",
+		"test_weather_schedule_and_drone_landing",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2691,6 +2693,7 @@ func test_audit_platform_regressions() -> bool:
 	throw_world.start_run()
 	throw_world.set_player_lane_for_test(0)
 	throw_world.rng.seed = 99
+	throw_world.fx_rng.seed = 99
 	throw_world.call("_spawn_throw_projectiles", 1, -1, 30.0)
 	var grounded_projectiles: Array = throw_world.get("_throw_projectiles") as Array
 	expect(grounded_projectiles.size() == 1, "throw_projectile_spawned")
@@ -2700,6 +2703,7 @@ func test_audit_platform_regressions() -> bool:
 	for i: int in 6:
 		throw_world.advance_simulation(1.0 / 60.0)
 	throw_world.rng.seed = 99
+	throw_world.fx_rng.seed = 99
 	throw_world.call("_spawn_throw_projectiles", 1, -1, 30.0)
 	var jump_projectiles: Array = throw_world.get("_throw_projectiles") as Array
 	expect(jump_projectiles.size() == 1, "jump_throw_projectile_spawned")
@@ -2744,4 +2748,69 @@ func test_audit_background_record_keeps_revive() -> bool:
 	world.queue_free()
 	revive.free()
 	main_inst.free()
+	return true
+
+
+# B13: the same tour seed spawns the same stream at 30, 60, and 120 fps,
+# and visual effects never consume the gameplay RNG.
+func test_tour_determinism_across_fps() -> bool:
+	var states: Array[String] = []
+	for delta: float in [1.0 / 30.0, 1.0 / 60.0, 1.0 / 120.0]:
+		var world: GameWorld = _make_world()
+		world.call("set_tour_mode", true, 777, 3)
+		world.start_run()
+		world.set("next_house_at", 100000.0)
+		world.set("weather_left", 100000.0)
+		while world.distance_m < 450.0:
+			world.invincible_left = 5.0
+			world.advance_simulation(delta)
+		states.append(str(world.rng.state))
+		world.queue_free()
+	expect_eq(states[0], states[1], "tour_deterministic_30_vs_60")
+	expect_eq(states[0], states[2], "tour_deterministic_30_vs_120")
+	var clean: GameWorld = _make_world()
+	var noisy: GameWorld = _make_world()
+	for w: GameWorld in [clean, noisy]:
+		w.call("set_tour_mode", true, 777, 3)
+		w.start_run()
+	noisy.call("_spawn_burst", Vector2.ZERO, Color.WHITE, 12, 80.0, 0.4, 4.0, 120.0)
+	noisy.set("_splash_timer", 0.0)
+	noisy.set("current_weather_index", 1)
+	noisy.advance_simulation(1.0 / 60.0)
+	clean.advance_simulation(1.0 / 60.0)
+	expect_eq(clean.rng.state, noisy.rng.state, "visual_effects_use_own_rng")
+	clean.queue_free()
+	noisy.queue_free()
+	var scheduled: GameWorld = _make_world()
+	scheduled.start_run()
+	scheduled.set("tutorial_enabled", false)
+	scheduled.set("distance_m", 103.0)
+	scheduled.set("next_obstacle_at", 100.0)
+	scheduled.call("_update_spawning")
+	expect_eq(float(scheduled.get("next_obstacle_at")), 115.0, "spawn_schedule_accumulates")
+	scheduled.queue_free()
+	return true
+
+
+# B14 and B17: weather starts counting from zero and the drone landing is safe.
+func test_weather_schedule_and_drone_landing() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	expect_eq(float(world.get("weather_left")), 0.0, "weather_starts_due")
+	world.set("run_clock", 60.0)
+	world.advance_simulation(1.0 / 60.0)
+	expect(float(world.get("weather_warning_left")) > 0.0, "weather_warning_near_sixty")
+	world.queue_free()
+	var drone_world: GameWorld = _make_world()
+	drone_world.start_run()
+	drone_world.call("_collect_powerup", GameWorld.PowerKind.DRONE)
+	var landed: bool = false
+	for i: int in 400:
+		drone_world.advance_simulation(1.0 / 60.0)
+		if float(drone_world.get("fly_left")) <= 0.0:
+			landed = true
+			break
+	expect(landed, "drone_flight_ended")
+	expect(drone_world.invincible_left >= 0.9, "drone_landing_safe_window")
+	drone_world.queue_free()
 	return true
