@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.52.1
+
+Serantau v2.52.1 hardens the release pipeline and publishes checksums.
+
+## Improvements
+
+- **Checksummed downloads.** Every release now attaches a SHA256SUMS.txt so you can verify the APK and exe files.
+- **Pinned CI actions.** Workflow actions are pinned to exact commit SHAs.
+- **Keystore cleanup.** The decoded signing keystore is deleted at the end of the release job, even on failure.
+
 ## v2.52.0
 
 Serantau v2.52.0 restacks the HUD and sorts the welcome gate with the world.

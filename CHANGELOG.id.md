@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.52.1
+
+Serantau v2.52.1 memperkuat pipeline rilis dan menerbitkan checksum.
+
+## Peningkatan
+
+- **Unduhan ber-checksum.** Setiap rilis kini melampirkan SHA256SUMS.txt sehingga berkas APK dan exe dapat diverifikasi.
+- **Action CI dipin.** Action workflow dipin ke commit SHA yang tepat.
+- **Pembersihan keystore.** Keystore penandatangan yang didekode dihapus di akhir job rilis, bahkan saat gagal.
+
 ## v2.52.0
 
 Serantau v2.52.0 menata ulang HUD dan mengurutkan gapura bersama dunia.
