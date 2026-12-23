@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.52.2
+
+Serantau v2.52.2 limits release write access to the publish job.
+
+## Improvements
+
+- **Least privilege release.** The build job now runs with read-only repository access and passes its artifacts to a separate publish job that alone may write a release.
+
 ## v2.52.1
 
 Serantau v2.52.1 hardens the release pipeline and publishes checksums.
