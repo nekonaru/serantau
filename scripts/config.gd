@@ -1,7 +1,7 @@
 class_name GameConfig
 extends RefCounted
 
-const GAME_VERSION := "2.52.2"
+const GAME_VERSION := "2.54.0"
 const SAVE_VERSION := 1
 
 const COL_TEAL := Color(0.071, 0.200, 0.231, 1.0)
@@ -35,6 +35,8 @@ const MAX_PACKAGES := 10
 const HEAVY_PACKAGE_COUNT := 7
 const PACKAGE_VALUE := 1000
 const HOUSE_ZONE_METERS := 35.0
+const SPECIAL_ORDER_CHANCE := 0.25
+const SPECIAL_ORDER_BONUS := 1.25
 const HOUSE_VISIBLE_METERS := 70.0
 
 const LANE_CHANGE_NORMAL := 0.16

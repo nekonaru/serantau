@@ -74,6 +74,7 @@ Patterns are picked from checked templates in four tiers: under 250 meters, unde
 - The courier carries at most 10 packages on the back.
 - Carrying 7 to 10 packages makes lane changes 25 percent slower.
 - A delivery house appears every 100 to 150 meters and only when the courier carries at least one package.
+- About one house in four is a special order asking for 4 to 7 packages. It shows a gold badge, pays a 25 percent bonus when met, and rejects an early throw without losing packages.
 - The first house appears early so the player learns the main mechanic.
 - The house and its side are shown from about 70 meters away with a large arrow and a highlighted target lane.
 - The courier must be in the outermost lane on the house side, then swipe outward inside the last 35 meters to throw all carried packages.

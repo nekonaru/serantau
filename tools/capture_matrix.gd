@@ -65,7 +65,7 @@ func _run() -> void:
 	world.call("debug_spawn_obstacle", 0, -1, 18.0)
 	world.call("debug_spawn_obstacle", 1, 1, 26.0)
 	world.call("debug_spawn_obstacle", 2, 0, 38.0)
-	world.call("debug_spawn_house", -1, 34.0)
+	world.call("debug_spawn_house", -1, 34.0, 5)
 	for i: int in 20:
 		world.call("advance_simulation", 1.0 / 60.0)
 	await process_frame

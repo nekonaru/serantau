@@ -79,7 +79,7 @@ Main menu, gameplay with a delivery house on the left, and the cosmetic shop.
 |---------|-------------|
 | **Package stacks** | Carry up to 10 packages. Stacks of 4+ pay x1.5 and stacks of 7+ pay x2, but heavy stacks change lanes slower |
 | **Shaped package routes** | Straight, zigzag, diagonal, and jump arc groups guide lane changes and jumps |
-| **House deliveries** | Houses appear with an arrow and a highlighted lane. Reach the outer lane, then swipe outward to throw your load |
+| **House deliveries** | Houses appear with an arrow and a highlighted lane. Reach the outer lane, then swipe outward to throw your load. Special orders ask for 4 to 7 packages and pay a bonus |
 | **Forgiving misses** | Miss a house and your packages stay on your back for the next one, while delivered rupiah stays in your wallet |
 
 ### Power-ups

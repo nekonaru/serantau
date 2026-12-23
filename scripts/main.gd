@@ -856,8 +856,8 @@ func _build_menu() -> void:
 	menu_logo_rect.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	menu_logo_rect.offset_left = -300.0
 	menu_logo_rect.offset_right = 300.0
-	menu_logo_rect.offset_top = 54.0
-	menu_logo_rect.offset_bottom = 304.0
+	menu_logo_rect.offset_top = 40.0
+	menu_logo_rect.offset_bottom = 330.0
 	menu_logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	menu_logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	menu_logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2121,8 +2121,8 @@ func _apply_safe_area() -> void:
 	if hint_label != null:
 		hint_label.offset_bottom = -92.0 - insets.w
 	if menu_logo_rect != null:
-		menu_logo_rect.offset_top = 54.0 + insets.y
-		menu_logo_rect.offset_bottom = 304.0 + insets.y
+		menu_logo_rect.offset_top = 40.0 + insets.y
+		menu_logo_rect.offset_bottom = 330.0 + insets.y
 	if menu_wallet_chip != null:
 		menu_wallet_chip.position = Vector2(16.0 + insets.x, 16.0 + insets.y)
 	if menu_best_chip != null:
@@ -2221,6 +2221,8 @@ func _delivery_label_text(hud: Dictionary) -> String:
 		text += "  GESER!"
 	else:
 		text += " " + str(int(hud.get("house_distance", 0))) + " m"
+	if int(hud.get("house_min", 0)) > 0:
+		text += " (min " + str(int(hud.get("house_min", 0))) + ")"
 	if side > 0:
 		text += " >>"
 	return text

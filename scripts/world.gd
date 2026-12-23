@@ -417,9 +417,11 @@ func get_hud_state() -> Dictionary:
 	var side: int = 0
 	var zone: bool = false
 	var house_distance: int = 0
+	var house_min: int = 0
 	if not house.is_empty():
 		side = int(house.get("side", 0))
 		house_distance = maxi(int(round(float(house.get("z", 0.0)))), 0)
+		house_min = int(house.get("min_packages", 0))
 		zone = float(house.get("z", 999.0)) <= GameConfig.HOUSE_ZONE_METERS
 	var next_gate_m: int = maxi(int(round(float(last_map_segment + 1) * GameConfig.MAP_LENGTH_METERS - distance_m)), 0)
 	var map: Dictionary = GameConfig.map_data(current_map_index)
@@ -454,6 +456,7 @@ func get_hud_state() -> Dictionary:
 		"house_side": side,
 		"house_zone": zone,
 		"house_distance": house_distance,
+		"house_min": house_min,
 		"next_gate_m": next_gate_m,
 		"hint": hint_text,
 		"banner": banner_text if banner_left > 0.0 else "",
@@ -1249,14 +1252,21 @@ func _spawn_house() -> bool:
 		side = -side
 	if _house_side_blocked(side):
 		return false
+	var min_packages: int = 0
+	if rng.randf() < GameConfig.SPECIAL_ORDER_CHANCE:
+		min_packages = rng.randi_range(4, 7)
 	houses.append({
 		"z": GameConfig.SPAWN_DISTANCE,
 		"side": side,
 		"active": true,
 		"delivered": false,
 		"missed": false,
+		"min_packages": min_packages,
 	})
-	_show_banner("Rumah di " + ("kiri" if side < 0 else "kanan") + "!", 1.8)
+	if min_packages > 0:
+		_show_banner("Pesanan khusus: minimal " + str(min_packages) + " paket!", 2.0)
+	else:
+		_show_banner("Rumah di " + ("kiri" if side < 0 else "kanan") + "!", 1.8)
 	return true
 
 
@@ -1610,7 +1620,14 @@ func _try_deliver(dir: int) -> bool:
 		_show_banner("Tunggu rumah lebih dekat.", 1.2)
 		feedback.emit("miss")
 		return false
+	var min_packages: int = int(house.get("min_packages", 0))
+	if min_packages > 0 and package_count < min_packages:
+		_show_banner("Pesanan khusus: minimal " + str(min_packages) + " paket!", 1.4)
+		feedback.emit("miss")
+		return false
 	var amount: int = int(round(float(GameConfig.delivery_money(package_count, current_time_index, current_weather_index)) * streak_multiplier() / 100.0)) * 100
+	if min_packages > 0:
+		amount = int(round(float(amount) * GameConfig.SPECIAL_ORDER_BONUS / 100.0)) * 100
 	money_run += amount
 	deliveries_made += 1
 	packages_delivered += package_count
@@ -2017,8 +2034,8 @@ func debug_spawn_obstacle(obstacle_type: int, lane: int, z: float) -> void:
 	obstacles.append({"z": z, "lane": lane, "type": obstacle_type, "passed": false, "broken": false, "len": GameConfig.CONTAINER_LEN if obstacle_type == ObstacleType.CONTAINER else 0.0})
 
 
-func debug_spawn_house(side: int, z: float) -> void:
-	houses.append({"z": z, "side": side, "active": true, "delivered": false, "missed": false})
+func debug_spawn_house(side: int, z: float, min_packages: int = 0) -> void:
+	houses.append({"z": z, "side": side, "active": true, "delivered": false, "missed": false, "min_packages": min_packages})
 
 
 func set_player_lane_for_test(lane: int) -> void:
@@ -2910,6 +2927,18 @@ func _draw_house(house: Dictionary, size: Vector2) -> void:
 	draw_rect(Rect2(x - 46.0 * s, y - 74.0 * s, 24.0 * s, 24.0 * s), window_color)
 	draw_rect(Rect2(x + 22.0 * s, y - 74.0 * s, 24.0 * s, 24.0 * s), window_color)
 	if not delivered:
+		if int(house.get("min_packages", 0)) > 0:
+			var badge_center: Vector2 = Vector2(x, y - 168.0 * s)
+			var badge_rect := Rect2(badge_center - Vector2(34.0 * s, 18.0 * s), Vector2(68.0 * s, 36.0 * s))
+			draw_rect(badge_rect, _shade(GameConfig.COL_GOLD))
+			_draw_polyline(PackedVector2Array([
+				badge_rect.position,
+				badge_rect.position + Vector2(badge_rect.size.x, 0.0),
+				badge_rect.position + badge_rect.size,
+				badge_rect.position + Vector2(0.0, badge_rect.size.y),
+			]), _outline_color(), maxf(2.0, 3.0 * s * _outline_width_factor()), true)
+			var badge_font_size: int = maxi(10, int(22.0 * s))
+			draw_string(FONT_GATE, badge_center + Vector2(-26.0 * s, float(badge_font_size) * 0.35), str(int(house.get("min_packages", 0))) + "+", HORIZONTAL_ALIGNMENT_CENTER, 52.0 * s, badge_font_size, GameConfig.COL_TEAL_DARK)
 		var bounce: float = 0.0 if reduce_motion else sin(run_clock * 5.0) * 5.0 * s
 		var arrow_x: float = x - float(side) * 92.0 * s
 		var arrow_y: float = y - 112.0 * s + bounce
