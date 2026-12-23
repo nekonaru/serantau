@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.50.1
+
+Serantau v2.50.1 memperbaiki dua belas bug audit pada instalasi baru, misi, input, simpanan, dan HUD.
+
+## Perbaikan bug
+
+- **Instalasi baru tanpa misi.** Pemuatan tanpa berkas simpanan kini memvalidasi dan membuat tiga misi aktif.
+- **Rotasi misi macet.** Kursor misi yang tersimpan kini memajukan rotasi dan bukan mengulang tiga misi pertama.
+- **Gamepad tidak terpakai saat bermain.** Tombol joypad dan stik kiri kini sampai ke lompat, luncur, jalur, jeda, dan deploy papan, dengan latch sumbu agar stik ditahan hanya menekan sekali.
+- **Swipe cepat mengeluarkan papan.** Waktu ketuk dipindah ke saat lepas dengan cek jarak pendek, sehingga swipe tidak pernah dihitung sebagai ketukan.
+- **Simpanan dan revive membuat kurir lebih cepat.** Boost kecepatan 25 persen kini terikat ke Ojek, bukan ke kebal dari jas hujan, papan, atau revive.
+- **Tombol Back Android keluar dari game.** Back kini ditangani per layar dan hanya keluar dari menu utama.
+- **Streak harian putus setelah tengah malam.** Kemarin kini dihitung dalam waktu lokal, bukan UTC.
+- **Tipe simpanan salah menghentikan sanitasi.** Nilai null, array, dan string dikoersi sebelum di-clamp.
+- **Revive setelah ke latar kehilangan rekor.** Ke latar di layar selesai kini mencatat run dan menyembunyikan revive.
+- **Reset menyisakan cadangan dan log lari.** Hapus Semua Data kini juga menghapus salinan .bak dan log lari.
+- **Lari normal macet setelah tur.** Seed tur dilepas dan generator diacak ulang saat tur berakhir.
+- **Asal lemparan menggandakan tinggi lompatan.** Proyektil kini mulai dari posisi pemain yang sudah ber-offset.
+
 ## v2.50.0
 
 Serantau v2.50.0 menampilkan berapa lama cuaca saat ini bertahan di HUD.
