@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.52.2
+
+Serantau v2.52.2 membatasi akses tulis rilis hanya pada job publish.
+
+## Peningkatan
+
+- **Rilis dengan hak minimum.** Job build kini berjalan dengan akses repositori hanya-baca dan menyerahkan artifact-nya ke job publish terpisah yang sendirian boleh menulis rilis.
+
 ## v2.52.1
 
 Serantau v2.52.1 memperkuat pipeline rilis dan menerbitkan checksum.
