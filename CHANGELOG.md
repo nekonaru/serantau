@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.51.0
+
+Serantau v2.51.0 makes tours deterministic across frame rates and fixes weather timing and drone landings.
+
+## Improvements
+
+- **Deterministic tour runs.** Visual effects now use their own random stream, and spawn schedules accumulate from their thresholds, so the same tour seed spawns the identical sequence at 30, 60, and 120 fps.
+- **Exact row spacing.** Spawned rows are placed on their threshold, so the minimum row distance no longer shrinks by a frame of overshoot.
+
+## Bug fixes
+
+- **First weather change was late.** Weather now starts counting at zero, so the first change is warned at about 60 seconds as designed.
+- **Drone landing could crash.** Touching down from drone flight now grants a one second safe window without a speed boost.
+- **Outdated security policy.** SECURITY.md now lists 2.x as the supported series.
+
 ## v2.50.1
 
 Serantau v2.50.1 fixes twelve audit bugs across new installs, missions, input, saves, and the HUD.
