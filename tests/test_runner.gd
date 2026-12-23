@@ -99,6 +99,12 @@ func _initialize() -> void:
 		"test_daily_popup_text",
 		"test_double_tap_board_deploy",
 		"test_weather_countdown_label",
+		"test_audit_save_regressions",
+		"test_audit_mission_rotation",
+		"test_audit_input_regressions",
+		"test_audit_speed_boost_source",
+		"test_audit_platform_regressions",
+		"test_audit_background_record_keeps_revive",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -2502,5 +2508,231 @@ func test_weather_countdown_label() -> bool:
 		var rain_text: String = String(main_inst.call("_map_label_text", {"map_name": "Jakarta", "time_name": "Pagi", "weather_name": "Hujan", "next_gate_m": 240, "weather_left": 18}))
 		expect(not clear_text.contains("dtk"), "map_label_no_countdown_when_clear")
 		expect(rain_text.contains("Hujan 18 dtk"), "map_label_weather_countdown")
+	main_inst.free()
+	return true
+
+
+# B01, B08, B10: new installs start with missions, corrupt types are safe,
+# and reset_all removes the backup and run log.
+func test_audit_save_regressions() -> bool:
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var fresh_path: String = "user://test_serantau_fresh_install.json"
+	for cleanup_path: String in [fresh_path, fresh_path + ".bak"]:
+		if FileAccess.file_exists(cleanup_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+	var fresh: Node = save_script.new() as Node
+	fresh.set("save_path", fresh_path)
+	fresh.call("load_data")
+	expect_eq(((fresh.get("data") as Dictionary).get("missions_active", []) as Array).size(), 3, "fresh_install_has_three_missions")
+	fresh.free()
+	var corrupt_path: String = "user://test_serantau_wrong_types.json"
+	if FileAccess.file_exists(corrupt_path + ".bak"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(corrupt_path + ".bak"))
+	var wrong: FileAccess = FileAccess.open(corrupt_path, FileAccess.WRITE)
+	wrong.store_string(JSON.stringify({"version": 1, "wallet": null, "keys": [], "best_score": {"a": 1}, "total_runs": "banyak"}))
+	wrong.close()
+	var typed: Node = save_script.new() as Node
+	typed.set("save_path", corrupt_path)
+	typed.call("load_data")
+	expect_eq(int(typed.call("get_wallet")), 0, "wrong_type_wallet_default")
+	expect_eq(int(typed.call("get_keys")), 0, "wrong_type_keys_default")
+	expect_eq(int((typed.get("data") as Dictionary).get("best_score", 0)), 0, "wrong_type_best_default")
+	expect_eq(((typed.get("data") as Dictionary).get("missions_active", []) as Array).size(), 3, "wrong_type_sanitize_finishes")
+	typed.free()
+	var reset_inst: Node = save_script.new() as Node
+	reset_inst.set("save_path", corrupt_path)
+	reset_inst.set("run_log_path", "user://test_serantau_reset_runs.jsonl")
+	var backup_writer: FileAccess = FileAccess.open(corrupt_path + ".bak", FileAccess.WRITE)
+	backup_writer.store_string("{}")
+	backup_writer.close()
+	var log_writer: FileAccess = FileAccess.open("user://test_serantau_reset_runs.jsonl", FileAccess.WRITE)
+	log_writer.store_string("{}\n")
+	log_writer.close()
+	reset_inst.call("reset_all")
+	expect(not FileAccess.file_exists(corrupt_path + ".bak"), "reset_removes_backup")
+	expect(not FileAccess.file_exists("user://test_serantau_reset_runs.jsonl"), "reset_removes_run_log")
+	reset_inst.free()
+	return true
+
+
+# B02: the mission rotation advances instead of repeating the same three ids.
+func test_audit_mission_rotation() -> bool:
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", "user://test_serantau_rotation.json")
+	inst.call("reset_all")
+	var active_ids: Array = []
+	for entry_v: Variant in (inst.get("data") as Dictionary).get("missions_active", []) as Array:
+		active_ids.append(String((entry_v as Dictionary).get("id", "")))
+	var seen: Dictionary = {}
+	for i: int in 6:
+		var next_id: String = String(inst.call("_next_mission_id", active_ids))
+		if next_id == "":
+			break
+		seen[next_id] = true
+		active_ids.erase(next_id)
+		active_ids.append(next_id)
+	expect(seen.size() >= 3, "mission_rotation_varies")
+	inst.free()
+	return true
+
+
+# B03 and B04: joypad reaches gameplay and fast swipes never deploy the board.
+func test_audit_input_regressions() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	main_inst.call("_register_actions")
+	var world: GameWorld = _make_world()
+	world.start_run()
+	var jump_button := InputEventJoypadButton.new()
+	jump_button.button_index = JOY_BUTTON_A
+	jump_button.pressed = true
+	expect(bool(world.call("_is_action", jump_button, "jump")), "joypad_button_reaches_gameplay")
+	var axis_event := InputEventJoypadMotion.new()
+	axis_event.axis = JOY_AXIS_LEFT_Y
+	axis_event.axis_value = -1.0
+	axis_event.device = 3
+	expect(bool(world.call("_is_action", axis_event, "jump")), "joypad_axis_first_press")
+	expect(not bool(world.call("_is_action", axis_event, "jump")), "joypad_axis_held_latched")
+	world.set_player_lane_for_test(0)
+	for swipe_side: float in [1.0, -1.0]:
+		var press := InputEventScreenTouch.new()
+		press.index = 0
+		press.pressed = true
+		press.position = Vector2(150.0, 600.0)
+		var release := InputEventScreenTouch.new()
+		release.index = 0
+		release.pressed = false
+		release.position = Vector2(150.0 + 300.0 * swipe_side, 600.0)
+		world._unhandled_input(press)
+		world._unhandled_input(release)
+	expect(world.get("board_ready") == true, "fast_swipes_keep_board")
+	expect_eq(float(world.get("board_ride_left")), 0.0, "fast_swipes_no_ride")
+	world.queue_free()
+	main_inst.free()
+	return true
+
+
+# B05: only Ojek boosts speed, not a board save, shield save or revive.
+func test_audit_speed_boost_source() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(0)
+	world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		world.advance_simulation(1.0 / 60.0)
+	world.advance_simulation(1.0 / 60.0)
+	expect(world.invincible_left > 0.0, "board_save_grants_invincible")
+	expect(absf(world.speed_mps - GameConfig.speed_for_distance(world.distance_m)) < 0.001, "board_save_no_speed_boost")
+	world.queue_free()
+	var shield_world: GameWorld = _make_world()
+	shield_world.start_run()
+	shield_world.set("board_ready", false)
+	shield_world.set_player_lane_for_test(0)
+	shield_world.call("_collect_powerup", GameWorld.PowerKind.SHIELD)
+	shield_world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		shield_world.advance_simulation(1.0 / 60.0)
+	shield_world.advance_simulation(1.0 / 60.0)
+	expect(shield_world.invincible_left > 0.0, "shield_save_grants_invincible")
+	expect(absf(shield_world.speed_mps - GameConfig.speed_for_distance(shield_world.distance_m)) < 0.001, "shield_save_no_speed_boost")
+	shield_world.queue_free()
+	var revive_world: GameWorld = _make_world()
+	revive_world.start_run()
+	revive_world.set("board_ready", false)
+	revive_world.set_player_lane_for_test(0)
+	revive_world.debug_spawn_obstacle(GameWorld.ObstacleType.LOW, 0, 1.0)
+	for i: int in 12:
+		revive_world.advance_simulation(1.0 / 60.0)
+	expect_eq(revive_world.state, GameWorld.State.CRASHED, "revive_setup_crashed")
+	revive_world.revive_run()
+	revive_world.advance_simulation(1.0 / 60.0)
+	expect(absf(revive_world.speed_mps - GameConfig.speed_for_distance(revive_world.distance_m)) < 0.001, "revive_no_speed_boost")
+	revive_world.queue_free()
+	var ojek_world: GameWorld = _make_world()
+	ojek_world.start_run()
+	ojek_world.call("_collect_powerup", GameWorld.PowerKind.OJEK)
+	ojek_world.advance_simulation(1.0 / 60.0)
+	expect(ojek_world.speed_mps > GameConfig.speed_for_distance(ojek_world.distance_m) + 0.001, "ojek_still_boosts")
+	ojek_world.queue_free()
+	return true
+
+
+# B06, B07, B11, B12: Android back, local daily streak, fresh RNG after a
+# tour, and the throw origin while jumping.
+func test_audit_platform_regressions() -> bool:
+	expect(not bool(ProjectSettings.get_setting("application/config/quit_on_go_back", true)), "android_back_does_not_quit")
+	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
+	var inst: Node = save_script.new() as Node
+	inst.set("save_path", "user://test_serantau_daily_tz.json")
+	inst.call("reset_all")
+	var now: int = int(Time.get_unix_time_from_system())
+	(inst.get("data") as Dictionary)["daily_last_date"] = Time.get_date_string_from_unix_time(now - 86400)
+	(inst.get("data") as Dictionary)["daily_streak"] = 3
+	inst.call("claim_daily_reward")
+	# In any time zone the local yesterday must continue the streak.
+	expect_eq(int((inst.get("data") as Dictionary).get("daily_streak", 0)), 4, "daily_streak_local_yesterday")
+	inst.free()
+	var tour_world: GameWorld = _make_world()
+	tour_world.call("set_tour_mode", true, 777, 3)
+	tour_world.start_run()
+	tour_world.queue_free()
+	var fresh_world: GameWorld = _make_world()
+	fresh_world.start_run()
+	fresh_world.set("current_map_index", 0)
+	var map_counts: Dictionary = {}
+	for i: int in 6:
+		fresh_world.set_idle_mode()
+		fresh_world.rng.randomize()
+		map_counts[fresh_world.call("_random_start_map")] = true
+	expect(map_counts.size() >= 2, "normal_runs_vary_after_tour")
+	fresh_world.queue_free()
+	var throw_world: GameWorld = _make_world()
+	throw_world.start_run()
+	throw_world.set_player_lane_for_test(0)
+	throw_world.try_jump()
+	for i: int in 6:
+		throw_world.advance_simulation(1.0 / 60.0)
+	throw_world.call("_spawn_throw_projectiles", 1, -1, 30.0)
+	var projectiles: Array = throw_world.get("_throw_projectiles") as Array
+	expect(projectiles.size() == 1, "throw_projectile_spawned")
+	if projectiles.size() == 1:
+		var start_pos: Vector2 = (projectiles[0] as Dictionary).get("pos", Vector2.ZERO) as Vector2
+		var expected_y: float = throw_world._player_screen_pos().y - 150.0 * throw_world.call("_width_scale", throw_world.call("_view_size"))
+		expect(absf(start_pos.y - expected_y) < 10.0, "throw_origin_not_double_offset")
+	throw_world.queue_free()
+	return true
+
+
+# B09: backgrounding on the game over screen records the run and hides
+# revive, with the save redirected so the shared dev save is untouched.
+func test_audit_background_record_keeps_revive() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd") as GDScript
+	var main_inst: Node = main_script.new() as Node
+	var world: GameWorld = _make_world()
+	world.start_run()
+	var revive := Button.new()
+	revive.visible = true
+	main_inst.set("world", world)
+	main_inst.set("hud_root", Control.new())
+	main_inst.set("revive_button", revive)
+	main_inst.set("screen", 3)
+	main_inst.set("_run_recorded", false)
+	main_inst.set("_last_run_stats", {})
+	var save_node: Node = root.get_node("SaveData")
+	var saved_path: String = String(save_node.get("save_path"))
+	var saved_log_path: String = String(save_node.get("run_log_path"))
+	var saved_data: Dictionary = (save_node.get("data") as Dictionary).duplicate(true)
+	save_node.set("save_path", "user://test_serantau_notify.json")
+	save_node.set("run_log_path", "user://test_serantau_notify_runs.jsonl")
+	main_inst.call("_notification", NOTIFICATION_APPLICATION_PAUSED)
+	expect(bool(main_inst.get("_run_recorded")), "background_records_run")
+	expect(not revive.visible, "background_hides_revive")
+	save_node.set("data", saved_data)
+	save_node.set("save_path", saved_path)
+	save_node.set("run_log_path", saved_log_path)
+	main_inst.set("hud_root", null)
+	world.queue_free()
+	revive.free()
 	main_inst.free()
 	return true

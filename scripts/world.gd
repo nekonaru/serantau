@@ -25,6 +25,9 @@ var money_run: int = 0
 var package_count: int = 0
 var shield_active: bool = false
 var invincible_left: float = 0.0
+var boost_left: float = 0.0
+var _rng_tour_seeded: bool = false
+var _axis_latch: Dictionary = {}
 var magnet_left: float = 0.0
 var player_lane: int = 0
 var player_lane_pos: float = 0.0
@@ -294,6 +297,7 @@ func start_run() -> void:
 	package_count = 0
 	shield_active = false
 	invincible_left = 0.0
+	boost_left = 0.0
 	magnet_left = 0.0
 	player_lane = 0
 	player_lane_pos = 0.0
@@ -330,10 +334,14 @@ func start_run() -> void:
 	board_ride_left = 0.0
 	_board_break_left = 0.0
 	_drone_spawn_left = 0.0
+	if _rng_tour_seeded:
+		rng.randomize()
+		_rng_tour_seeded = false
 	current_map_index = _random_start_map()
 	if tour_mode:
 		current_map_index = _resolved_tour_map_index()
 		rng.seed = tour_seed
+		_rng_tour_seeded = true
 	current_time_index = 0
 	current_weather_index = 0
 	run_clock = 0.0
@@ -503,7 +511,7 @@ func advance_simulation(delta: float) -> void:
 		run_phase += delta * 7.0
 	elif state == State.RUNNING:
 		var base_speed: float = GameConfig.speed_for_distance(distance_m)
-		speed_mps = minf(base_speed * (1.25 if invincible_left > 0.0 else 1.0), GameConfig.MAX_SPEED)
+		speed_mps = minf(base_speed * (1.25 if boost_left > 0.0 else 1.0), GameConfig.MAX_SPEED)
 		move_speed = speed_mps
 		current_move_speed = speed_mps
 		run_clock += delta
@@ -587,6 +595,7 @@ func get_run_stats() -> Dictionary:
 
 func _update_timers(delta: float) -> void:
 	invincible_left = maxf(invincible_left - delta, 0.0)
+	boost_left = maxf(boost_left - delta, 0.0)
 	magnet_left = maxf(magnet_left - delta, 0.0)
 	jump_buffer_left = maxf(jump_buffer_left - delta, 0.0)
 	slide_left = maxf(slide_left - delta, 0.0)
@@ -1439,6 +1448,7 @@ func _try_collect_package(package: Dictionary, _index: int) -> void:
 func _apply_powerup_effect(kind: int) -> void:
 	if kind == PowerKind.OJEK:
 		invincible_left = GameConfig.INVINCIBLE_DURATION + float(_upgrade_level("ojek") - 1) * 0.75
+		boost_left = invincible_left
 	elif kind == PowerKind.SHIELD:
 		if shield_active:
 			money_run += 1000
@@ -1789,23 +1799,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
 		if touch.index == 0:
 			if touch.pressed:
-				var now_ms: int = Time.get_ticks_msec()
-				if _is_double_tap(_last_tap_ms, now_ms):
-					_last_tap_ms = -10000
-					try_deploy_board()
-				else:
-					_last_tap_ms = now_ms
 				touch_active = true
 				touch_start = touch.position
 			elif touch_active:
 				touch_active = false
-				_apply_swipe(touch.position - touch_start)
+				var release_delta: Vector2 = touch.position - touch_start
+				if release_delta.length() >= 34.0:
+					_last_tap_ms = -10000
+					_apply_swipe(release_delta)
+				else:
+					var now_ms: int = Time.get_ticks_msec()
+					if _is_double_tap(_last_tap_ms, now_ms):
+						_last_tap_ms = -10000
+						try_deploy_board()
+					else:
+						_last_tap_ms = now_ms
 	elif event is InputEventScreenDrag:
 		var drag: InputEventScreenDrag = event as InputEventScreenDrag
 		if drag.index == 0 and touch_active:
 			var drag_delta: Vector2 = drag.position - touch_start
 			if drag_delta.length() >= 52.0:
 				touch_active = false
+				_last_tap_ms = -10000
 				_apply_swipe(drag_delta)
 	# Mouse events are intentionally not used for gameplay swipes. Android
 	# touch generates emulated mouse events, so handling both would apply
@@ -1813,6 +1828,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _is_action(event: InputEvent, action: String) -> bool:
+	if not InputMap.has_action(action):
+		if not event is InputEventKey:
+			return false
+	elif event is InputEventJoypadButton:
+		return event.is_action_pressed(action)
+	elif event is InputEventJoypadMotion:
+		var key: String = str(event.device) + ":" + action
+		var held: bool = event.is_action_pressed(action)
+		var was_held: bool = _axis_latch.get(key, false)
+		_axis_latch[key] = held
+		return held and not was_held
 	if not event is InputEventKey:
 		return false
 	var key_event: InputEventKey = event as InputEventKey
@@ -3496,7 +3522,7 @@ func _draw_gate(size: Vector2) -> void:
 func _spawn_throw_projectiles(count: int, side: int, house_z: float) -> void:
 	var size: Vector2 = _view_size()
 	var s: float = _width_scale(size)
-	var start_pos: Vector2 = _player_screen_pos() + Vector2(0.0, -150.0 * s) - Vector2(0.0, _jump_px())
+	var start_pos: Vector2 = _player_screen_pos() + Vector2(0.0, -150.0 * s)
 	var target_pos: Vector2 = Vector2(_lane_offset_x(house_z, float(side) * 1.30, size), _ground_y(house_z, size) - 70.0 * s)
 	for i: int in count:
 		var jitter: Vector2 = Vector2(rng.randf_range(-12.0, 12.0) * s, rng.randf_range(-6.0, 6.0) * s)

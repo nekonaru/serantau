@@ -34,6 +34,7 @@ func default_data() -> Dictionary:
 		"daily_streak": 0,
 		"mission_reroll_date": "",
 		"completed_missions": 0,
+		"mission_cursor": 0,
 		"tour_best_score": 0,
 		"tour_week": 0,
 		"tour_best_by_area": {},
@@ -77,7 +78,7 @@ func _load_from(path: String) -> bool:
 	# keys keep their defaults and every value is clamped by _sanitize.
 	# A save from a newer app version is rejected because its shape is
 	# unknown to this build.
-	if int(incoming.get("version", 0)) > GameConfig.SAVE_VERSION:
+	if _to_int(incoming.get("version", 0)) > GameConfig.SAVE_VERSION:
 		return false
 	_merge_into(data, incoming)
 	return true
@@ -89,6 +90,7 @@ func load_data() -> void:
 	# every record, wallet and unlock back to defaults.
 	data = default_data()
 	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".bak"):
+		_validate_missions()
 		return
 	if not _load_from(save_path):
 		_load_from(save_path + ".bak")
@@ -126,6 +128,9 @@ func reset_all() -> void:
 	data = default_data()
 	_save_pending = false
 	_validate_missions()
+	for stale: String in [save_path, save_path + ".bak", save_path + ".tmp", run_log_path]:
+		if FileAccess.file_exists(stale):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(stale))
 	save_data()
 	data_changed.emit()
 
@@ -142,22 +147,28 @@ func _merge_into(dst: Dictionary, src: Dictionary) -> void:
 			dst[key] = value
 
 
+func _to_int(value: Variant) -> int:
+	if value is int or value is float:
+		return int(value)
+	return 0
+
+
 func _sanitize() -> void:
-	data["wallet"] = maxi(int(data.get("wallet", 0)), 0)
-	data["best_score"] = maxi(int(data.get("best_score", 0)), 0)
-	data["best_distance"] = maxi(int(data.get("best_distance", 0)), 0)
-	data["total_runs"] = maxi(int(data.get("total_runs", 0)), 0)
-	data["total_deliveries"] = maxi(int(data.get("total_deliveries", 0)), 0)
-	data["total_packages"] = maxi(int(data.get("total_packages", 0)), 0)
-	data["keys"] = maxi(int(data.get("keys", 0)), 0)
-	data["total_distance_m"] = maxi(int(data.get("total_distance_m", 0)), 0)
-	data["total_play_seconds"] = maxi(int(data.get("total_play_seconds", 0)), 0)
-	data["best_streak"] = maxi(int(data.get("best_streak", 0)), 0)
-	data["drone_uses"] = maxi(int(data.get("drone_uses", 0)), 0)
-	data["daily_streak"] = maxi(int(data.get("daily_streak", 0)), 0)
-	data["completed_missions"] = maxi(int(data.get("completed_missions", 0)), 0)
-	data["tour_best_score"] = maxi(int(data.get("tour_best_score", 0)), 0)
-	data["tour_week"] = maxi(int(data.get("tour_week", 0)), 0)
+	data["wallet"] = maxi(_to_int(data.get("wallet", 0)), 0)
+	data["best_score"] = maxi(_to_int(data.get("best_score", 0)), 0)
+	data["best_distance"] = maxi(_to_int(data.get("best_distance", 0)), 0)
+	data["total_runs"] = maxi(_to_int(data.get("total_runs", 0)), 0)
+	data["total_deliveries"] = maxi(_to_int(data.get("total_deliveries", 0)), 0)
+	data["total_packages"] = maxi(_to_int(data.get("total_packages", 0)), 0)
+	data["keys"] = maxi(_to_int(data.get("keys", 0)), 0)
+	data["total_distance_m"] = maxi(_to_int(data.get("total_distance_m", 0)), 0)
+	data["total_play_seconds"] = maxi(_to_int(data.get("total_play_seconds", 0)), 0)
+	data["best_streak"] = maxi(_to_int(data.get("best_streak", 0)), 0)
+	data["drone_uses"] = maxi(_to_int(data.get("drone_uses", 0)), 0)
+	data["daily_streak"] = maxi(_to_int(data.get("daily_streak", 0)), 0)
+	data["completed_missions"] = maxi(_to_int(data.get("completed_missions", 0)), 0)
+	data["tour_best_score"] = maxi(_to_int(data.get("tour_best_score", 0)), 0)
+	data["tour_week"] = maxi(_to_int(data.get("tour_week", 0)), 0)
 	if not (data.get("tour_best_by_area", null) is Dictionary):
 		data["tour_best_by_area"] = {}
 	else:
@@ -467,13 +478,18 @@ func _mission_ids(active: Array) -> Array:
 
 
 func _next_mission_id(active_ids: Array) -> String:
-	for entry_v: Variant in GameConfig.MISSIONS:
-		var def: Dictionary = entry_v as Dictionary
+	var total: int = GameConfig.MISSIONS.size()
+	var cursor: int = posmod(_to_int(data.get("mission_cursor", 0)), total)
+	for step: int in total:
+		var index: int = (cursor + step) % total
+		var def: Dictionary = GameConfig.MISSIONS[index] as Dictionary
 		var mission_id: String = String(def.get("id", ""))
 		if active_ids.has(mission_id):
 			continue
-		if _baseline_zero_metric(String(def.get("metric", ""))) and _metric_value(String(def.get("metric", ""))) >= int(def.get("target", 0)):
+		var metric: String = String(def.get("metric", ""))
+		if _baseline_zero_metric(metric) and _metric_value(metric) >= int(def.get("target", 0)):
 			continue
+		data["mission_cursor"] = (index + 1) % total
 		return mission_id
 	return ""
 
@@ -700,7 +716,7 @@ func claim_daily_reward() -> int:
 	var last: String = String(data.get("daily_last_date", ""))
 	if last == today:
 		return 0
-	var yesterday: String = Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
+	var yesterday: String = Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(today) - 86400)
 	var streak: int = int(data.get("daily_streak", 0)) + 1 if last == yesterday else 1
 	var rewards: Array[int] = [1, 1, 2, 2, 3, 3, 5]
 	var reward: int = rewards[(streak - 1) % 7]
