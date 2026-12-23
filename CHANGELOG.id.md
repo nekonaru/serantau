@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.54.0
+
+Serantau v2.54.0 menambahkan pesanan khusus dan logo game yang baru.
+
+## Fitur baru
+
+- **Pesanan khusus.** Sekitar satu dari empat rumah kini meminta minimal 4 sampai 7 paket, ditampilkan sebagai badge emas di rumah dan pada petunjuk HUD. Mengantar sesuai minimum membayar bonus 25 persen, dan melempar lebih awal membuat paketmu tetap dibawa.
+- **Logo baru.** Menu utama kini menampilkan lockup lengkap Serantau: Kurir Nusantara dengan lambang paket bersayap, matahari, dan pita Kurir Nusantara. Sumber SVG disertakan di folder branding.
+
 ## v2.52.2
 
 Serantau v2.52.2 membatasi akses tulis rilis hanya pada job publish.

@@ -108,6 +108,8 @@ func _initialize() -> void:
 		"test_tour_determinism_across_fps",
 		"test_weather_schedule_and_drone_landing",
 		"test_hud_slot_and_gate_entry",
+		"test_special_order_house",
+		"test_branding_assets",
 	]
 	for test_name: String in tests:
 		if call(test_name) != true:
@@ -237,6 +239,12 @@ func test_corrupt_save() -> bool:
 	expect_eq(String((inst.get("data") as Dictionary).get("daily_last_date", "x")), "", "corrupt_save_daily_date_default")
 	inst.free()
 	return true
+
+
+func _yesterday_local() -> String:
+	# Mirrors save_data.claim_daily_reward: yesterday is a calendar day in
+	# local time, not 24 hours before the current instant in UTC.
+	return Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system()) - 86400)
 
 
 func _make_world() -> GameWorld:
@@ -1295,7 +1303,7 @@ func test_courier_upgrades_and_multiplier() -> bool:
 		expect_eq(float(inst.call("get_score_multiplier")), 5.0, "score_multiplier_caps_x5")
 		save_dict["completed_missions"] = 0
 	var save_data_dict: Dictionary = inst.get("data") as Dictionary
-	save_data_dict["daily_last_date"] = Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
+	save_data_dict["daily_last_date"] = _yesterday_local()
 	save_data_dict["daily_streak"] = 6
 	save_data_dict["wallet"] = 0
 	var daily_keys: int = int(inst.call("claim_daily_reward"))
@@ -2066,6 +2074,18 @@ func test_recurring_chase() -> bool:
 	return true
 
 
+func test_branding_assets() -> bool:
+	expect(FileAccess.file_exists("res://assets/branding/serantau-logo-game.svg"), "branding_logo_svg_exists")
+	var logo: Texture2D = load("res://assets/branding/serantau-logo.png") as Texture2D
+	expect(logo != null, "branding_logo_png_loads")
+	if logo != null:
+		var aspect: float = float(logo.get_width()) / float(logo.get_height())
+		# The game lockup is 1000x840 in the committed SVG.
+		expect(absf(aspect - 1000.0 / 840.0) < 0.02, "branding_logo_aspect")
+		expect(logo.get_width() >= 1000, "branding_logo_high_res")
+	return true
+
+
 func test_mission_reroll() -> bool:
 	var save_script: GDScript = load("res://autoload/save_data.gd") as GDScript
 	var inst: Node = save_script.new() as Node
@@ -2670,7 +2690,7 @@ func test_audit_platform_regressions() -> bool:
 	inst.set("save_path", "user://test_serantau_daily_tz.json")
 	inst.call("reset_all")
 	var now: int = int(Time.get_unix_time_from_system())
-	(inst.get("data") as Dictionary)["daily_last_date"] = Time.get_date_string_from_unix_time(now - 86400)
+	(inst.get("data") as Dictionary)["daily_last_date"] = _yesterday_local()
 	(inst.get("data") as Dictionary)["daily_streak"] = 3
 	inst.call("claim_daily_reward")
 	# In any time zone the local yesterday must continue the streak.
@@ -2841,5 +2861,24 @@ func test_hud_slot_and_gate_entry() -> bool:
 		expect_eq(String(house_priority.get("banner", "")), "", "hud_slot_banner_hidden_with_house")
 		var banner_only: Dictionary = main_inst.call("_hud_slot_texts", "", "Lari!") as Dictionary
 		expect_eq(String(banner_only.get("banner", "")), "Lari!", "hud_slot_banner_without_house")
+	if main_inst.has_method("_delivery_label_text"):
+		var min_text: String = String(main_inst.call("_delivery_label_text", {"house_side": -1, "house_distance": 34, "house_zone": false, "house_min": 5}))
+		expect(min_text.contains("(min 5)"), "delivery_label_min_packages")
 	main_inst.free()
+	return true
+
+
+func test_special_order_house() -> bool:
+	var world: GameWorld = _make_world()
+	world.start_run()
+	world.set_player_lane_for_test(-1)
+	world.add_packages_for_test(3)
+	world.call("debug_spawn_house", -1, 30.0, 5)
+	expect(not bool(world.call("_try_deliver", -1)), "special_order_rejects_small_stack")
+	expect_eq(world.package_count, 3, "special_order_keeps_packages")
+	world.add_packages_for_test(5)
+	var base_money: int = GameConfig.delivery_money(5, world.current_time_index, world.current_weather_index)
+	expect(bool(world.call("_try_deliver", -1)), "special_order_accepts_full_stack")
+	expect(world.money_run > base_money, "special_order_pays_bonus")
+	world.queue_free()
 	return true

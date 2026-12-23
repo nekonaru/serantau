@@ -79,7 +79,7 @@ Menu utama, gameplay dengan rumah tujuan di kiri, dan toko kosmetik.
 |---------|-------------|
 | **Tumpukan paket** | Bawa sampai 10 paket. Tumpukan 4 atau lebih membayar x1,5 dan tumpukan 7 atau lebih membayar x2, tetapi tumpukan berat membuat pindah jalur lebih lambat |
 | **Pola paket berbentuk** | Kelompok lurus, zigzag, diagonal, dan busur lompatan memandu pindah jalur dan lompatan |
-| **Pengantaran ke rumah** | Rumah muncul dengan panah dan jalur yang menyala. Capai jalur terluar, lalu geser ke luar untuk melempar bawaanmu |
+| **Pengantaran ke rumah** | Rumah muncul dengan panah dan jalur yang menyala. Capai jalur terluar, lalu geser ke luar untuk melempar bawaanmu. Pesanan khusus meminta 4 sampai 7 paket dan membayar bonus |
 | **Meleset tetap aman** | Jika rumah terlewat, paket tetap di punggungmu untuk rumah berikutnya, sedangkan rupiah yang sudah terantar tetap masuk dompet |
 
 ### Power-up

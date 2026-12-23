@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.54.0
+
+Serantau v2.54.0 adds special delivery orders and the new game logo.
+
+## New features
+
+- **Special orders.** About one house in four now asks for a minimum of 4 to 7 packages, shown as a gold badge on the house and in the HUD guidance. Delivering the minimum pays a 25 percent bonus, and throwing early keeps your packages.
+- **New logo.** The main menu now shows the full Serantau: Kurir Nusantara lockup with the winged package emblem, the sun, and the Kurir Nusantara ribbon. The SVG source ships in the branding folder.
+
 ## v2.52.2
 
 Serantau v2.52.2 limits release write access to the publish job.
