@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.52.0
+
+Serantau v2.52.0 restacks the HUD and sorts the welcome gate with the world.
+
+## Improvements
+
+- **Uncluttered HUD.** The area label now sits below the stats panel, the status chip below that, and one slot shows either house guidance or a banner, with the house taking priority.
+- **Gate in depth order.** The welcome gate is now drawn as a sorted world entry, so it no longer overlays obstacles or the courier in front of it.
+
 ## v2.51.0
 
 Serantau v2.51.0 makes tours deterministic across frame rates and fixes weather timing and drone landings.

@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.52.0
+
+Serantau v2.52.0 menata ulang HUD dan mengurutkan gapura bersama dunia.
+
+## Peningkatan
+
+- **HUD tanpa tumpang tindih.** Label daerah kini berada di bawah panel statistik, chip status di bawahnya, dan satu slot menampilkan petunjuk rumah atau banner, dengan rumah diprioritaskan.
+- **Gapura dalam urutan kedalaman.** Gapura selamat datang kini digambar sebagai entri dunia yang diurutkan, sehingga tidak lagi menutupi rintangan atau kurir di depannya.
+
 ## v2.51.0
 
 Serantau v2.51.0 membuat tur deterministik lintas frame rate serta memperbaiki waktu cuaca dan pendaratan drone.
