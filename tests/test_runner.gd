@@ -2690,16 +2690,25 @@ func test_audit_platform_regressions() -> bool:
 	var throw_world: GameWorld = _make_world()
 	throw_world.start_run()
 	throw_world.set_player_lane_for_test(0)
+	throw_world.rng.seed = 99
+	throw_world.call("_spawn_throw_projectiles", 1, -1, 30.0)
+	var grounded_projectiles: Array = throw_world.get("_throw_projectiles") as Array
+	expect(grounded_projectiles.size() == 1, "throw_projectile_spawned")
+	var grounded_pos: Vector2 = (grounded_projectiles[0] as Dictionary).get("pos", Vector2.ZERO) as Vector2
+	grounded_projectiles.clear()
 	throw_world.try_jump()
 	for i: int in 6:
 		throw_world.advance_simulation(1.0 / 60.0)
+	throw_world.rng.seed = 99
 	throw_world.call("_spawn_throw_projectiles", 1, -1, 30.0)
-	var projectiles: Array = throw_world.get("_throw_projectiles") as Array
-	expect(projectiles.size() == 1, "throw_projectile_spawned")
-	if projectiles.size() == 1:
-		var start_pos: Vector2 = (projectiles[0] as Dictionary).get("pos", Vector2.ZERO) as Vector2
-		var expected_y: float = throw_world._player_screen_pos().y - 150.0 * throw_world.call("_width_scale", throw_world.call("_view_size"))
-		expect(absf(start_pos.y - expected_y) < 10.0, "throw_origin_not_double_offset")
+	var jump_projectiles: Array = throw_world.get("_throw_projectiles") as Array
+	expect(jump_projectiles.size() == 1, "jump_throw_projectile_spawned")
+	if jump_projectiles.size() == 1:
+		var jump_pos: Vector2 = (jump_projectiles[0] as Dictionary).get("pos", Vector2.ZERO) as Vector2
+		var jump_px: float = float(throw_world.call("_jump_px"))
+		# Same seed means the same jitter, so the only vertical difference
+		# is the jump offset itself, applied once.
+		expect(absf((grounded_pos.y - jump_pos.y) - jump_px) < 1.0, "throw_origin_not_double_offset")
 	throw_world.queue_free()
 	return true
 
